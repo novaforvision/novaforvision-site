@@ -17,7 +17,8 @@
     jamaiquaine:{title:'JAMAÏQUAINE IS DEAD',artist:'LP Killer',roles:'VFX',dur:33.686,ig:'https://www.instagram.com/reel/DTZaV9mDPdE/',dir:'Lyra Film'},
     beymen:{title:'BEYMEN HOME & DECOR',artist:lng('Campagne','Campaign'),roles:lng('Création IA · Blocking 3D · Montage · Motion design du logo','AI creation · 3D blocking · Editing · Logo motion design'),dur:27.75,fps:24,ig:null,full:'/media/beymen/film.mp4'},
     loewe:{title:'LOEWE',artist:'Spec ad',roles:lng('Création IA · Stills et film','AI creation · Stills and film'),dur:5.05,fps:24,ig:null,full:'/media/loewe/film.mp4?v=2'},
-    bellodallas:{title:'ZORO',artist:'Bello & Dallas',roles:'VFX',dur:13.44,ig:null,dir:'Kespey'}
+    bellodallas:{title:'ZORO',artist:'Bello & Dallas',roles:'VFX',dur:13.44,ig:null,dir:'Kespey'},
+    wz:{title:'#2',artist:'WZ',roles:lng('Teaser IA','AI teaser'),dur:26.304,fps:24,ig:null,dir:'Lyra Film × NOVA'}
   };
   const fullSrc = id => P[id].full || `/media/full/${id}.mp4`;
 
