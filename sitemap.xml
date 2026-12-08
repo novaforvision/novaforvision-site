@@ -95,6 +95,15 @@
       <video:family_friendly>yes</video:family_friendly>
     </video:video>
     <video:video>
+      <video:thumbnail_loc>https://novaforvision.com/media/poster/wz.jpg</video:thumbnail_loc>
+      <video:title>#2, WZ</video:title>
+      <video:description>Teaser IA #2 de WZ. Création IA et montage : NOVA FOR VISION. Réalisation : Lyra Film et NOVA FOR VISION.</video:description>
+      <video:content_loc>https://novaforvision.com/media/full/wz.mp4</video:content_loc>
+      <video:publication_date>2026-12-08</video:publication_date>
+      <video:duration>26</video:duration>
+      <video:family_friendly>yes</video:family_friendly>
+    </video:video>
+    <video:video>
       <video:thumbnail_loc>https://novaforvision.com/media/poster/bellodallas.jpg</video:thumbnail_loc>
       <video:title>ZORO, Bello &amp; Dallas</video:title>
       <video:description>Clip ZORO de Bello &amp; Dallas. VFX : NOVA FOR VISION. Réalisation : Kespey.</video:description>
