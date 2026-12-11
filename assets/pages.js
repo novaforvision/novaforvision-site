@@ -58,21 +58,29 @@
   /* ---------- Parties qui suivent le défilement ---------- */
   const parts = [];
 
-  // mur d'images qui dérive : chaque rangée avance seule, et plus vite quand on défile
+  // mur d'images qui dérive : chaque rangée avance seule, plus vite et un peu penchée quand on défile ; les films du mur jouent
   const dw = $('.dw');
   if (dw) {
-    const rows = $$('.dw-t', dw), dir = [-1, 1];
-    let x = [0, 0], last = performance.now(), lastY = scrollY, w = rows.map(r => r.scrollWidth / 2);
+    const rows = $$('.dw-t', dw), dir = [-1, 1], spd = [.022, .034];
+    let x = [0, 0], last = performance.now(), lastY = scrollY, w = rows.map(r => r.scrollWidth / 2), sk = 0;
+    const vids = $$('video', dw);
+    vids.forEach(v => v.addEventListener('playing', () => v.classList.add('rdy')));
+    let vis = false;
+    const syncV = () => vids.forEach(v => { if (vis && motionOn()) play(v); else v.pause(); });
+    new IntersectionObserver(es => { vis = es[0].isIntersecting; syncV(); }, { threshold: .05 }).observe(dw);
+    new MutationObserver(syncV).observe(root, { attributes: true, attributeFilter: ['class'] });
     parts.push({
       el: dw, loop: true, live: () => motionOn(), layout: () => { w = rows.map(r => r.scrollWidth / 2); },
-      reset: () => rows.forEach(r => { r.style.removeProperty('--dx'); r._pv = null; }),
+      reset: () => rows.forEach(r => { r.style.removeProperty('--dx'); r.style.removeProperty('--sk'); r._pv = null; }),
       frame() {
         const now = performance.now(), dt = Math.min(64, now - last); last = now;
         const dy = scrollY - lastY; lastY = scrollY;
+        sk += (clamp(dy * .35, -6, 6) - sk) * .12;
         rows.forEach((r, i) => {
-          x[i] += dir[i] * (dt * .028 + Math.abs(dy) * .6);
+          x[i] += dir[i] * (dt * spd[i] + Math.abs(dy) * .5);
           if (x[i] <= -w[i]) x[i] += w[i]; if (x[i] > 0) x[i] -= w[i];
           put(r, '--dx', x[i].toFixed(1) + 'px');
+          put(r, '--sk', (sk * (i ? -1 : 1)).toFixed(2) + 'deg');
         });
       }
     });
@@ -110,23 +118,73 @@
     });
   }
 
-  // Studio : les métiers défilent à l'horizontale pendant qu'on descend
-  const hs = $('.hs');
-  if (hs) {
-    const track = $('.hs-t', hs);
-    let span = 0;
+  // Studio : « Exigences », trois temps ; le texte change, l'image se remplace en fondu de pixels
+  const ex = $('.ex');
+  if (ex) {
+    const steps = $$('.ex-s', ex), imgs = $$('.ex-i', ex), px = $$('.ex-px i', ex), frame = $('.ex-f', ex);
+    let cur = 0, busy = false, want = 0;
+    new IntersectionObserver((es, o) => { if (!es[0].isIntersecting) return; o.disconnect(); imgs.forEach(im => { im.loading = 'eager'; }); }, { rootMargin: '100% 0px' }).observe(ex);
+    const setText = i => { steps.forEach((s, k) => s.classList.toggle('on', k === i)); px.forEach((q, k) => q.classList.toggle('on', k <= i)); };
+    const go = i => {
+      want = i; if (busy || i === cur) return;
+      const from = cur; cur = i; setText(i);
+      const img = imgs[i], FX = window.NovaFX;
+      const swap = () => { imgs.forEach((im, k) => im.classList.toggle('on', k === i)); };
+      if (FX && motionOn() && img.complete && img.naturalWidth) {
+        busy = true;
+        FX.wipe(frame, { mode: 'swap', src: img, dur: 950, density: 9, dir: i > from ? 'right' : 'left', done: () => { swap(); busy = false; if (want !== cur) go(want); } });
+      } else swap();
+    };
+    setText(0);
     parts.push({
-      el: hs, pin: true, live: () => motionOn() && desk.matches,
-      layout() { span = Math.max(0, track.scrollWidth - innerWidth); put(hs, 'height', (span + innerHeight * 1.15).toFixed(0) + 'px'); },
-      reset: () => { track.style.transform = ''; hs.style.height = ''; track._pv = null; hs._pv = null; },
-      frame(t) { put(track, 'transform', `translate3d(${(-span * clamp((t - .04) / .9, 0, 1)).toFixed(1)}px,0,0)`); }
+      el: ex, pin: true, live: () => motionOn(),
+      reset: () => { busy = false; },
+      frame(t) { go(Math.min(steps.length - 1, Math.floor(clamp((t - .02) / .9, 0, .999) * steps.length))); }
     });
+  }
+
+  /* ---------- Services : le déroulé ; l'étape au milieu de l'écran s'allume ---------- */
+  const dr = $('.dr2');
+  if (dr) {
+    const items = $$('.dr2-i', dr), num = $('.dr2-n', dr), px = $$('.dr2-px i', dr);
+    let cur = -1;
+    const set = i => {
+      if (i === cur) return; cur = i;
+      items.forEach((it, k) => it.classList.toggle('on', k === i));
+      px.forEach((q, k) => q.classList.toggle('on', k <= i));
+      if (num) { num.textContent = String(i + 1).padStart(2, '0'); if (motionOn()) { num.classList.remove('roll'); void num.offsetWidth; num.classList.add('roll'); } }
+    };
+    parts.push({
+      el: dr, live: () => true,
+      frame() {
+        const mid = vh * .5; let best = 0, bd = 1e9;
+        items.forEach((it, k) => { const r = it.getBoundingClientRect(), d = Math.abs(r.top + r.height / 2 - mid); if (d < bd) { bd = d; best = k; } });
+        set(best);
+      }
+    });
+    set(0);
   }
 
   /* ---------- Services : la liste se remplit d'images ---------- */
   const sl = $('.sl');
   if (sl) {
     const rows = $$('.sl-r', sl);
+    // une rangée de pixels sous chaque ligne, qui s'allume quand la ligne est active
+    rows.forEach(r => { const b = document.createElement('span'); b.className = 'sl-px'; b.setAttribute('aria-hidden', 'true'); for (let k = 0; k < 28; k++) { const i = document.createElement('i'); i.style.setProperty('--i', k); b.appendChild(i); } r.appendChild(b); });
+    const inIO = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; inIO.unobserve(e.target); e.target.classList.add('in'); }), { threshold: .3 });
+    rows.forEach(r => inIO.observe(r));
+    let act = -1;
+    parts.push({
+      el: sl, live: () => true,
+      frame() {
+        const lr = sl.getBoundingClientRect(), mid = vh * .5;
+        const inView = lr.top < mid && lr.bottom > mid;
+        sl.classList.toggle('scr', inView && motionOn());
+        let best = -1, bd = 1e9;
+        if (inView) rows.forEach((r, k) => { const q = r.getBoundingClientRect(), d = Math.abs(q.top + q.height / 2 - mid); if (d < bd) { bd = d; best = k; } });
+        if (best !== act) { act = best; rows.forEach((r, k) => r.classList.toggle('act', k === best)); }
+      }
+    });
     const pv = document.createElement('div'); pv.className = 'slp'; pv.setAttribute('aria-hidden', 'true');
     const img = document.createElement('img'); img.alt = ''; img.decoding = 'async';
     const vid = document.createElement('video'); vid.muted = true; vid.loop = true; vid.playsInline = true; vid.preload = 'none';
@@ -154,6 +212,8 @@
       if (i < 0) { pv.classList.remove('on'); vid.pause(); vid.classList.remove('rdy'); return; }
       const r = rows[i];
       if (img.getAttribute('src') !== r.dataset.img) img.src = r.dataset.img;
+      // chaque nouvel aperçu arrive en fondu de pixels, avec le front lumineux
+      if (window.NovaFX && motionOn()) window.NovaFX.wipe(pv, { mode: 'in', dur: 560, density: 7, color: '#0b0c0e', dir: 'right' });
       vid.pause(); vid.classList.remove('rdy');
       if (r.dataset.vid && motionOn() && fastNet) {
         if (vid.getAttribute('src') !== r.dataset.vid) { vid.dataset.start = r.dataset.start || '0'; vid.src = r.dataset.vid; }

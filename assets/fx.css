@@ -1,0 +1,36 @@
+/* NOVA FOR VISION · effets « pixel » communs à tout le site : apparition des images en fondu de pixels avec un léger glow,
+   transition entre les pages, zoom lent au défilement, balayage au survol, repères qui se décodent.
+   Glow blanc, à peine froid : pas d'arc-en-ciel. Tout s'efface si le mouvement est coupé (bouton « Mouvement »,
+   réglage « Réduire les animations »). */
+
+/* une image en attente de son apparition : un cache de la couleur du fond, remplacé par le fondu de pixels */
+.px-cv{position:absolute;inset:0;z-index:6;display:block;pointer-events:none}
+.px-wait{position:absolute;inset:0;z-index:6;display:block;background:var(--pxbg,var(--bg));pointer-events:none}
+.motion-off .px-wait{display:none}
+
+/* transition entre les pages : l'écran se couvre de pixels, puis la page suivante se découvre */
+.px-page{position:fixed;inset:0;z-index:2000;width:100%;height:100%;pointer-events:none}
+/* arrivée par une transition : l'écran reste couvert jusqu'à ce que le script prenne le relais (au plus 1,6 s) */
+html.px-in body::after{content:"";position:fixed;inset:0;z-index:2000;background:var(--bg);pointer-events:none;animation:px-fail 0s linear 1.6s forwards}
+@keyframes px-fail{to{visibility:hidden}}
+
+/* zoom lent au défilement : propriété « scale », qui s'ajoute aux transformations déjà posées (survol, parallaxe) */
+.px-z{scale:var(--pz,1);will-change:scale}
+.motion-off .px-z{scale:1}
+
+/* ---------- Survol : le cadre de visée ---------- */
+.cf{position:fixed;left:0;top:0;z-index:94;width:18px;height:18px;pointer-events:none;opacity:0;transition:opacity .25s var(--ease);will-change:transform,width,height}
+.cf.vis{opacity:1}
+.cf i{position:absolute;width:10px;height:10px;border:0 solid rgba(244,247,255,.95);filter:drop-shadow(0 0 4px rgba(190,212,255,.55));transition:width .3s var(--ease),height .3s var(--ease)}
+.cf i:nth-child(1){left:0;top:0;border-width:1.5px 0 0 1.5px}
+.cf i:nth-child(2){right:0;top:0;border-width:1.5px 1.5px 0 0}
+.cf i:nth-child(3){left:0;bottom:0;border-width:0 0 1.5px 1.5px}
+.cf i:nth-child(4){right:0;bottom:0;border-width:0 1.5px 1.5px 0}
+.cf.on i{width:14px;height:14px}
+.cf.press i{width:8px;height:8px}
+/* le temps du cadre, l'étoile s'efface ; elle ne grossit plus en tournant sur les films */
+.cf-on .cur-star{opacity:0!important}
+.cur-star.play i{animation:none;transform:scale(1.35)}
+.cur-star.out i{animation:none;transform:none}
+.cur-star.link i{transform:scale(1)}
+.motion-off .cf{transition:none}

@@ -31,13 +31,16 @@
 <script type="application/ld+json" id="ld-services">{"@context":"https://schema.org","@graph":[{"@type":"Service","name":"Campagnes publicitaires IA","serviceType":"Film publicitaire et visuels de marque en IA générative","description":"Films et visuels de marque générés par IA, finis comme une production classique : film de campagne, stills, motion design du logo et des titres.","provider":{"@id":"https://novaforvision.com/#studio"},"areaServed":["BE","FR"],"url":"https://novaforvision.com/services/#campagnes-ia"},{"@type":"Service","name":"Clips et VFX","serviceType":"Effets visuels pour clips musicaux","description":"Des effets pensés pour le morceau : VFX hybrides 3D et IA, montage du clip, teasers de sortie.","provider":{"@id":"https://novaforvision.com/#studio"},"areaServed":["BE","FR"],"url":"https://novaforvision.com/services/#clips-vfx"},{"@type":"Service","name":"Postproduction","serviceType":"Postproduction vidéo","description":"Montage, compositing et VFX, sound design, sur des images tournées, générées ou les deux.","provider":{"@id":"https://novaforvision.com/#studio"},"areaServed":["BE","FR"],"url":"https://novaforvision.com/services/#postproduction"},{"@type":"Service","name":"Direction artistique et storyboard","serviceType":"Direction artistique","description":"Moodboard et références, storyboard plan par plan validé avant production, tests de look en IA.","provider":{"@id":"https://novaforvision.com/#studio"},"areaServed":["BE","FR"],"url":"https://novaforvision.com/services/#direction-artistique"},{"@type":"Service","name":"Tournage","serviceType":"Production vidéo","description":"Tournage avec une équipe de production partenaire, postproduction par NOVA.","provider":{"@id":"https://novaforvision.com/#studio"},"areaServed":["BE","FR"],"url":"https://novaforvision.com/services/#tournage"}]}</script>
 <link rel="preload" href="/assets/fonts/geist-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/site.css?v=52">
-<link rel="stylesheet" href="/assets/pages.css?v=1">
+<link rel="stylesheet" href="/assets/fx.css?v=1">
+<script>try{if(sessionStorage.getItem('nova-px')&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('px-in')}catch(e){}</script>
+<link rel="stylesheet" href="/assets/pages.css?v=2">
 <script type="speculationrules">{"prefetch":[{"where":{"href_matches":"/*"},"eagerness":"moderate"}]}</script>
 <script>
 (function(){var d=document.documentElement;d.classList.add('js','no-intro');if(matchMedia('(hover:hover) and (pointer:fine)').matches)d.classList.add('cursor-on');})();
 </script>
 <script defer src="/assets/site.js?v=53"></script>
-<script defer src="/assets/pages.js?v=1"></script>
+<script defer src="/assets/fx.js?v=1"></script>
+<script defer src="/assets/pages.js?v=2"></script>
 </head>
 <body class="p-services">
 <a class="skip" href="#contenu">Aller au contenu</a>
@@ -90,26 +93,19 @@
     </ol>
   </section>
 
-  <section class="sv-sec sv-dr wrap" id="deroule" aria-labelledby="dr-t">
+  <section class="sv-sec dr2 wrap" id="deroule" aria-labelledby="dr-t">
     <div class="sv-head">
       <p class="mk"><span class="mk-t">Déroulé</span></p>
       <ul class="who mono" aria-label="Qui fait quoi"><li><i class="dot d-you" aria-hidden="true"></i>Vous</li><li><i class="dot d-both" aria-hidden="true"></i>Ensemble</li><li><i class="dot d-nova" aria-hidden="true"></i>NOVA</li></ul>
     </div>
-    <div class="sv-intro">
-      <h2 class="h2 rv" id="dr-t"><span>Du brief</span><span class="dim">à la livraison</span></h2>
-      <p class="lead up">Six étapes, trois rôles. <strong>La production démarre une fois le storyboard validé.</strong></p>
-    </div>
-    <div class="tl" id="tl">
-      <i class="tl-bar" aria-hidden="true"></i>
-      <i class="tl-star star-mask" aria-hidden="true"></i>
-      <ol class="tl-l">
-        <li class="tl-s"><span class="tl-w mono"><i class="dot d-you" aria-hidden="true"></i>Vous</span><span class="tl-n" aria-hidden="true">01</span><h3 class="tl-t">Brief</h3><p class="tl-d">L’idée, la date visée</p></li>
-        <li class="tl-s"><span class="tl-w mono"><i class="dot d-nova" aria-hidden="true"></i>NOVA</span><span class="tl-n" aria-hidden="true">02</span><h3 class="tl-t">Devis</h3><p class="tl-d">Sous 48&nbsp;h</p></li>
-        <li class="tl-s"><span class="tl-w mono"><i class="dot d-both" aria-hidden="true"></i>Ensemble</span><span class="tl-n" aria-hidden="true">03</span><h3 class="tl-t">Storyboard</h3><p class="tl-d">Validé avant production</p></li>
-        <li class="tl-s"><span class="tl-w mono"><i class="dot d-nova" aria-hidden="true"></i>NOVA</span><span class="tl-n" aria-hidden="true">04</span><h3 class="tl-t">Production</h3><p class="tl-d">IA, 3D, tournage, montage, son</p></li>
-        <li class="tl-s"><span class="tl-w mono"><i class="dot d-both" aria-hidden="true"></i>Ensemble</span><span class="tl-n" aria-hidden="true">05</span><h3 class="tl-t">Retours</h3><p class="tl-d">Sur une première version</p></li>
-        <li class="tl-s"><span class="tl-w mono"><i class="dot d-nova" aria-hidden="true"></i>NOVA</span><span class="tl-n" aria-hidden="true">06</span><h3 class="tl-t">Livraison</h3><p class="tl-d">Les fichiers finaux</p></li>
-      </ol>
+    <div class="dr2-b">
+      <div class="dr2-l">
+        <h2 class="h2 rv" id="dr-t"><span>Du brief</span><span class="dim">à la livraison</span></h2>
+        <p class="lead up">Six étapes, trois rôles. <strong>La production démarre une fois le storyboard validé.</strong></p>
+        <div class="dr2-c" aria-hidden="true"><span class="dr2-n">01</span><span class="dr2-of mono">/ 06</span></div>
+        <div class="dr2-px" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      </div>
+      <ol class="dr2-s"><li class="dr2-i on"><span class="dr2-k mono">Étape 01</span><span class="dr2-w mono"><i class="dot d-you" aria-hidden="true"></i>Vous</span><h3 class="dr2-t">Brief</h3><p class="dr2-d"><strong>L’idée, la date visée.</strong> Vous nous écrivez&nbsp;: une phrase suffit pour commencer.</p></li><li class="dr2-i"><span class="dr2-k mono">Étape 02</span><span class="dr2-w mono"><i class="dot d-nova" aria-hidden="true"></i>NOVA</span><h3 class="dr2-t">Devis</h3><p class="dr2-d"><strong>Sous 48&nbsp;h.</strong> Vous savez ce qui est prévu avant de vous engager.</p></li><li class="dr2-i"><span class="dr2-k mono">Étape 03</span><span class="dr2-w mono"><i class="dot d-both" aria-hidden="true"></i>Ensemble</span><h3 class="dr2-t">Storyboard</h3><p class="dr2-d"><strong>Validé avant production.</strong> On se met d’accord sur chaque plan avant de produire.</p></li><li class="dr2-i"><span class="dr2-k mono">Étape 04</span><span class="dr2-w mono"><i class="dot d-nova" aria-hidden="true"></i>NOVA</span><h3 class="dr2-t">Production</h3><p class="dr2-d"><strong>IA, 3D, tournage, montage, son.</strong> Le tournage se fait avec une équipe de production partenaire.</p></li><li class="dr2-i"><span class="dr2-k mono">Étape 05</span><span class="dr2-w mono"><i class="dot d-both" aria-hidden="true"></i>Ensemble</span><h3 class="dr2-t">Retours</h3><p class="dr2-d"><strong>Sur une première version.</strong> Vous commentez, on ajuste.</p></li><li class="dr2-i"><span class="dr2-k mono">Étape 06</span><span class="dr2-w mono"><i class="dot d-nova" aria-hidden="true"></i>NOVA</span><h3 class="dr2-t">Livraison</h3><p class="dr2-d"><strong>Les fichiers finaux.</strong> Vous recevez les fichiers finaux.</p></li></ol>
     </div>
   </section>
 
