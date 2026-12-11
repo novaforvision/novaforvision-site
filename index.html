@@ -32,6 +32,7 @@
 <link rel="preload" href="/assets/fonts/geist-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/media/hero/oakley-p.jpg" as="image" fetchpriority="high">
 <link rel="stylesheet" href="/assets/site.css?v=52">
+<link rel="stylesheet" href="/assets/home.css?v=1">
 <script type="speculationrules">{"prefetch":[{"where":{"href_matches":"/*"},"eagerness":"moderate"}]}</script>
 <script>
 (function(){var m={contact:'contact/',studio:'studio/',campagnes:'projets/#campagnes',projets:'projets/#clips','clips-open':'projets/#clips','avant-apres':'projets/#avant-apres',generique:'projets/#generique'},h=location.hash.slice(1);if(m[h]){location.replace(m[h]);return;}
@@ -39,7 +40,8 @@ var d=document.documentElement;d.classList.add('js');var skip=false;try{skip=ses
 if(skip)d.classList.add('no-intro');else d.classList.add('intro-run');
 if(matchMedia('(hover:hover) and (pointer:fine)').matches)d.classList.add('cursor-on');})();
 </script>
-<script defer src="/assets/site.js?v=52"></script>
+<script defer src="/assets/site.js?v=53"></script>
+<script defer src="/assets/home.js?v=1"></script>
 </head>
 <body class="p-home">
 <a class="skip" href="#contenu">Aller au contenu</a>
@@ -121,93 +123,70 @@ if(matchMedia('(hover:hover) and (pointer:fine)').matches)d.classList.add('curso
   </section>
   </div>
 
-  <section class="studio wrap" id="nova" aria-labelledby="brief-t">
-    <p class="label">Studio</p>
-    <div class="studio-body">
-      <h2 class="h2 rv" id="brief-t"><span>La création guide,</span><span class="dim">la technologie ouvre</span></h2>
-      <p class="lit" id="lit">Studio indépendant à Liège&nbsp;: campagnes publicitaires IA, effets visuels et clips pour les marques, les agences et les artistes.</p>
-      <a class="link" href="studio/">Le studio et l’équipe</a>
+  <section class="mf" id="manifeste" aria-labelledby="mf-t">
+    <div class="mf-in wrap">
+      <div class="sv-head"><p class="mk"><span class="mk-t">Manifeste</span></p><p class="mk-r mono">NOVA FOR VISION · Liège</p></div>
+      <div class="mf-b">
+        <h2 class="mf-h" id="mf-t"><span class="mf-l dm">Tout le monde a accès à l’IA.</span><span class="mf-l dm">Peu savent quoi en garder.</span><span class="mf-l">Nous, on garde <span class="mf-hl">la bonne image<span class="mf-hi" aria-hidden="true">la bonne image</span><span class="mf-e" aria-hidden="true"><i class="star-mask"></i></span></span>.</span><span class="mf-l">Et on la finit à la main.</span></h2>
+        <div class="mf-c"><p class="mf-p">Studio indépendant à Liège&nbsp;: campagnes publicitaires IA, effets visuels et clips pour les marques, les agences et les artistes.</p><a class="link" href="studio/">Le studio et l’équipe</a></div>
+      </div>
     </div>
   </section>
-
-    <div class="rail" aria-hidden="true"><div class="rail-in" id="rail"><span>Postproduction</span><i class="star-mask"></i><span>Effets visuels</span><i class="star-mask"></i><span>Création IA</span><i class="star-mask"></i><span>Sound design</span><i class="star-mask"></i><span>Direction artistique</span><i class="star-mask"></i><span>Storyboard</span><i class="star-mask"></i><span>Montage</span></div></div>
-
-  <section class="doors wrap" aria-labelledby="doors-t">
-    <h2 class="sr-only" id="doors-t">Projets</h2>
-    <a class="door" href="projets/#campagnes">
-      <div class="door-media"><video src="/media/oakley/transition.mp4" data-poster="/media/oakley/transition.jpg" muted loop playsinline preload="none" data-inview data-rate=".5" aria-hidden="true"></video></div>
-      <div class="door-cap"><span class="door-t">Campagnes</span><span class="door-n mono">4 projets</span><span class="door-d">Pour les marques et les agences</span></div>
-    </a>
-    <a class="door" href="projets/#clips">
-      <div class="door-media crop"><video src="/media/prev/crame.mp4" data-poster="/media/poster/crame.jpg" muted loop playsinline preload="none" data-inview aria-hidden="true"></video></div>
-      <div class="door-cap"><span class="door-t">Clips</span><span class="door-n mono">8 projets</span><span class="door-d">Pour les artistes</span></div>
-    </a>
+  <div class="rail" aria-hidden="true"><div class="rail-in" id="rail"><span>Postproduction</span><i class="star-mask"></i><span>Effets visuels</span><i class="star-mask"></i><span>Création IA</span><i class="star-mask"></i><span>Sound design</span><i class="star-mask"></i><span>Direction artistique</span><i class="star-mask"></i><span>Storyboard</span><i class="star-mask"></i><span>Montage</span></div></div>
+  <section class="tf" id="brut-fini" aria-labelledby="tf-t">
+    <div class="tf-in wrap">
+      <div class="sv-head"><p class="mk"><span class="mk-t">Avant / après</span></p><p class="mk-r mono">CRAMÉ · RR · Réalisation Lyra Film</p></div>
+      <div class="tf-side">
+        <h2 class="h2" id="tf-t"><span>Tourné comme ça.</span><span class="dim">Livré comme ça.</span></h2>
+        <p class="tf-p">Quatre plans du clip CRAMÉ&nbsp;: le plan tel qu’il a été tourné, puis tel qu’il sort du studio.</p>
+        <ol class="tf-ch"><li><button type="button" data-i="0" aria-label="Étalonnage, voir le plan" aria-current="true"><span class="mono">01</span>Étalonnage<span class="st mono">Brut</span></button></li><li><button type="button" data-i="1" aria-label="Débris, voir le plan"><span class="mono">02</span>Débris<span class="st mono"></span></button></li><li><button type="button" data-i="2" aria-label="Feu, voir le plan"><span class="mono">03</span>Feu<span class="st mono"></span></button></li><li><button type="button" data-i="3" aria-label="Police, voir le plan"><span class="mono">04</span>Police<span class="st mono"></span></button></li></ol>
+        <a class="link tf-a" href="projets/#avant-apres">Le film en avant / après</a>
+      </div>
+      <div class="tf-f" role="img" aria-label="Avant et après sur quatre plans du clip CRAMÉ">
+        <div class="tf-raw"><div class="tf-l on" data-i="0"><img src="/assets/ba/1-brut-960.jpg" srcset="/assets/ba/1-brut-960.jpg 960w, /assets/ba/1-brut-1600.jpg 1600w" sizes="(min-width:761px) 64vw, 100vw" width="1596" height="1080" alt="" loading="lazy" decoding="async"></div><div class="tf-l" data-i="1"><img src="/assets/ba/2-brut-960.jpg" srcset="/assets/ba/2-brut-960.jpg 960w, /assets/ba/2-brut-1600.jpg 1600w" sizes="(min-width:761px) 64vw, 100vw" width="1596" height="1080" alt="" loading="lazy" decoding="async"></div><div class="tf-l" data-i="2"><img src="/assets/ba/3-brut-960.jpg" srcset="/assets/ba/3-brut-960.jpg 960w, /assets/ba/3-brut-1600.jpg 1600w" sizes="(min-width:761px) 64vw, 100vw" width="1596" height="1080" alt="" loading="lazy" decoding="async"></div><div class="tf-l" data-i="3"><img src="/assets/ba/4-brut-960.jpg" srcset="/assets/ba/4-brut-960.jpg 960w, /assets/ba/4-brut-1600.jpg 1600w" sizes="(min-width:761px) 64vw, 100vw" width="1596" height="1080" alt="" loading="lazy" decoding="async"></div><span class="tf-k mono">Brut</span></div>
+        <div class="tf-fin"><div class="tf-l on" data-i="0"><img src="/assets/ba/1-fini-960.jpg" srcset="/assets/ba/1-fini-960.jpg 960w, /assets/ba/1-fini-1600.jpg 1600w" sizes="(min-width:761px) 64vw, 100vw" width="1596" height="1080" alt="" loading="lazy" decoding="async"></div><div class="tf-l" data-i="1"><img src="/assets/ba/2-fini-960.jpg" srcset="/assets/ba/2-fini-960.jpg 960w, /assets/ba/2-fini-1600.jpg 1600w" sizes="(min-width:761px) 64vw, 100vw" width="1596" height="1080" alt="" loading="lazy" decoding="async"></div><div class="tf-l" data-i="2"><img src="/assets/ba/3-fini-960.jpg" srcset="/assets/ba/3-fini-960.jpg 960w, /assets/ba/3-fini-1600.jpg 1600w" sizes="(min-width:761px) 64vw, 100vw" width="1596" height="1080" alt="" loading="lazy" decoding="async"></div><div class="tf-l" data-i="3"><img src="/assets/ba/4-fini-960.jpg" srcset="/assets/ba/4-fini-960.jpg 960w, /assets/ba/4-fini-1600.jpg 1600w" sizes="(min-width:761px) 64vw, 100vw" width="1596" height="1080" alt="" loading="lazy" decoding="async"></div><span class="tf-k mono">Fini</span></div>
+        <span class="tf-s" aria-hidden="true"><i class="star-mask"></i></span>
+      </div>
+    </div>
   </section>
-
-  <section class="sv-home wrap" id="services" aria-labelledby="ia-t">
-    <div class="sv-head">
-      <p class="mk"><span class="mk-t">Services</span></p>
+  <section class="fl" id="films" aria-labelledby="fl-t">
+    <div class="fl-in wrap">
+      <div class="sv-head"><p class="mk"><span class="mk-t">Projets</span></p><p class="mk-r mono">4 campagnes · 8 clips</p></div>
+      <div class="fl-top">
+        <h2 class="h2" id="fl-t"><span>Douze projets,</span><span class="dim">sortis du studio</span></h2>
+        <div class="fl-r"><p class="fl-p">Des campagnes pour les marques, des clips pour les artistes.</p><p class="fl-a"><a class="link" href="projets/#campagnes">Les campagnes</a><a class="link" href="projets/#clips">Les clips</a></p></div>
+      </div>
+      <div class="fl-g">
+        <a class="fc" href="projets/#oakley-meta"><span class="fc-m"><img src="/assets/cards/oakley.jpg" width="720" height="450" alt="" loading="lazy" decoding="async"><video muted loop playsinline preload="none" data-src="/media/oakley/transition.mp4" aria-hidden="true"></video></span><span class="fc-c"><span class="fc-t">Oakley × Meta</span><span class="fc-k mono">Campagne IA</span></span></a>
+        <a class="fc" href="projets/#loewe"><span class="fc-m"><img src="/assets/cards/loewe.jpg" width="720" height="450" alt="" loading="lazy" decoding="async"><video muted loop playsinline preload="none" data-src="/media/loewe/film.mp4?v=2" aria-hidden="true"></video></span><span class="fc-c"><span class="fc-t">LOEWE</span><span class="fc-k mono">Campagne IA</span></span></a>
+        <a class="fc" href="projets/#beymen"><span class="fc-m"><img src="/assets/cards/beymen.jpg" width="720" height="450" alt="" loading="lazy" decoding="async"></span><span class="fc-c"><span class="fc-t">Beymen Home &amp; Decor</span><span class="fc-k mono">Campagne</span></span></a>
+        <a class="fc" href="projets/#tea-storm"><span class="fc-m"><img src="/assets/cards/tea-storm.jpg" width="720" height="450" alt="" loading="lazy" decoding="async"></span><span class="fc-c"><span class="fc-t">Tea Storm</span><span class="fc-k mono">Campagne IA · Stills</span></span></a>
+        <a class="fc" href="projets/#ndrangetha"><span class="fc-m"><img src="/assets/cards/ndrangetha.jpg" width="720" height="450" alt="" loading="lazy" decoding="async"><video muted loop playsinline preload="none" data-src="/media/prev/ndrangetha.mp4" aria-hidden="true"></video></span><span class="fc-c"><span class="fc-t">NDRANGETHA</span><span class="fc-k mono">Clip · Thabiti</span></span></a>
+        <a class="fc" href="projets/#crame"><span class="fc-m"><img src="/assets/cards/crame.jpg" width="720" height="450" alt="" loading="lazy" decoding="async"><video muted loop playsinline preload="none" data-src="/media/prev/crame.mp4" aria-hidden="true"></video></span><span class="fc-c"><span class="fc-t">CRAMÉ</span><span class="fc-k mono">Clip · RR</span></span></a>
+        <a class="fc" href="projets/#bellodallas"><span class="fc-m"><img src="/assets/cards/bellodallas.jpg" width="720" height="450" alt="" loading="lazy" decoding="async"><video muted loop playsinline preload="none" data-src="/media/prev/bellodallas.mp4" aria-hidden="true"></video></span><span class="fc-c"><span class="fc-t">ZORO</span><span class="fc-k mono">Clip · Bello &amp; Dallas</span></span></a>
+        <a class="fc" href="projets/#killcam"><span class="fc-m"><img src="/assets/cards/killcam.jpg" width="720" height="450" alt="" loading="lazy" decoding="async"><video muted loop playsinline preload="none" data-src="/media/prev/killcam.mp4" aria-hidden="true"></video></span><span class="fc-c"><span class="fc-t">KILLCAM</span><span class="fc-k mono">Clip · King Kifla</span></span></a>
+        <a class="fc" href="projets/#wz"><span class="fc-m"><img src="/assets/cards/wz.jpg" width="720" height="450" alt="" loading="lazy" decoding="async"><video muted loop playsinline preload="none" data-src="/media/prev/wz.mp4" aria-hidden="true"></video></span><span class="fc-c"><span class="fc-t">#2</span><span class="fc-k mono">Teaser IA · WZ</span></span></a>
+        <a class="fc" href="projets/#back"><span class="fc-m"><img src="/assets/cards/back.jpg" width="720" height="450" alt="" loading="lazy" decoding="async"><video muted loop playsinline preload="none" data-src="/media/prev/back.mp4" aria-hidden="true"></video></span><span class="fc-c"><span class="fc-t">BACK</span><span class="fc-k mono">Clip · LP2.0</span></span></a>
+        <a class="fc" href="projets/#jamaiquaine"><span class="fc-m"><img src="/assets/cards/jamaiquaine.jpg" width="720" height="450" alt="" loading="lazy" decoding="async"><video muted loop playsinline preload="none" data-src="/media/prev/jamaiquaine.mp4" aria-hidden="true"></video></span><span class="fc-c"><span class="fc-t">JAMAÏQUAINE IS DEAD</span><span class="fc-k mono">Clip · LP Killer</span></span></a>
+        <a class="fc" href="projets/#demandeashh"><span class="fc-m"><img src="/assets/cards/demandeashh.jpg" width="720" height="450" alt="" loading="lazy" decoding="async"><video muted loop playsinline preload="none" data-src="/media/prev/demandeashh.mp4" aria-hidden="true"></video></span><span class="fc-c"><span class="fc-t">DEMANDEASHH</span><span class="fc-k mono">Teaser IA · Sheu</span></span></a>
+      </div>
     </div>
-    <div class="sv-intro">
-      <h2 class="h2 rv" id="ia-t"><span>L’IA propose.</span><span class="dim">L’œil décide.</span></h2>
-      <p class="lead up">L’IA ouvre des pistes, on garde la meilleure et on la finit à la main. <strong>Devis sous 48&nbsp;h, storyboard validé avant production.</strong></p>
+  </section>
+  <section class="sv2 wrap" id="services" aria-labelledby="sv2-t">
+    <div class="sv-head"><p class="mk"><span class="mk-t">Services</span></p><p class="mk-r mono">Campagnes · Clips · Postproduction</p></div>
+    <div class="sv2-h">
+      <h2 class="h2 xl rv" id="sv2-t"><span>L’IA propose.</span><span class="dim">L’œil décide.</span></h2>
+      <p class="sv2-ty mono"><span class="ty">Précis. Rapide. Fidèle à votre idée.</span><i class="ty-c" aria-hidden="true"></i></p>
     </div>
-    <ul class="af" aria-label="Prestations">
-      <li class="af-c on">
-        <div class="af-m" aria-hidden="true" style="--pos:50% 42%"><img src="/media/hero/oakley-pause.jpg" alt="" decoding="async" loading="lazy"></div>
-        <div class="af-top mono"><span aria-hidden="true">01</span><span class="af-r">Oakley × Meta</span></div>
-        <div class="af-f">
-          <h3 class="af-t"><a class="af-a" href="services/#campagnes-ia">Campagnes IA<span class="sr-only">, voir la prestation</span></a></h3>
-          <div class="af-x"><div class="af-xi"><p class="af-d">Films et visuels de marque générés par IA</p></div></div>
-        </div>
-        <span class="af-go" aria-hidden="true">→</span>
-      </li>
-      <li class="af-c">
-        <div class="af-m" aria-hidden="true" style="--pos:56% 30%"><img src="/media/hero/ndrangetha-pause.jpg" alt="" decoding="async" loading="lazy"></div>
-        <div class="af-top mono"><span aria-hidden="true">02</span><span class="af-r">NDRANGETHA · Thabiti</span></div>
-        <div class="af-f">
-          <h3 class="af-t"><a class="af-a" href="services/#clips-vfx">Clips et VFX<span class="sr-only">, voir la prestation</span></a></h3>
-          <div class="af-x"><div class="af-xi"><p class="af-d">Des effets pensés pour le morceau</p></div></div>
-        </div>
-        <span class="af-go" aria-hidden="true">→</span>
-      </li>
-      <li class="af-c">
-        <div class="af-m" aria-hidden="true" style="--pos:44% 35%"><img src="/media/ba/crame-ba.jpg" alt="" decoding="async" loading="lazy"></div>
-        <div class="af-top mono"><span aria-hidden="true">03</span><span class="af-r">CRAMÉ · RR</span></div>
-        <div class="af-f">
-          <h3 class="af-t"><a class="af-a" href="services/#postproduction">Postproduction<span class="sr-only">, voir la prestation</span></a></h3>
-          <div class="af-x"><div class="af-xi"><p class="af-d">Montage, effets et son</p></div></div>
-        </div>
-        <span class="af-go" aria-hidden="true">→</span>
-      </li>
-      <li class="af-c">
-        <div class="af-m" aria-hidden="true" style="--pos:62% 40%"><img src="/media/loewe/01-1920.jpg" alt="" decoding="async" loading="lazy"></div>
-        <div class="af-top mono"><span aria-hidden="true">04</span><span class="af-r">LOEWE</span></div>
-        <div class="af-f">
-          <h3 class="af-t"><a class="af-a" href="services/#direction-artistique">Direction artistique<span class="sr-only">, voir la prestation</span></a></h3>
-          <div class="af-x"><div class="af-xi"><p class="af-d">Moodboard et storyboard validés avant production</p></div></div>
-        </div>
-        <span class="af-go" aria-hidden="true">→</span>
-      </li>
-      <li class="af-c">
-        <div class="af-m" aria-hidden="true" style="--pos:50% 55%"><img src="/media/hero/crame.jpg" alt="" decoding="async" loading="lazy"></div>
-        <div class="af-top mono"><span aria-hidden="true">05</span><span class="af-r">CRAMÉ · RR</span></div>
-        <div class="af-f">
-          <h3 class="af-t"><a class="af-a" href="services/#tournage">Tournage<span class="sr-only">, voir la prestation</span></a></h3>
-          <div class="af-x"><div class="af-xi"><p class="af-d">Avec une équipe de production partenaire</p></div></div>
-        </div>
-        <span class="af-go" aria-hidden="true">→</span>
-      </li>
-    </ul>
+    <div class="sv2-g"><a class="sc" href="services/#campagnes-ia"><span class="sc-m"><img src="/assets/cards/sv-campagnes.jpg" width="720" height="450" alt="" loading="lazy" decoding="async"></span><span class="sc-b"><span class="sc-n mono">01</span><span class="sc-t">Campagnes IA</span><span class="sc-d">Films et visuels de marque créés avec l’IA, finis à la main.</span><span class="sc-l">Voir la prestation</span></span></a><a class="sc" href="services/#clips-vfx"><span class="sc-m"><img src="/assets/cards/sv-clips.jpg" width="720" height="450" alt="" loading="lazy" decoding="async"></span><span class="sc-b"><span class="sc-n mono">02</span><span class="sc-t">Clips et VFX</span><span class="sc-d">Des effets pensés pour le morceau, plan par plan.</span><span class="sc-l">Voir la prestation</span></span></a><a class="sc" href="services/#postproduction"><span class="sc-m"><img src="/assets/cards/sv-postprod.jpg" width="720" height="450" alt="" loading="lazy" decoding="async"></span><span class="sc-b"><span class="sc-n mono">03</span><span class="sc-t">Postproduction</span><span class="sc-d">Montage, effets, étalonnage et son.</span><span class="sc-l">Voir la prestation</span></span></a></div>
     <div class="sv-more"><a class="btn btn-lg" href="services/">Voir les services<i aria-hidden="true">→</i></a><a class="link" href="services/#deroule">Le déroulé d’un projet</a></div>
   </section>
-
   <section class="fin" id="projet" aria-labelledby="cta-t">
     <div class="fin-m" aria-hidden="true"><img src="/assets/teastorm/00-2400.jpg" srcset="/assets/teastorm/00-1200.jpg 1200w, /assets/teastorm/00-2400.jpg 2400w" sizes="100vw" alt="" loading="lazy" decoding="async"></div>
     <div class="fin-in wrap">
       <div class="sv-head"><p class="mk"><span class="mk-t">Contact</span></p><p class="mk-r mono">Image&nbsp;: Tea Storm</p></div>
-      <h2 class="h2 rv" id="cta-t"><span>Une idée, une image, un&nbsp;projet</span><span class="dim">Et si on lui donnait forme&nbsp;?</span></h2>
-      <div class="ct-a"><a class="btn btn-lg" href="contact/">Écrire au studio<i aria-hidden="true">→</i></a></div>
+      <h2 class="h2 rv" id="cta-t"><span>Vous avez l’idée.</span><span class="dim">On en fait l’image.</span></h2>
+      <div class="ct-a"><a class="btn btn-lg" href="contact/">Écrire au studio<i aria-hidden="true">→</i></a><p class="fin-f mono">Devis sous 48&nbsp;h · Storyboard validé avant production</p></div>
     </div>
   </section>
 </main>

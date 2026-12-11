@@ -1565,6 +1565,9 @@
       const ti = tabs.findIndex(t => keyOf(t) === h);
       if (ti >= 0) return { i: ti, el: null };
       const el = h ? document.getElementById(h) : null;
+      // une adresse vers un clip (projets/#crame, depuis l'accueil) : l'onglet Clips s'ouvre et la bobine va à ce clip
+      const wi = !el && h ? items.findIndex(w => w.dataset.id === h) : -1;
+      if (wi >= 0) { const wp = panels.findIndex(p => p.contains(items[wi])); if (wp >= 0) return { i: wp, el: null, work: wi }; }
       const pi = el ? panels.findIndex(p => p.contains(el)) : -1;
       return { i: pi, el: pi >= 0 ? el : null };
     };
@@ -1572,6 +1575,11 @@
       const r = find(h);
       if (r.i < 0) return false;
       showTab(r.i);
+      if (r.work !== undefined) {
+        const go = () => { if (scrollToItem) scrollToItem(r.work); };
+        if (!initial) go(); else if (document.readyState === 'complete') requestAnimationFrame(go); else window.addEventListener('load', () => requestAnimationFrame(go), {once:true});
+        return true;
+      }
       if (r.el) {
         if (initial) { const go = () => window.scrollTo(0, Math.max(0, r.el.getBoundingClientRect().top + window.scrollY - bandH())); go(); requestAnimationFrame(go); window.addEventListener('load', go, {once:true}); }
         else glideTo(r.el, r.el);
