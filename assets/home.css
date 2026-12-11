@@ -60,6 +60,7 @@ html:has(body.p-home){--g:#100d0b;background:#100d0b}
 .p-home .cap-k .mono{font-size:11px;color:var(--paper-2)}
 .p-home .cap-k .mono::after{content:"";display:inline-block;width:28px;height:1px;margin-left:14px;vertical-align:middle;background:var(--tone)}
 .p-home .cap-t{font-family:var(--serif);font-weight:400;font-optical-sizing:auto;font-size:clamp(56px,10vw,184px);line-height:.86;letter-spacing:-.03em;max-width:none;padding-bottom:.06em}
+.p-home .cap-t .wm{padding-top:.2em;margin-top:-.2em;padding-bottom:.16em;margin-bottom:-.16em}
 .p-home .cap-row{gap:24px}
 .p-home .cap-m{font-size:15px;color:var(--paper-2);text-wrap:balance}
 
