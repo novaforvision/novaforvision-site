@@ -1,0 +1,139 @@
+/* NOVA FOR VISION · Projets, Services, Studio, Contact : le même récit que l'accueil.
+   Même direction : fond noir, Geist et Geist Mono, l'étoile ; la couleur vient des films et des images des projets.
+   Ce qui suit le défilement n'est actif que si le mouvement est activé (classe .live, posée par pages.js). */
+
+/* ---------- Titre rempli par un film : les lettres laissent voir la vidéo ----------
+   Trois couches : la vidéo ; le mot en blanc sur noir, en « produit » (le blanc laisse passer le film, le noir l'éteint) ;
+   un voile de la couleur du fond en « éclaircir », pour que le noir devienne exactement le fond de la page. */
+.ft{--ftbg:var(--bg);position:relative;display:block;width:max-content;max-width:100%;overflow:hidden;isolation:isolate}
+.ft video,.ft>img{position:absolute;inset:0;z-index:0;width:100%;height:100%;object-fit:cover;filter:brightness(1.12) saturate(1.08)}
+.ft-k{position:relative;z-index:1;display:block;padding:.04em .02em .14em 0;background:#000;color:#fff;mix-blend-mode:multiply;font-weight:600;line-height:.86;letter-spacing:-.055em;white-space:nowrap}
+.ft::after{content:"";position:absolute;inset:0;z-index:2;background:var(--ftbg);mix-blend-mode:lighten;pointer-events:none}
+/* au survol seulement (lien « Suivant ») : le mot est blanc, le film apparaît dedans quand on passe dessus */
+.ft.hov video{opacity:0;transition:opacity .45s var(--ease)}
+.ft.hov.on video{opacity:1}
+
+/* ---------- Premier écran des pages : le mot en grand, rempli par un film ---------- */
+.ph{position:relative;overflow:hidden;background:var(--black)}
+.ph::after{content:"";position:absolute;inset:auto 0 0;height:120px;background:linear-gradient(rgba(11,12,14,0),var(--bg));pointer-events:none}
+.ph .ft{--ftbg:var(--black)}
+.ph-in{position:relative;z-index:1;display:grid;gap:28px;padding-top:calc(var(--band) + 20px);padding-bottom:48px}
+.ph .sv-head{border-bottom-color:rgba(238,239,237,.18)}
+.ph-ft{font-size:clamp(84px,19vw,320px)}
+.ph-row{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:24px;row-gap:20px;align-items:end}
+.ph-l{grid-column:1/7;max-width:30em;font-size:clamp(18px,1.6vw,24px);line-height:1.4;letter-spacing:-.01em;color:var(--fg-2)}
+.ph-l strong{font-weight:500;color:var(--fg)}
+.ph-s{grid-column:10/13;justify-self:end;font-size:12px;color:var(--fg-3)}
+.ph-h{grid-column:1/8}
+.ph-row>.lead{grid-column:8/13;padding-bottom:.4em}
+.ph .facts{grid-column:1/-1}
+
+/* ---------- Mur d'images qui dérive (Projets) ---------- */
+.dw{position:relative;z-index:1;display:grid;gap:14px;padding-bottom:72px}
+.dw-r{overflow:hidden}
+.dw-t{display:flex;gap:14px;width:max-content;transform:translate3d(var(--dx,0px),0,0);will-change:transform}
+.dw-i{flex:none;width:clamp(150px,15vw,260px);aspect-ratio:16/10;overflow:hidden;border-radius:4px;background:var(--raised)}
+.dw-i img{width:100%;height:100%;object-fit:cover;object-position:50% 0}
+
+/* ---------- Projets ---------- */
+.p-projets .pj-head{padding-top:72px}
+.p-projets .tab-t{font-size:clamp(40px,6vw,104px)}
+.p-projets .camp-title{font-size:clamp(48px,7vw,120px);line-height:.94}
+.p-projets .ci-title{grid-column:1/7}
+.p-projets .ci-meta{grid-column:7/11}
+.ci-no{color:var(--fg)}
+/* le film d'une campagne s'ouvre jusqu'aux bords quand il arrive au milieu de l'écran */
+.p-projets .camp-film{--ci:0;clip-path:inset(calc(var(--ci)*7%) calc(var(--ci)*9%) round calc(var(--ci)*16px))}
+.p-projets .camp-film.playing,.motion-off .p-projets .camp-film{clip-path:none}
+.p-projets .ba{padding-top:96px}
+
+/* ---------- Services : la liste qui se remplit d'images ---------- */
+.svl{padding-block:88px 120px}
+.sl{margin-top:40px;border-top:1px solid var(--line-2)}
+.sl-r{border-bottom:1px solid var(--line);scroll-margin-top:calc(var(--band) + 24px)}
+.sl-a{display:grid;grid-template-columns:64px minmax(0,7fr) minmax(0,4fr);column-gap:24px;align-items:center;padding-block:26px 24px}
+.sl-n{align-self:start;padding-top:1.1em;font-size:12px;color:var(--fg-3)}
+.sl-t{font-size:clamp(40px,5.8vw,96px);line-height:1;letter-spacing:-.04em;transition:color .35s var(--ease),transform .5s var(--ease)}
+.sl-x{display:grid;gap:12px;justify-items:start}
+.sl-d{max-width:26em;color:var(--fg-2)}
+.sl-g{font-size:12px;color:var(--fg-3)}
+.sl-go{font-size:14px;text-decoration:underline;text-decoration-color:var(--line-2);text-underline-offset:6px;transition:text-decoration-color .16s var(--ease)}
+.sl-m{display:none}
+.sl.hov .sl-r:not(.on) .sl-t{color:var(--fg-3)}
+.sl-r.on .sl-t,.sl-a:focus-visible .sl-t{transform:translateX(16px)}
+.sl-r.on .sl-go{text-decoration-color:var(--fg)}
+/* l'aperçu qui suit la souris */
+.slp{position:fixed;left:0;top:0;z-index:45;width:clamp(300px,28vw,440px);aspect-ratio:16/10;overflow:hidden;border-radius:6px;background:var(--raised);box-shadow:0 24px 60px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .3s var(--ease);will-change:transform}
+.slp.on{opacity:1}
+.slp img,.slp video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.slp video{opacity:0;transition:opacity .3s var(--ease)}
+.slp video.rdy{opacity:1}
+.p-services .sv-dr{border-top:1px solid var(--line)}
+
+/* ---------- Studio : le texte qui s'allume, les métiers qui défilent à l'horizontale ---------- */
+.stx{position:relative;border-top:1px solid var(--line)}
+.stx-in{display:flex;align-items:center;padding-block:120px}
+.stx.live{height:260vh;height:260svh}
+.stx.live .stx-in{position:sticky;top:0;height:100vh;height:100svh;padding-block:calc(var(--band) + 16px) 32px}
+.stx-p{max-width:25em;font-size:clamp(26px,3.1vw,50px);line-height:1.2;letter-spacing:-.025em;color:var(--fg-2)}
+.stx-p .k{color:var(--fg)}
+.sw{transition:opacity .2s linear}
+.hs{position:relative;border-top:1px solid var(--line)}
+.hs-in{display:grid;grid-template-rows:auto 1fr;row-gap:40px;padding-block:40px 96px}
+.hs.live .hs-in{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;padding-top:calc(var(--band) + 16px);padding-bottom:40px}
+.hs-v{align-self:center;min-width:0;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x mandatory}
+.hs-v::-webkit-scrollbar{display:none}
+.hs.live .hs-v{overflow:visible}
+.hs-t{display:flex;gap:24px;width:max-content;padding-inline:max(var(--pad),env(safe-area-inset-left,0px));will-change:transform}
+.hs-c{display:grid;gap:12px;align-content:start;width:clamp(260px,27vw,420px);scroll-snap-align:start}
+.hs-m{position:relative;display:block;aspect-ratio:4/5;overflow:hidden;border-radius:6px;background:var(--raised)}
+.hs.live .hs-m{max-height:calc(100svh - var(--band) - 260px);aspect-ratio:auto;height:calc((100svh - var(--band) - 260px))}
+.hs-m img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .9s var(--ease)}
+.hs-c:hover .hs-m img{transform:scale(1.04)}
+.hs-n{font-size:12px;color:var(--fg-3)}
+.hs-h{font-size:clamp(26px,2.4vw,40px);line-height:1.05;font-weight:400;letter-spacing:-.03em}
+.hs-d{max-width:24em;color:var(--fg-2)}
+.hs-end{flex:none;width:1px}
+.p-studio .team{padding-top:96px}
+.p-studio .m-name{font-size:clamp(40px,5.4vw,88px);line-height:.96;letter-spacing:-.04em}
+
+/* ---------- Contact ---------- */
+.p-contact .contact{padding-top:calc(var(--band) + 20px)}
+.ct-ft{grid-column:1/-1;margin-bottom:40px;font-size:clamp(84px,19vw,320px)}
+.p-contact .sen{font-size:clamp(26px,3vw,46px)}
+
+/* ---------- Lien vers la page suivante : le mot se remplit du film de la page ---------- */
+.next .next-t.ft{width:max-content;font-size:clamp(64px,12vw,200px)}
+.next .ft-k{font-weight:500}
+
+/* ---------- Tablette ---------- */
+@media (max-width:1024px){
+  .ph-l{grid-column:1/-1}
+  .ph-s{display:none}
+  .ph-h,.ph-row>.lead{grid-column:1/-1}
+  .p-projets .ci-title,.p-projets .ci-meta{grid-column:1/-1}
+  .sl-a{grid-template-columns:48px minmax(0,1fr);row-gap:12px}
+  .sl-x{grid-column:2/-1}
+}
+
+/* ---------- Téléphone ---------- */
+@media (max-width:760px){
+  .ph-in{gap:20px;padding-bottom:32px}
+  .dw{padding-bottom:48px;gap:10px}
+  .dw-t{gap:10px}
+  .dw-i{width:140px}
+  .p-projets .pj-head{padding-top:48px}
+  .svl{padding-block:64px 88px}
+  .sl-a{grid-template-columns:1fr;row-gap:10px;padding-block:20px 24px}
+  .sl-m{display:block;position:relative;aspect-ratio:16/10;overflow:hidden;border-radius:6px;margin-bottom:6px;background:var(--raised)}
+  .sl-m img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .sl-n{padding-top:0}
+  .sl-x{grid-column:auto}
+  .sl-t{font-size:clamp(34px,10vw,48px)}
+  .slp{display:none}
+  .stx-p{font-size:clamp(24px,6.6vw,30px)}
+  .stx.live{height:220vh;height:220svh}
+  .hs-in{row-gap:24px;padding-bottom:64px}
+  .hs-c{width:76vw}
+  .ct-ft{margin-bottom:24px}
+}
