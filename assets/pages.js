@@ -132,7 +132,7 @@
       const swap = () => { imgs.forEach((im, k) => im.classList.toggle('on', k === i)); };
       if (FX && motionOn() && img.complete && img.naturalWidth) {
         busy = true;
-        FX.wipe(frame, { mode: 'swap', src: img, dur: 950, density: 9, dir: i > from ? 'right' : 'left', done: () => { swap(); busy = false; if (want !== cur) go(want); } });
+        FX.wipe(frame, { mode: 'swap', src: img, dur: 1000, density: 7, dir: i > from ? 'right' : 'left', done: () => { swap(); busy = false; if (want !== cur) go(want); } });
       } else swap();
     };
     setText(0);
@@ -213,7 +213,7 @@
       const r = rows[i];
       if (img.getAttribute('src') !== r.dataset.img) img.src = r.dataset.img;
       // chaque nouvel aperçu arrive en fondu de pixels, avec le front lumineux
-      if (window.NovaFX && motionOn()) window.NovaFX.wipe(pv, { mode: 'in', dur: 560, density: 7, color: '#0b0c0e', dir: 'right' });
+      if (window.NovaFX && motionOn()) window.NovaFX.wipe(pv, { mode: 'in', dur: 520, density: 5, color: '#0b0c0e', dir: 'right' });
       vid.pause(); vid.classList.remove('rdy');
       if (r.dataset.vid && motionOn() && fastNet) {
         if (vid.getAttribute('src') !== r.dataset.vid) { vid.dataset.start = r.dataset.start || '0'; vid.src = r.dataset.vid; }

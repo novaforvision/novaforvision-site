@@ -27,10 +27,14 @@
     return getComputedStyle(document.body).backgroundColor || '#0b0c0e';
   };
 
-  /* ---------- Le moteur : une grille de cases dessinée sur un canevas ----------
-     mode « in »    : les cases couvrent, puis disparaissent en vague (apparition) ;
-     mode « out »   : les cases apparaissent en vague et couvrent (départ de page) ;
-     mode « flash » : seul le front lumineux passe (survol). */
+  /* ---------- Le moteur : des cases de plusieurs tailles, dessinées sur un canevas ----------
+     Chaque grande case reste entière ou se divise en 4 ou 16 petites : les gros blocs et les pixels fins se mélangent.
+     Au front de la vague : un dégradé sombre (la couleur du fond qui s'efface), quelques cases grises, et seulement
+     les « hautes lumières » (environ une case sur huit) passent au blanc avec un glow. Plus de sombre que de clair :
+     le glow ressort.
+     mode « in »   : les cases couvrent, puis s'effacent en vague (apparition) ;
+     mode « out »  : les cases arrivent en vague et couvrent (départ de page) ;
+     mode « swap » : la nouvelle image (o.src) se pose case par case sur l'ancienne. */
   function wipe(host, o = {}) {
     if (!host || !host.isConnected) return null;
     const mode = o.mode || 'in', dur = o.dur || 900, dir = o.dir || 'right', fixed = !!o.fixed;
@@ -42,11 +46,19 @@
     cv.setAttribute('aria-hidden', 'true');
     cv.width = Math.round(w * DPR); cv.height = Math.round(h * DPR);
     const ctx = cv.getContext('2d'); ctx.scale(DPR, DPR);
-    const cs = o.cell || clamp(Math.round(Math.min(w, h) / (o.density || 10)), 10, fixed ? 72 : 48);
+    const cs = o.cell || clamp(Math.round(Math.min(w, h) / (o.density || 8)), 16, fixed ? 96 : 64);
     const cols = Math.ceil(w / cs), rows = Math.ceil(h / cs), seed = Math.random() * 100;
     const fill = o.color || bgOf(fixed ? document.body : host.parentElement || host);
-    // seuil de chaque case : position dans le sens de la vague, plus un peu de hasard
-    const T = new Float32Array(cols * rows), C = new Uint8Array(cols * rows);
+    let pic = null;
+    if (mode === 'swap' && o.src) {
+      const iw = o.src.naturalWidth || o.src.videoWidth, ih = o.src.naturalHeight || o.src.videoHeight;
+      if (!iw || !ih) { if (o.done) o.done(); return null; }
+      pic = document.createElement('canvas'); pic.width = cv.width; pic.height = cv.height;
+      const pc = pic.getContext('2d'), sc = Math.max(cv.width / iw, cv.height / ih);
+      pc.drawImage(o.src, (cv.width - iw * sc) * .5, (cv.height - ih * sc) * .5, iw * sc, ih * sc);
+    }
+    // les cases : position, taille, seuil de passage, « chaleur » (qui décide des hautes lumières)
+    const X = [], Y = [], Z = [], T = [], H = [];
     const ox = o.fromX != null ? o.fromX / w : null;
     for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
       const i = y * cols + x, r = rnd(i, seed), fx = cols > 1 ? x / (cols - 1) : 0, fy = rows > 1 ? y / (rows - 1) : 0;
@@ -56,72 +68,92 @@
       else if (dir === 'up') base = (1 - fy) * .78 + fx * .08;
       else if (dir === 'down') base = fy * .78 + fx * .08;
       else base = fx * .78 + fy * .08;
-      T[i] = base * .8 + r * .26;
-      C[i] = r > .965 ? 1 : r < .035 ? 2 : 0;     // quelques cases : liseré rouge (1) ou cyan (2)
+      const t0 = base * .8 + r * .24;
+      const sub = cs >= 28 ? (r < .42 ? 1 : r < .84 ? 2 : 4) : (r < .6 ? 1 : 2);   // gros bloc, 4 ou 16 petits
+      const ss = cs / sub;
+      for (let v = 0; v < sub; v++) for (let u = 0; u < sub; u++) {
+        const k = i * 16 + v * 4 + u;
+        X.push(x * cs + u * ss); Y.push(y * cs + v * ss); Z.push(ss);
+        T.push(t0 + (sub > 1 ? (rnd(k, seed + 1) - .5) * .11 : 0));
+        H.push(rnd(k, seed + 2));
+      }
     }
-    // mode « swap » : la nouvelle image (o.src, image ou vidéo) est préparée une fois, recadrée comme object-fit: cover
-    let pic = null;
-    if (mode === 'swap' && o.src) {
-      const iw = o.src.naturalWidth || o.src.videoWidth, ih = o.src.naturalHeight || o.src.videoHeight;
-      if (!iw || !ih) { if (o.done) o.done(); return null; }
-      pic = document.createElement('canvas'); pic.width = cv.width; pic.height = cv.height;
-      const pc = pic.getContext('2d'), sc = Math.max(cv.width / iw, cv.height / ih);
-      const px = o.pos ? o.pos[0] : .5, py = o.pos ? o.pos[1] : .5;
-      pc.drawImage(o.src, (cv.width - iw * sc) * px, (cv.height - ih * sc) * py, iw * sc, ih * sc);
-    }
-    const E = mode === 'flash' ? .12 : .16;          // largeur du front lumineux
-    const peak = mode === 'flash' ? .5 : mode === 'swap' ? .6 : .85;
+    const N = T.length, E = .17;
+    const peak = mode === 'swap' ? .85 : .95;
     let t0 = 0, raf = 0, stopped = false;
-    const B = [[], [], [], []];                       // cases lumineuses, par intensité
+    const veil = [[], [], [], []], grey = [], hot = [], hotA = [];
     const frame = now => {
       if (stopped) return;
       if (!t0) t0 = now;
-      const p = clamp((now - t0) / dur, 0, 1), q = (mode === 'in' ? ease(p) : p) * (1.04 + E);
+      const p = clamp((now - t0) / dur, 0, 1), q = (mode === 'out' ? p : ease(p)) * (1.06 + E);
       ctx.clearRect(0, 0, w, h);
-      B.forEach(b => (b.length = 0));
-      ctx.fillStyle = fill;
-      ctx.beginPath();
-      const sw = mode === 'swap' ? [] : null;
-      for (let i = 0; i < T.length; i++) {
+      veil.forEach(b => (b.length = 0)); grey.length = 0; hot.length = 0; hotA.length = 0;
+      const solid = [];
+      for (let i = 0; i < N; i++) {
         const d = q - T[i];
-        let cover = false, g = 0;
-        if (mode === 'in') { if (d < 0) cover = true; else if (d < E) g = 1 - d / E; }
-        else if (mode === 'swap') { if (d >= 0) { cover = true; if (d < E) g = 1 - d / E; } }
-        else if (mode === 'out') { if (d >= E) cover = true; else if (d >= 0) { g = d / E; cover = d > E * .5; } }
-        else if (d >= 0 && d < E) g = Math.sin(Math.PI * d / E);
-        const x = (i % cols) * cs, y = Math.floor(i / cols) * cs;
-        if (cover) { if (sw) sw.push(i); else ctx.rect(x, y, cs + .5, cs + .5); }
-        if (g > .04) B[Math.min(3, Math.floor(g * 4))].push(i);
+        let cover = false, g = -1;                 // g : position dans le front, 0 (bord d'attaque) à 1 (fin du front)
+        if (mode === 'in') { if (d < 0) cover = true; else if (d < E) g = d / E; }
+        else if (mode === 'out') { if (d >= E) cover = true; else if (d >= 0) g = d / E; }
+        else { if (d >= 0) { cover = true; if (d < E) g = d / E; } }
+        if (cover) solid.push(i);
+        if (g < 0) continue;
+        // dégradé sombre : le fond s'efface lentement derrière le bord d'attaque
+        const dark = mode === 'out' ? Math.pow(g, 1.6) : Math.pow(1 - g, 1.6);
+        veil[Math.min(3, Math.floor(dark * 4))].push(i);
+        // hautes lumières : seulement les cases les plus « chaudes », près du bord d'attaque
+        const heat = H[i] * (1 - g * .9);
+        if (heat > .62 && Z[i] < cs * .6) { hot.push(i); hotA.push(Math.min(1, (heat - .62) / .3)); }   // seuls les petits pixels brillent
+        else if (H[i] > .62 && g < .55 && Z[i] < cs * .6) grey.push(i);
       }
-      if (sw) sw.forEach(i => { const x = (i % cols) * cs, y = Math.floor(i / cols) * cs; ctx.drawImage(pic, x * DPR, y * DPR, (cs + .5) * DPR, (cs + .5) * DPR, x, y, cs + .5, cs + .5); });
-      else ctx.fill();
-      // le front : cases blanches, glow froid léger
-      ctx.shadowColor = 'rgba(190,212,255,.75)'; ctx.shadowBlur = cs * .85;
+      // 1. ce qui couvre : la couleur du fond, ou la nouvelle image
+      if (pic) solid.forEach(i => ctx.drawImage(pic, X[i] * DPR, Y[i] * DPR, (Z[i] + .5) * DPR, (Z[i] + .5) * DPR, X[i], Y[i], Z[i] + .5, Z[i] + .5));
+      else { ctx.fillStyle = fill; ctx.beginPath(); solid.forEach(i => ctx.rect(X[i], Y[i], Z[i] + .5, Z[i] + .5)); ctx.fill(); }
+      // 2. le dégradé sombre du front
+      ctx.fillStyle = fill;
       for (let k = 0; k < 4; k++) {
-        const b = B[k]; if (!b.length) continue;
-        ctx.fillStyle = `rgba(242,246,255,${(peak * (k + 1) / 4).toFixed(3)})`;
-        ctx.beginPath();
-        b.forEach(i => { const x = (i % cols) * cs, y = Math.floor(i / cols) * cs; ctx.rect(x + 1, y + 1, cs - 2, cs - 2); });
-        ctx.fill();
+        const b = veil[k]; if (!b.length) continue;
+        ctx.globalAlpha = (mode === 'swap' ? .55 : .9) * (k + .5) / 4;
+        ctx.beginPath(); b.forEach(i => ctx.rect(X[i], Y[i], Z[i] + .5, Z[i] + .5)); ctx.fill();
       }
-      ctx.shadowBlur = 0;
-      // liserés de couleur, très discrets, sur quelques cases du front
-      ctx.lineWidth = 1;
-      for (let k = 1; k < 4; k++) B[k].forEach(i => {
-        if (!C[i]) return;
-        const x = (i % cols) * cs, y = Math.floor(i / cols) * cs;
-        ctx.strokeStyle = C[i] === 1 ? `rgba(255,96,96,${(.35 * k / 3).toFixed(2)})` : `rgba(110,225,255,${(.35 * k / 3).toFixed(2)})`;
-        ctx.strokeRect(x + (C[i] === 1 ? -1.5 : 1.5) + .5, y + .5, cs - 1, cs - 1);
-      });
+      ctx.globalAlpha = 1;
+      // 3. quelques cases grises, sans glow
+      if (grey.length) { ctx.fillStyle = 'rgba(205,212,225,.09)'; ctx.beginPath(); grey.forEach(i => ctx.rect(X[i] + .5, Y[i] + .5, Z[i] - 1, Z[i] - 1)); ctx.fill(); }
+      // 4. les hautes lumières : blanc, glow froid ; le halo est plus grand que la case
+      if (hot.length) {
+        // le halo : un dégradé radial en mode additif, qui éclaire vraiment ce qu'il y a autour (le sombre le fait ressortir)
+        ctx.globalCompositeOperation = 'lighter';
+        for (let k = 0; k < hot.length; k++) {
+          const i = hot[k], a = hotA[k], z = Z[i], cx = X[i] + z / 2, cy = Y[i] + z / 2, rr = z * 2.4 + 10;
+          const gr = ctx.createRadialGradient(cx, cy, z * .2, cx, cy, rr);
+          gr.addColorStop(0, `rgba(190,214,255,${(.42 * a).toFixed(3)})`);
+          gr.addColorStop(.45, `rgba(150,185,255,${(.12 * a).toFixed(3)})`);
+          gr.addColorStop(1, 'rgba(150,185,255,0)');
+          ctx.fillStyle = gr; ctx.fillRect(cx - rr, cy - rr, rr * 2, rr * 2);
+        }
+        ctx.globalCompositeOperation = 'source-over';
+        // le cœur : blanc, net
+        for (let k = 0; k < hot.length; k++) {
+          const i = hot[k], a = hotA[k], z = Z[i];
+          ctx.fillStyle = `rgba(246,249,255,${(peak * (.5 + .5 * a)).toFixed(3)})`;
+          ctx.fillRect(X[i] + .5, Y[i] + .5, z - 1, z - 1);
+        }
+        // un liseré rouge ou cyan, à peine, sur les plus chaudes
+        ctx.lineWidth = 1;
+        for (let k = 0; k < hot.length; k++) {
+          const i = hot[k]; if (hotA[k] < .7 || Z[i] < 12) continue;
+          const c = H[i] > .985 ? 'rgba(255,96,96,.32)' : H[i] > .97 ? 'rgba(110,225,255,.32)' : null; if (!c) continue;
+          ctx.strokeStyle = c; ctx.strokeRect(X[i] + (H[i] > .985 ? -1 : 1) + .5, Y[i] + .5, Z[i] - 1, Z[i] - 1);
+        }
+      }
       if (p < 1) raf = requestAnimationFrame(frame);
       else finish();
     };
     const finish = () => {
       if (stopped) return;
       stopped = true; cancelAnimationFrame(raf);
-      if (mode === 'swap') { if (o.done) o.done(); requestAnimationFrame(() => cv.remove()); if (host._px === api) host._px = null; return; }
-      if (mode !== 'out' || !o.keep) cv.remove();
       if (host._px === api) host._px = null;
+      if (mode === 'swap') { if (o.done) o.done(); requestAnimationFrame(() => cv.remove()); return; }
+      if (mode !== 'out' || !o.keep) cv.remove();
       if (o.done) o.done();
     };
     const api = { stop: () => { if (stopped) return; stopped = true; cancelAnimationFrame(raf); cv.remove(); if (host._px === api) host._px = null; } };
@@ -134,20 +166,14 @@
   window.NovaFX = { wipe, motionOn };
 
   /* ---------- Apparition des images ---------- */
+  // seulement les grands moments : le titre de chaque page, l'avant / après de l'accueil, les images de fin,
+  // l'image de Studio et celle de Contact (les petites cartes, les films et les galeries n'en ont plus : c'était trop)
   const REVEAL = [
-    ['.ph .ft, .ct-ft', { dur: 1100, density: 7 }, true],
-    ['.dw', { dur: 1300, density: 6 }, true],
-    ['.fc-m', { dur: 850 }],
-    ['.sc-m', { dur: 900 }],
-    ['.tf-f', { dur: 1100, density: 9 }],
-    ['.fin-m', { dur: 1300, density: 9 }],
-    ['.camp-film', { dur: 1200, density: 9 }],
-    ['.vw-stage', { dur: 1000 }],
-    ['.ba-box', { dur: 1000 }],
-    ['.ex-f', { dur: 1100, density: 9 }],
-    ['.ct-pic', { dur: 1100 }],
-    ['.sl-m', { dur: 800 }],
-    ['.door-media, .af-m', { dur: 900 }],
+    ['.ph .ft, .ct-ft', { dur: 1150, density: 6 }, true],
+    ['.tf-f', { dur: 1200, density: 7 }],
+    ['.fin-m', { dur: 1400, density: 7 }],
+    ['.ex-f', { dur: 1200, density: 7 }],
+    ['.ct-pic', { dur: 1300, density: 6 }],
   ];
   const waiting = new Map();
   const revealIO = new IntersectionObserver(es => es.forEach(e => {
@@ -179,18 +205,6 @@
       revealIO.observe(el);
     }));
   };
-
-  /* ---------- Balayage lumineux au survol ---------- */
-  const HOVER = '.fc-m, .sc-m, .vw-stage, .camp-film, .ct-pic, .tf-f, .ba-box, .door-media, .dw-i, .dw-m';
-  document.addEventListener('pointerover', e => {
-    if (e.pointerType !== 'mouse' || !fine.matches || !motionOn()) return;
-    const host = e.target.closest && e.target.closest(HOVER);
-    if (!host || host.contains(e.relatedTarget) || host._px || waiting.has(host)) return;
-    const now = performance.now(); if (now - (host._pxT || 0) < 1400) return; host._pxT = now;
-    if (host.classList.contains('playing') || host.closest('.playing')) return;
-    const r = host.getBoundingClientRect();
-    wipe(host, { mode: 'flash', dur: 700, fromX: e.clientX - r.left });
-  });
 
   /* ---------- Zoom lent au défilement ---------- */
   const ZOOM = [
@@ -258,7 +272,7 @@
     e.preventDefault();
     leaving = true;
     store.set(String(Date.now()));
-    wipe(document.body, { mode: 'out', fixed: true, dur: 560, dir: 'up', density: 9, keep: true, color: getComputedStyle(document.body).backgroundColor, done: () => { location.href = url.href; } });
+    wipe(document.body, { mode: 'out', fixed: true, dur: 480, dir: 'up', density: 7, keep: true, color: getComputedStyle(document.body).backgroundColor, done: () => { location.href = url.href; } });
     setTimeout(() => { location.href = url.href; }, 1200);   // filet de sécurité
   });
   // retour arrière : la page revient du cache du navigateur, on retire le voile
@@ -315,7 +329,7 @@
     if (!root.classList.contains('px-in')) return;
     const intro = root.classList.contains('intro-run');      // l'intro avec l'étoile a déjà son propre rideau
     if (!motionOn() || intro || !(Date.now() - t < 6000)) { root.classList.remove('px-in'); return; }
-    wipe(document.body, { mode: 'in', fixed: true, dur: 820, dir: 'up', density: 9, color: getComputedStyle(document.body).backgroundColor });
+    wipe(document.body, { mode: 'in', fixed: true, dur: 760, dir: 'up', density: 7, color: getComputedStyle(document.body).backgroundColor });
     root.classList.remove('px-in');
   };
   arrive();
