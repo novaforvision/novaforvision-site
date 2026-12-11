@@ -29,9 +29,11 @@
 <meta property="og:image:alt" content="NOVA FOR VISION, postproduction, VFX et création IA">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json" id="ld-studio">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://novaforvision.com/#studio","name":"NOVA FOR VISION","alternateName":"NOVA","url":"https://novaforvision.com/","logo":{"@type":"ImageObject","url":"https://novaforvision.com/assets/logo.png","width":600,"height":600},"image":"https://novaforvision.com/assets/og.jpg","description":"Studio indépendant de postproduction, d’effets visuels et de création IA basé à Liège : campagnes publicitaires IA, VFX et montages pour les marques, les agences et les artistes, en Belgique et en France.","email":"contact@novaforvision.com","address":{"@type":"PostalAddress","addressLocality":"Liège","addressCountry":"BE"},"areaServed":[{"@type":"Country","name":"Belgique"},{"@type":"Country","name":"France"},{"@type":"Country","name":"Émirats arabes unis"}],"knowsAbout":["Postproduction","Effets visuels (VFX)","Création vidéo IA","Montage vidéo","Motion design","Sound design","Direction artistique","Storyboard"],"contactPoint":{"@type":"ContactPoint","contactType":"sales","email":"contact@novaforvision.com","availableLanguage":["French","English"]},"sameAs":["https://www.instagram.com/novaforvision/"]},{"@type":"WebSite","@id":"https://novaforvision.com/#site","url":"https://novaforvision.com/","name":"NOVA FOR VISION","inLanguage":"fr","publisher":{"@id":"https://novaforvision.com/#studio"}}]}</script>
-<link rel="preload" href="/assets/fonts/geist-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/bodoni-moda-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/hanken-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/media/hero/oakley-p.jpg" as="image" fetchpriority="high">
 <link rel="stylesheet" href="/assets/site.css?v=52">
+<link rel="stylesheet" href="/assets/home.css?v=1">
 <script type="speculationrules">{"prefetch":[{"where":{"href_matches":"/*"},"eagerness":"moderate"}]}</script>
 <script>
 (function(){var m={contact:'contact/',studio:'studio/',campagnes:'projets/#campagnes',projets:'projets/#clips','clips-open':'projets/#clips','avant-apres':'projets/#avant-apres',generique:'projets/#generique'},h=location.hash.slice(1);if(m[h]){location.replace(m[h]);return;}
@@ -39,7 +41,7 @@ var d=document.documentElement;d.classList.add('js');var skip=false;try{skip=ses
 if(skip)d.classList.add('no-intro');else d.classList.add('intro-run');
 if(matchMedia('(hover:hover) and (pointer:fine)').matches)d.classList.add('cursor-on');})();
 </script>
-<script defer src="/assets/site.js?v=52"></script>
+<script defer src="/assets/site.js?v=53"></script>
 </head>
 <body class="p-home">
 <a class="skip" href="#contenu">Aller au contenu</a>
@@ -66,7 +68,7 @@ if(matchMedia('(hover:hover) and (pointer:fine)').matches)d.classList.add('curso
 </header>
 
 <main id="contenu">
-    <div class="hero-wrap" id="top">
+    <div class="hero-wrap" id="top" data-ground="#100d0b">
   <section class="hero" id="hero" aria-label="Projets phares">
     <div class="stage" id="stage">
       <div class="slide" data-id="oakley"><video src="/media/hero/oakley.mp4?v=12s" poster="/media/hero/oakley-p.jpg" muted playsinline preload="auto" aria-hidden="true"></video><img class="still" data-src="/media/hero/oakley-pause.jpg" alt="" aria-hidden="true"><span class="shade"></span></div>
@@ -109,11 +111,11 @@ if(matchMedia('(hover:hover) and (pointer:fine)').matches)d.classList.add('curso
     <div class="hbar wrap">
       <span class="hcount mono" id="hcount">01 / 05</span>
       <div class="ticks" id="ticks">
-        <button class="tick" type="button" aria-label="Oakley × Meta"><i></i></button>
-        <button class="tick" type="button" aria-label="LOEWE"><i></i></button>
-        <button class="tick" type="button" aria-label="ZORO, Bello &amp; Dallas"><i></i></button>
-        <button class="tick" type="button" aria-label="CRAMÉ"><i></i></button>
-        <button class="tick" type="button" aria-label="NDRANGETHA"><i></i></button>
+        <button class="tick" type="button" aria-label="Oakley × Meta"><span class="tk-n" aria-hidden="true">01</span><span class="tk-t" aria-hidden="true">Oakley × Meta</span><i></i></button>
+        <button class="tick" type="button" aria-label="LOEWE"><span class="tk-n" aria-hidden="true">02</span><span class="tk-t" aria-hidden="true">LOEWE</span><i></i></button>
+        <button class="tick" type="button" aria-label="ZORO, Bello &amp; Dallas"><span class="tk-n" aria-hidden="true">03</span><span class="tk-t" aria-hidden="true">ZORO</span><i></i></button>
+        <button class="tick" type="button" aria-label="CRAMÉ"><span class="tk-n" aria-hidden="true">04</span><span class="tk-t" aria-hidden="true">CRAMÉ</span><i></i></button>
+        <button class="tick" type="button" aria-label="NDRANGETHA"><span class="tk-n" aria-hidden="true">05</span><span class="tk-t" aria-hidden="true">NDRANGETHA</span><i></i></button>
       </div>
       <div class="hright"><span class="hint" id="hhint">Flèches ← → pour changer de projet</span><button class="motion" id="motion" type="button" aria-pressed="true"><i aria-hidden="true"></i><span>Mouvement activé</span></button></div>
     </div>
@@ -121,93 +123,64 @@ if(matchMedia('(hover:hover) and (pointer:fine)').matches)d.classList.add('curso
   </section>
   </div>
 
-  <section class="studio wrap" id="nova" aria-labelledby="brief-t">
-    <p class="label">Studio</p>
+  <section class="studio wrap" id="nova" aria-labelledby="brief-t" data-ground="#26170e">
     <div class="studio-body">
       <h2 class="h2 rv" id="brief-t"><span>La création guide,</span><span class="dim">la technologie ouvre</span></h2>
       <p class="lit" id="lit">Studio indépendant à Liège&nbsp;: campagnes publicitaires IA, effets visuels et clips pour les marques, les agences et les artistes.</p>
       <a class="link" href="studio/">Le studio et l’équipe</a>
     </div>
+    <div class="st-wall" aria-hidden="true">
+      <figure class="st-ph fr"><img src="/media/loewe/02-1920.jpg" alt="" width="1920" height="1080" loading="lazy" decoding="async" style="object-position:64% 42%"><figcaption class="tag">LOEWE</figcaption></figure>
+      <figure class="st-ph fr"><img src="/assets/teastorm/05-800.jpg" alt="" width="800" height="450" loading="lazy" decoding="async" style="object-position:57% 50%"><figcaption class="tag">Tea Storm</figcaption></figure>
+      <figure class="st-ph fr"><img src="/media/oakley/400mm-subject.jpg" alt="" width="1400" height="788" loading="lazy" decoding="async" style="object-position:46% 50%"><figcaption class="tag">Oakley × Meta</figcaption></figure>
+    </div>
   </section>
 
-    <div class="rail" aria-hidden="true"><div class="rail-in" id="rail"><span>Postproduction</span><i class="star-mask"></i><span>Effets visuels</span><i class="star-mask"></i><span>Création IA</span><i class="star-mask"></i><span>Sound design</span><i class="star-mask"></i><span>Direction artistique</span><i class="star-mask"></i><span>Storyboard</span><i class="star-mask"></i><span>Montage</span></div></div>
+    <div class="rail" aria-hidden="true"><div class="rail-in" id="rail"><span>Postproduction</span><i class="star-mask"></i><span class="fill" style="--img:url(/assets/svc/vfx.jpg)">Effets visuels</span><i class="star-mask"></i><span>Création IA</span><i class="star-mask"></i><span class="fill" style="--img:url(/media/loewe/03-960.jpg)">Sound design</span><i class="star-mask"></i><span>Direction artistique</span><i class="star-mask"></i><span class="fill" style="--img:url(/media/hero/oakley-pause.jpg)">Storyboard</span><i class="star-mask"></i><span>Montage</span></div></div>
 
-  <section class="doors wrap" aria-labelledby="doors-t">
+  <section class="doors wrap" aria-labelledby="doors-t" data-ground="#1f0e0c">
     <h2 class="sr-only" id="doors-t">Projets</h2>
     <a class="door" href="projets/#campagnes">
-      <div class="door-media"><video src="/media/oakley/transition.mp4" data-poster="/media/oakley/transition.jpg" muted loop playsinline preload="none" data-inview data-rate=".5" aria-hidden="true"></video></div>
+      <div class="door-media fr"><video src="/media/oakley/transition.mp4" data-poster="/media/oakley/transition.jpg" muted loop playsinline preload="none" data-inview data-rate=".5" aria-hidden="true"></video></div>
       <div class="door-cap"><span class="door-t">Campagnes</span><span class="door-n mono">4 projets</span><span class="door-d">Pour les marques et les agences</span></div>
     </a>
     <a class="door" href="projets/#clips">
-      <div class="door-media crop"><video src="/media/prev/crame.mp4" data-poster="/media/poster/crame.jpg" muted loop playsinline preload="none" data-inview aria-hidden="true"></video></div>
+      <div class="door-media crop fr"><video src="/media/prev/crame.mp4" data-poster="/media/poster/crame.jpg" muted loop playsinline preload="none" data-inview aria-hidden="true"></video></div>
       <div class="door-cap"><span class="door-t">Clips</span><span class="door-n mono">8 projets</span><span class="door-d">Pour les artistes</span></div>
     </a>
   </section>
 
-  <section class="sv-home wrap" id="services" aria-labelledby="ia-t">
-    <div class="sv-head">
-      <p class="mk"><span class="mk-t">Services</span></p>
-    </div>
-    <div class="sv-intro">
+  <section class="sv-home wrap" id="services" aria-labelledby="ia-t" data-ground="#10163d">
+    <div class="sv-top">
       <h2 class="h2 rv" id="ia-t"><span>L’IA propose.</span><span class="dim">L’œil décide.</span></h2>
       <p class="lead up">L’IA ouvre des pistes, on garde la meilleure et on la finit à la main. <strong>Devis sous 48&nbsp;h, storyboard validé avant production.</strong></p>
     </div>
-    <ul class="af" aria-label="Prestations">
-      <li class="af-c on">
-        <div class="af-m" aria-hidden="true" style="--pos:50% 42%"><img src="/media/hero/oakley-pause.jpg" alt="" decoding="async" loading="lazy"></div>
-        <div class="af-top mono"><span aria-hidden="true">01</span><span class="af-r">Oakley × Meta</span></div>
-        <div class="af-f">
-          <h3 class="af-t"><a class="af-a" href="services/#campagnes-ia">Campagnes IA<span class="sr-only">, voir la prestation</span></a></h3>
-          <div class="af-x"><div class="af-xi"><p class="af-d">Films et visuels de marque générés par IA</p></div></div>
-        </div>
-        <span class="af-go" aria-hidden="true">→</span>
-      </li>
-      <li class="af-c">
-        <div class="af-m" aria-hidden="true" style="--pos:56% 30%"><img src="/media/hero/ndrangetha-pause.jpg" alt="" decoding="async" loading="lazy"></div>
-        <div class="af-top mono"><span aria-hidden="true">02</span><span class="af-r">NDRANGETHA · Thabiti</span></div>
-        <div class="af-f">
-          <h3 class="af-t"><a class="af-a" href="services/#clips-vfx">Clips et VFX<span class="sr-only">, voir la prestation</span></a></h3>
-          <div class="af-x"><div class="af-xi"><p class="af-d">Des effets pensés pour le morceau</p></div></div>
-        </div>
-        <span class="af-go" aria-hidden="true">→</span>
-      </li>
-      <li class="af-c">
-        <div class="af-m" aria-hidden="true" style="--pos:44% 35%"><img src="/media/ba/crame-ba.jpg" alt="" decoding="async" loading="lazy"></div>
-        <div class="af-top mono"><span aria-hidden="true">03</span><span class="af-r">CRAMÉ · RR</span></div>
-        <div class="af-f">
-          <h3 class="af-t"><a class="af-a" href="services/#postproduction">Postproduction<span class="sr-only">, voir la prestation</span></a></h3>
-          <div class="af-x"><div class="af-xi"><p class="af-d">Montage, effets et son</p></div></div>
-        </div>
-        <span class="af-go" aria-hidden="true">→</span>
-      </li>
-      <li class="af-c">
-        <div class="af-m" aria-hidden="true" style="--pos:62% 40%"><img src="/media/loewe/01-1920.jpg" alt="" decoding="async" loading="lazy"></div>
-        <div class="af-top mono"><span aria-hidden="true">04</span><span class="af-r">LOEWE</span></div>
-        <div class="af-f">
-          <h3 class="af-t"><a class="af-a" href="services/#direction-artistique">Direction artistique<span class="sr-only">, voir la prestation</span></a></h3>
-          <div class="af-x"><div class="af-xi"><p class="af-d">Moodboard et storyboard validés avant production</p></div></div>
-        </div>
-        <span class="af-go" aria-hidden="true">→</span>
-      </li>
-      <li class="af-c">
-        <div class="af-m" aria-hidden="true" style="--pos:50% 55%"><img src="/media/hero/crame.jpg" alt="" decoding="async" loading="lazy"></div>
-        <div class="af-top mono"><span aria-hidden="true">05</span><span class="af-r">CRAMÉ · RR</span></div>
-        <div class="af-f">
-          <h3 class="af-t"><a class="af-a" href="services/#tournage">Tournage<span class="sr-only">, voir la prestation</span></a></h3>
-          <div class="af-x"><div class="af-xi"><p class="af-d">Avec une équipe de production partenaire</p></div></div>
-        </div>
-        <span class="af-go" aria-hidden="true">→</span>
-      </li>
-    </ul>
+    <div class="svl" id="svl">
+      <ol class="svl-list" aria-label="Prestations">
+        <li class="svl-row on" data-tone="#d9792f"><a class="svl-a" href="services/#campagnes-ia"><span class="svl-n">01</span><span class="svl-t">Campagnes IA</span><span class="svl-d">Films et visuels de marque générés par IA</span><span class="svl-th" aria-hidden="true"><img src="/media/hero/oakley-pause.jpg" alt="" loading="lazy" decoding="async" style="--pos:50% 42%"></span></a></li>
+        <li class="svl-row" data-tone="#c8372d"><a class="svl-a" href="services/#clips-vfx"><span class="svl-n">02</span><span class="svl-t">Clips et VFX</span><span class="svl-d">Des effets pensés pour le morceau</span><span class="svl-th" aria-hidden="true"><img src="/media/poster/ndrangetha.jpg" alt="" loading="lazy" decoding="async" style="--pos:52% 38%"></span></a></li>
+        <li class="svl-row" data-tone="#e0662a"><a class="svl-a" href="services/#postproduction"><span class="svl-n">03</span><span class="svl-t">Postproduction</span><span class="svl-d">Montage, effets et son</span><span class="svl-th" aria-hidden="true"><img src="/media/ba/crame-ba.jpg" alt="" loading="lazy" decoding="async" style="--pos:44% 35%"></span></a></li>
+        <li class="svl-row" data-tone="#4a5ad6"><a class="svl-a" href="services/#direction-artistique"><span class="svl-n">04</span><span class="svl-t">Direction artistique</span><span class="svl-d">Moodboard et storyboard validés avant production</span><span class="svl-th" aria-hidden="true"><img src="/media/loewe/01-1920.jpg" alt="" loading="lazy" decoding="async" style="--pos:58% 45%"></span></a></li>
+        <li class="svl-row" data-tone="#a3241b"><a class="svl-a" href="services/#tournage"><span class="svl-n">05</span><span class="svl-t">Tournage</span><span class="svl-d">Avec une équipe de production partenaire</span><span class="svl-th" aria-hidden="true"><img src="/media/poster/crame.jpg" alt="" loading="lazy" decoding="async" style="--pos:64% 50%"></span></a></li>
+      </ol>
+      <div class="svl-pv fr" aria-hidden="true">
+        <figure class="svl-pic on"><img src="/media/hero/oakley-pause.jpg" alt="" loading="lazy" decoding="async" style="--pos:50% 42%"><figcaption class="tag">Oakley × Meta</figcaption></figure>
+        <figure class="svl-pic"><img src="/media/poster/ndrangetha.jpg" alt="" loading="lazy" decoding="async" style="--pos:52% 38%"><figcaption class="tag">NDRANGETHA · Thabiti</figcaption></figure>
+        <figure class="svl-pic"><img src="/media/ba/crame-ba.jpg" alt="" loading="lazy" decoding="async" style="--pos:44% 35%"><figcaption class="tag">CRAMÉ · RR</figcaption></figure>
+        <figure class="svl-pic"><img src="/media/loewe/01-1920.jpg" alt="" loading="lazy" decoding="async" style="--pos:58% 45%"><figcaption class="tag">LOEWE</figcaption></figure>
+        <figure class="svl-pic"><img src="/media/poster/crame.jpg" alt="" loading="lazy" decoding="async" style="--pos:64% 50%"><figcaption class="tag">CRAMÉ · RR</figcaption></figure>
+      </div>
+    </div>
     <div class="sv-more"><a class="btn btn-lg" href="services/">Voir les services<i aria-hidden="true">→</i></a><a class="link" href="services/#deroule">Le déroulé d’un projet</a></div>
   </section>
 
-  <section class="fin" id="projet" aria-labelledby="cta-t">
-    <div class="fin-m" aria-hidden="true"><img src="/assets/teastorm/00-2400.jpg" srcset="/assets/teastorm/00-1200.jpg 1200w, /assets/teastorm/00-2400.jpg 2400w" sizes="100vw" alt="" loading="lazy" decoding="async"></div>
+  <section class="fin" id="projet" aria-labelledby="cta-t" data-ground="#0d211c">
     <div class="fin-in wrap">
-      <div class="sv-head"><p class="mk"><span class="mk-t">Contact</span></p><p class="mk-r mono">Image&nbsp;: Tea Storm</p></div>
-      <h2 class="h2 rv" id="cta-t"><span>Une idée, une image, un&nbsp;projet</span><span class="dim">Et si on lui donnait forme&nbsp;?</span></h2>
-      <div class="ct-a"><a class="btn btn-lg" href="contact/">Écrire au studio<i aria-hidden="true">→</i></a></div>
+      <div class="fin-txt">
+        <h2 class="h2 rv" id="cta-t"><span>Une idée, une image, un&nbsp;projet</span><span class="dim">Et si on lui donnait forme&nbsp;?</span></h2>
+        <div class="ct-a"><a class="btn btn-lg" href="contact/">Écrire au studio<i aria-hidden="true">→</i></a><a class="ct-mail" href="mailto:contact@novaforvision.com">contact@novaforvision.com</a></div>
+      </div>
+      <figure class="fin-pic fr" aria-hidden="true"><img src="/assets/teastorm/00-1200.jpg" srcset="/assets/teastorm/00-1200.jpg 1200w, /assets/teastorm/00-2400.jpg 2400w" sizes="(max-width:760px) 100vw, 34vw" alt="" loading="lazy" decoding="async"><figcaption class="tag">Tea Storm</figcaption></figure>
     </div>
   </section>
 </main>

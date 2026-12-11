@@ -21,6 +21,8 @@
     wz:{title:'#2',artist:'WZ',roles:lng('Teaser IA','AI teaser'),dur:26.304,fps:24,ig:null,dir:'Lyra Film × NOVA'}
   };
   const fullSrc = id => P[id].full || `/media/full/${id}.mp4`;
+  // couleur de chaque projet à la une, tirée de son film (accueil)
+  const HERO_TONE = { oakley:'#cf6a26', loewe:'#3d4fd0', bellodallas:'#1f7f80', crame:'#b0281d', ndrangetha:'#8a9a6d' };
 
   const $ = s => document.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -369,6 +371,8 @@
       if (i === cur0 && caps[i].classList.contains('on')) return;
       if (introOn && i === 0 && !introCurOK) return;
       cur0 = i;
+      // accueil : le haut de page prend la couleur du projet affiché (voir home.css, --tone)
+      if (HERO_TONE[SID[i]]) root.style.setProperty('--tone', HERO_TONE[SID[i]]);
       caps.forEach((c,k) => { c.classList.toggle('on', k === i); c.setAttribute('aria-hidden', String(k !== i)); c.toggleAttribute('inert', k !== i); });
       slides.forEach((s,k) => s.classList.toggle('cur', k === i));
       $('#hcount').textContent = `${pad(i+1)} / ${pad(N)}`;
@@ -1671,6 +1675,24 @@
     }
     if (sbTick) sbTick();
     requestAnimationFrame(frame);
+  }
+
+  /* ---------- Accueil : l'étalonnage ---------- */
+  // chaque partie porte la couleur de fond tirée d'un film (data-ground) ; le fond de la page glisse vers elle
+  // quand la partie passe au milieu de l'écran (la transition est en CSS, sur le calque .grade)
+  const grounds = $$('[data-ground]');
+  if (grounds.length) {
+    const grade = document.body.insertBefore(Object.assign(document.createElement('div'), { className: 'grade' }), document.body.firstChild);
+    grade.setAttribute('aria-hidden', 'true');
+    const gio = new IntersectionObserver(es => es.forEach(en => { if (!en.isIntersecting) return; const c = en.target.dataset.ground; grade.style.backgroundColor = c; root.style.setProperty('--g', c); }), { rootMargin: '-50% 0px -50% 0px' });
+    grounds.forEach(g => gio.observe(g));
+  }
+  // Services (accueil) : la prestation survolée ou atteinte au clavier remplit l'aperçu, son trait prend la couleur de son image
+  const svl = $('#svl');
+  if (svl) {
+    const rows = $$('#svl .svl-row'), pics = $$('#svl .svl-pic'); let svOn = 0;
+    const svSet = i => { if (i === svOn) return; rows[svOn].classList.remove('on'); if (pics[svOn]) pics[svOn].classList.remove('on'); svOn = i; rows[i].classList.add('on'); if (pics[i]) pics[i].classList.add('on'); };
+    rows.forEach((r,i) => { r.style.setProperty('--acc', r.dataset.tone || ''); r.addEventListener('pointerenter', () => svSet(i)); r.addEventListener('focusin', () => svSet(i)); });
   }
 
   function relayout(force){ snapF(); readBand(); readDoc(); if (layoutHero) layoutHero(); if (layoutWorks) layoutWorks(); if (layoutCredits) layoutCredits(); }
