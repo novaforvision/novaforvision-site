@@ -31,8 +31,9 @@
   const root = document.documentElement;
   const fine = matchMedia('(hover:hover) and (pointer:fine)');
   const desk = matchMedia('(min-width:761px)');
-  // le réglage « Réduire les animations » du téléphone n'éteint plus le site : le studio veut le même site pour tous
-  const reduce = false;
+  // le réglage « Réduire les animations » du visiteur est respecté (décision du 11 déc. 2026) : pour lui seul, le site
+  // démarre avec le mouvement en pause ; le bouton « Mouvement » le relance. Tous les autres voient le site complet.
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const playV = v => { if (v) { const p = v.play(); if (p && p.catch) p.catch(e => { if (e && e.name === 'NotAllowedError') v._blocked = true; }); } };
   // hauteur de la bande, relue seulement quand la fenêtre change de taille (la lire à chaque image forçait un recalcul des styles)
   let BAND = 56;
@@ -686,6 +687,9 @@
         setActive(Math.round(pShown));
       } else {
         const best = (!snap && mBest >= 0) ? mBest : bestMid(); mBest = -1;
+        // un film ouvert dans la liste (téléphone) reste le film actif tant qu'il est à l'écran : sinon son ouverture
+        // déplaçait le « film le plus proche du centre » et le lecteur se refermait aussitôt (bug du premier film au toucher)
+        if (player.ctx === 'works') { const o = items.findIndex(el => el.classList.contains('open')); if (o >= 0) { const r = wMedia[o].getBoundingClientRect(); if (r.bottom > bandH() && r.top < F.vh) return; } }
         setActive(best);
       }
     };
@@ -726,6 +730,8 @@
         m.style.transform = `scale(${s.toFixed(3)})`;
         el.style.opacity = '';
       } else {
+        // le film touché devient le film actif (légende comprise) avant que le lecteur s'ouvre
+        if (i !== active) setActive(i);
         el.classList.add('open');
         slot = el.querySelector('.pslot') || el.appendChild(Object.assign(document.createElement('div'), {className:'pslot'}));
       }
