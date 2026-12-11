@@ -51,7 +51,8 @@ ul,ol{padding:0;list-style:none}
 html:not(.intro-run) .intro{display:none}
 /* « Entrer » : si le navigateur bloque le son, l'intro attend un clic ; la poussière flotte autour, l'étoile-curseur passe au-dessus */
 .intro.gate{cursor:pointer}
-.i-enter{position:absolute;left:50%;top:50%;z-index:2;transform:translate(-50%,-50%);margin:0;padding:16px 24px;background:none;border:0;border-radius:4px;color:var(--fg-2);font:400 12px/1 var(--mono);letter-spacing:.06em;cursor:pointer;opacity:0;transition:opacity .9s var(--ease),color .3s var(--ease)}
+.i-enter{position:absolute;left:50%;top:50%;z-index:2;transform:translate(-50%,-50%);margin:0;padding:16px 24px;background:none;border:0;border-radius:4px;color:var(--fg);font:400 14px/1 var(--mono);letter-spacing:.06em;cursor:pointer;opacity:0;transition:opacity .9s var(--ease),color .3s var(--ease)}
+.i-enter small{display:block;margin-top:8px;font-size:11px;letter-spacing:.04em;color:var(--fg-3)}
 .i-enter.on{opacity:1;transition-delay:.2s,0s}
 .i-enter:hover{color:var(--fg)}
 .i-enter:focus{outline:none}
@@ -583,6 +584,10 @@ html[lang="en"] .tab-t{font-size:clamp(32px,7.8vw,132px)}
 .fp .wd,.fp .fl{display:inline-block;color:transparent;text-shadow:0 0 .24em var(--fc);opacity:.3;transform:translateY(.14em);transition:color .9s var(--ease),text-shadow 1.1s var(--ease),opacity .9s var(--ease),transform 1.1s var(--ease)}
 .m-txt.fp .wd{text-shadow:0 0 .4em var(--fc)}
 .fp.go .wd,.fp.go .fl{color:var(--fc);text-shadow:0 0 0 transparent;opacity:1;transform:none}
+/* téléphone : la mise au point se fait ligne par ligne (un flou par ligne au lieu d'une ombre floue par mot), voir toLines dans site.js */
+.fp .lite .wd,.fp.lite .wd{color:var(--fc);text-shadow:none;opacity:1;transform:none;transition:none}
+.fp .ln{display:block;opacity:.3;filter:blur(.16em);transform:translateY(.14em);transition:opacity .9s var(--ease),filter 1.1s var(--ease),transform 1.1s var(--ease)}
+.fp.go .ln{opacity:1;filter:none;transform:none}
 .member.fp .m-tag,.member.fp .m-role,.facts.fp>div{opacity:0;transform:translateY(8px);transition:opacity .7s var(--ease),transform .9s var(--ease)}
 .member.fp.go .m-tag{opacity:1;transform:none;transition-delay:.45s}
 .member.fp.go .m-role{opacity:1;transform:none;transition-delay:.55s}
@@ -715,8 +720,9 @@ html.lb-on{overflow:hidden}
 .af-d{font-size:16px;line-height:1.45}
 .af-tags{display:flex;flex-wrap:wrap;gap:6px}
 .af-tags li{padding:3px 10px;border:1px solid rgba(238,239,237,.45);border-radius:99px;font-size:12px;line-height:16px}
-.af-go{position:absolute;z-index:2;right:18px;bottom:18px;display:inline-grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--fg);color:var(--ink);font-size:17px;opacity:0;transform:translateX(-8px);transition:opacity .2s var(--ease),transform .4s var(--ease)}
+.af-go{position:absolute;z-index:2;right:18px;bottom:18px;display:inline-grid;place-items:center;width:44px;height:44px;color:var(--fg);font-size:20px;opacity:0;transform:translateX(-8px);transition:opacity .2s var(--ease),transform .4s var(--ease)}
 .af-c.on .af-go{opacity:1;transform:none;transition-delay:.25s}
+.af-c.on:hover .af-go,.af-c.on:focus-within .af-go{transform:translateX(4px);transition-delay:0s}
 @media (hover:hover){.af-c:not(.on):hover::before{opacity:.55}}
 .motion-off .af-c,.motion-off .af-c::before,.motion-off .af-f,.motion-off .af-t,.motion-off .af-x,.motion-off .af-go,.motion-off .af-r,.motion-off .af-m video{transition:none!important}
 
@@ -860,3 +866,6 @@ html:not(.js) .tl-n{color:var(--fg)}
 /* Bande à quatre entrées sur les plus petits écrans (320 px) : le logo garde sa taille, le menu se resserre */
 .band-logo img{min-width:51px}
 @media (max-width:350px){.band-in{gap:10px;font-size:12px}.band-nav{gap:8px}}
+/* Lien « Aller au contenu » : invisible, il apparaît au premier appui sur Tab */
+.skip{position:fixed;left:max(var(--pad),env(safe-area-inset-left,0px));top:8px;z-index:200;display:inline-flex;align-items:center;height:44px;padding:0 16px;border-radius:6px;background:var(--fg);color:var(--ink);font-size:14px;font-weight:500;transform:translateY(-160%);transition:transform .2s var(--ease)}
+.skip:focus,.skip:focus-visible{transform:none;outline:2px solid var(--fg);outline-offset:2px}

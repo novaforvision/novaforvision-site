@@ -139,7 +139,8 @@
       if (done || gate) return;
       gate = true; gateT = performance.now();
       intro.classList.add('gate'); root.classList.add('intro-gate'); intro.removeAttribute('aria-hidden');
-      enterBtn = document.createElement('button'); enterBtn.type = 'button'; enterBtn.className = 'i-enter'; enterBtn.textContent = lng('Entrer', 'Enter');
+      enterBtn = document.createElement('button'); enterBtn.type = 'button'; enterBtn.className = 'i-enter';
+      enterBtn.innerHTML = lng('Entrer<small>avec le son</small>', 'Enter<small>with sound</small>'); enterBtn.setAttribute('aria-label', lng('Entrer, avec le son', 'Enter, with sound'));
       intro.appendChild(enterBtn);
       requestAnimationFrame(() => requestAnimationFrame(() => enterBtn && enterBtn.classList.add('on')));
     }
@@ -341,37 +342,34 @@
     // et la page se recalait seule à l'arrêt.) from : le projet affiché ; to : celui qui arrive (-1 hors passage).
     const TR = 1050, DWELL = 6500;
     let from = 0, to = -1, tr0 = 0, dwell = 0, lastT = 0, heroHover = false, pending = -1;
-    // Oakley : le titre attend que le logo de la vidéo ait disparu, puis la boucle repart après le logo (il ne revient plus)
+    // Oakley : le film s'ouvre sur son logo, puis la boucle repart après le logo (il ne revient plus).
+    // Le titre s'affiche dès l'arrivée, le logo joue derrière (11 déc. 2026 ; avant, le titre attendait la fin du logo).
     oakV = SV[SID.indexOf('oakley')] || null;
-    let logoDone = !oakV, holdT0 = performance.now();
-    // le titre attend tant que la vidéo peut encore montrer le logo ; il s'affiche quand même si la vidéo ne peut pas jouer
-    const logoHold = () => !logoDone && motion && oakV && !oakV._blocked && !oakV.error && performance.now() - holdT0 < 15000;
-    // l'étoile de l'intro s'ouvre sur le logo de la campagne
-    onIntroOpen = () => { if (!oakV || !motion || oakV.readyState < 2) return; try { oakV.currentTime = 0; } catch(e){} logoDone = false; holdT0 = performance.now(); playV(oakV); };
+    // écran en portrait (téléphone) : le logo, plus large que l'écran, y serait coupé ; le film démarre donc juste après lui
+    const portrait = matchMedia('(orientation: portrait)');
+    const skipLogo = (v, end) => { if (!v || !portrait.matches) return; const go = () => { if (v.currentTime < end) { try { v.currentTime = end + .1; } catch(e){} } }; if (v.readyState >= 1) go(); else v.addEventListener('loadedmetadata', go, {once:true}); };
+    skipLogo(oakV, LOGO_END);
+    // l'étoile de l'intro s'ouvre sur le logo de la campagne (en portrait, juste après lui)
+    onIntroOpen = () => { if (!oakV || !motion || oakV.readyState < 2) return; try { oakV.currentTime = portrait.matches ? LOGO_END + .1 : 0; } catch(e){} playV(oakV); };
     const oakLoopOwn = () => !(player.ctx && player.video === oakV);
     if (oakV) {
       oakV.loop = false;
-      oakV.addEventListener('timeupdate', () => { if (oakV.currentTime >= LOGO_END + .08) logoDone = true; });
-      oakV.addEventListener('error', () => { logoDone = true; });
       oakV.addEventListener('ended', () => { if (!oakLoopOwn()) return; oakV.currentTime = LOGO_END; playV(oakV); });
     }
-    // autres films avec un logo au début (data-logo = fin du logo, en secondes ; LOEWE) : le film repart du logo quand on arrive dessus,
-    // le titre attend que le logo soit parti, puis la boucle repart après le logo
-    const LG = slides.map((s,i) => i > 0 && s.dataset.logo ? { v: SV[i], end: parseFloat(s.dataset.logo) || 0, done: false, t0: performance.now() } : null);
-    const lgHold = i => { const L = LG[i]; return !!L && !L.done && motion && !L.v._blocked && !L.v.error && performance.now() - L.t0 < 8000; };
+    // autres films avec un logo au début (data-logo = fin du logo, en secondes ; LOEWE) : le film repart du logo quand on arrive dessus
+    // (en portrait, juste après lui), puis la boucle repart après le logo
+    const LG = slides.map((s,i) => i > 0 && s.dataset.logo ? { v: SV[i], end: parseFloat(s.dataset.logo) || 0 } : null);
     const lgOwn = L => !(player.ctx && player.video === L.v);
     LG.forEach(L => {
       if (!L) return;
       L.v.loop = false;
-      L.v.addEventListener('timeupdate', () => { if (L.v.currentTime >= L.end + .05) L.done = true; });
-      L.v.addEventListener('error', () => { L.done = true; });
       L.v.addEventListener('ended', () => { if (!lgOwn(L)) return; L.v.currentTime = L.end; playV(L.v); });
     });
     setCurrent = i => {
       if (i === cur0 && caps[i].classList.contains('on')) return;
       if (introOn && i === 0 && !introCurOK) return;
       cur0 = i;
-      caps.forEach((c,k) => { c.classList.toggle('on', k === i && !(k === 0 && logoHold()) && !lgHold(k)); c.setAttribute('aria-hidden', String(k !== i)); c.toggleAttribute('inert', k !== i); });
+      caps.forEach((c,k) => { c.classList.toggle('on', k === i); c.setAttribute('aria-hidden', String(k !== i)); c.toggleAttribute('inert', k !== i); });
       slides.forEach((s,k) => s.classList.toggle('cur', k === i));
       $('#hcount').textContent = `${pad(i+1)} / ${pad(N)}`;
       ticks.forEach((t,k) => t.setAttribute('aria-current', String(k === i)));
@@ -507,11 +505,11 @@
       if (to >= 0 && t >= 1) { if (cur0 !== to) setCurrent(to); from = to; to = -1; dwell = 0; if (pending >= 0) { const q = pending; pending = -1; go(q); } }
       // boucle Oakley sans le logo
       if (oakV && oakLoopOwn() && oakV.duration && !oakV.paused && oakV.currentTime > oakV.duration - .09) oakV.currentTime = LOGO_END;
-      if (cur0 === 0 && !introOn && caps[0].getAttribute('aria-hidden') === 'false' && !caps[0].classList.contains('on') && !logoHold()) caps[0].classList.add('on');
+      if (cur0 === 0 && !introOn && caps[0].getAttribute('aria-hidden') === 'false' && !caps[0].classList.contains('on')) caps[0].classList.add('on');
       LG.forEach((L,i) => {
         if (!L || !lgOwn(L)) return;
         if (L.v.duration && !L.v.paused && L.v.currentTime > L.v.duration - .09) L.v.currentTime = L.end;
-        if (i === cur0 && caps[i].getAttribute('aria-hidden') === 'false' && !caps[i].classList.contains('on') && !lgHold(i)) caps[i].classList.add('on');
+        if (i === cur0 && caps[i].getAttribute('aria-hidden') === 'false' && !caps[i].classList.contains('on')) caps[i].classList.add('on');
       });
       // compte à rebours du projet affiché : il démarre quand son titre est là, et attend pendant un film en lecture,
       // un survol des boutons ou l'intro. Sans mouvement ou sur une connexion lente, rien n'avance seul.
@@ -529,9 +527,10 @@
         if (player.ctx === 'hero' && i === cur0) return;
         const vis = i === from || i === to;
         const want = heroVisible && motion && vis, L = LG[i];
-        // film à logo sorti de l'écran : il reprendra au logo la prochaine fois
-        if (L && !vis && heroVisible && lgOwn(L) && (L.v.currentTime > 0 || L.done)) { if (!v.paused) v.pause(); try { v.currentTime = 0; } catch(e){} L.done = false; }
-        if (want && v.paused) { if (L && v.currentTime < L.end) L.t0 = performance.now(); playV(v); } else if (!want && !v.paused) v.pause();
+        // film à logo sorti de l'écran : il reprendra au logo la prochaine fois (en portrait, juste après le logo)
+        const lgStart = L && portrait.matches ? L.end + .1 : 0;
+        if (L && !vis && heroVisible && lgOwn(L) && L.v.currentTime > lgStart + .05) { if (!v.paused) v.pause(); try { v.currentTime = lgStart; } catch(e){} }
+        if (want && v.paused) { if (L && v.currentTime < lgStart) { try { v.currentTime = lgStart; } catch(e){} } playV(v); } else if (!want && !v.paused) v.pause();
       });
     };
     new IntersectionObserver(es => es.forEach(en => { heroVisible = en.isIntersecting; if (!heroVisible) { if (player.ctx === 'hero') closePlayer(true); SV.forEach(v => { if (!v.paused) v.pause(); }); } }), {threshold:0}).observe(heroWrap);
@@ -827,10 +826,31 @@
     frags.forEach(([txt, k]) => txt.split(/([ \t\r\n]+)/).forEach(w => { if (!w) return; if (/^[ \t\r\n]+$/.test(w)) { el.appendChild(document.createTextNode(w)); return; } const s = document.createElement('span'); s.className = k ? 'wd k' : 'wd'; s.textContent = w; el.appendChild(s); out.push(s); }));
     return out;
   };
+  // téléphone et tablette : la mise au point se fait ligne par ligne (un seul flou par ligne, calculé par la carte graphique,
+  // au lieu d'une ombre floue par mot) : même effet à l'œil, bien moins de calcul. Les lignes sont relevées au moment de l'effet,
+  // une fois les polices chargées.
+  const liteFP = !fine.matches;
+  const toLines = (el, units) => {
+    if (!units.length) return;
+    const groups = []; let top = null;
+    units.forEach(u => { const t = u.offsetTop; if (top === null || Math.abs(t - top) > 4) { top = t; groups.push([]); } groups[groups.length-1].push(u); });
+    groups.forEach(ws => {
+      const ln = document.createElement('span'); ln.className = 'ln'; ln.style.transitionDelay = ws[0].style.transitionDelay;
+      ws[0].before(ln);
+      const last = ws[ws.length-1]; let n = ws[0];
+      while (n) { const next = n.nextSibling; ln.appendChild(n); if (n === last) break; n = next; }
+    });
+    el.classList.add('lite');
+  };
+  // les lignes restent en place une fois l'effet fini (les rendre au texte décalait la page) ; si la largeur change
+  // (téléphone tourné), elles redeviennent du texte ordinaire pour que le paragraphe se recompose normalement
+  let lnW = innerWidth;
+  if (liteFP) addEventListener('resize', () => { if (innerWidth === lnW) return; lnW = innerWidth; $$('.fp .ln').forEach(ln => ln.replaceWith(...ln.childNodes)); }, {passive:true});
   const focusIn = (el, units, step, wait) => {
     if (!motion) { el.classList.add('go'); return; }
     units.forEach((u,i) => { u.style.transitionDelay = (wait + i*step) + 'ms'; });
-    requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('go')));
+    const go = () => requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('go')));
+    if (liteFP) document.fonts.ready.then(() => { toLines(el, units); go(); }); else go();
   };
   const studioPage = document.body.classList.contains('p-studio');
 
@@ -866,8 +886,8 @@
   const brief = $('#brief-t'), nova = $('#nova');
   if (lit && !studioPage && brief && nova) {
     brief.classList.remove('rv');   // le titre ne monte plus de sous sa ligne : il fait sa mise au point avec le texte
-    const phrases = [];
-    [...brief.children].forEach(s => phrases.push(toWords(s)));
+    const phrases = [], parts = [];
+    [...brief.children].forEach(s => { const ws = toWords(s); phrases.push(ws); parts.push([s, ws]); });
     // le texte se coupe en deux phrases aux deux-points (« Studio indépendant à Liège : » puis la suite)
     const lw = toWords(lit), cut = lw.findIndex(w => /:$/.test(w.textContent)) + 1;
     if (cut > 0 && cut < lw.length) phrases.push(lw.slice(0, cut), lw.slice(cut)); else phrases.push(lw);
@@ -875,9 +895,12 @@
     [brief, lit].forEach(e => e.classList.add('fp')); if (more) more.classList.add('fp-l');
     let d = 0;
     phrases.forEach(ws => { ws.forEach((w,i) => { w.style.transitionDelay = (d + i*40) + 'ms'; }); d += 420 + ws.length*40; });
+    parts.push([lit, lw]);
     const go = () => { [brief, lit].forEach(e => e.classList.add('go')); if (more) { more.style.transitionDelay = motion ? d + 'ms' : '0ms'; more.classList.add('go'); } };
+    // téléphone : mise au point ligne par ligne (voir toLines)
+    const goLite = () => document.fonts.ready.then(() => { parts.forEach(([e, ws]) => toLines(e, ws)); requestAnimationFrame(() => requestAnimationFrame(go)); });
     if (!motion) go();
-    else { const io = new IntersectionObserver(es => { if (!es[0].isIntersecting) return; io.disconnect(); go(); }, {threshold:.35}); io.observe(nova); }
+    else { const io = new IntersectionObserver(es => { if (!es[0].isIntersecting) return; io.disconnect(); if (liteFP) goLite(); else go(); }, {threshold:.35}); io.observe(nova); }
   }
 
   /* ---------- Générique qui défile (projets, clips) ---------- */
