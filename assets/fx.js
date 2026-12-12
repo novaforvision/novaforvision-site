@@ -1,9 +1,9 @@
 /* NOVA FOR VISION · effets « pixel » communs à tout le site.
-   - Apparition : à l'arrivée à l'écran, un cache de la couleur du fond se défait en vague de pixels ; le front de la vague
-     brille d'un glow blanc discret (quelques pixels gardent un liseré rouge ou cyan, à peine visible).
+   - Apparition : à l'arrivée à l'écran, une grille de pixels fins de la couleur du fond se défait en vague ; le front
+     reste sombre et seuls quelques petits pixels (les hautes lumières) brillent d'un glow blanc doux.
+   - Titres remplis d'un film : l'effet reste dans les lettres, quelques pixels débordent autour du contour.
    - Transition entre les pages : l'écran se couvre de pixels, la page suivante se découvre de la même façon.
    - Zoom lent : chaque image se dézoome doucement pendant qu'elle traverse l'écran ; aucune image ne reste figée.
-   - Survol : un balayage de pixels lumineux traverse l'image.
    - Repères : les noms de section et les précisions en mono se « décodent » en arrivant.
    Rien de tout cela ne joue si le mouvement est coupé (classe .motion-off, posée par site.js) : tout s'affiche directement. */
 (() => {
@@ -27,123 +27,218 @@
     return getComputedStyle(document.body).backgroundColor || '#0b0c0e';
   };
 
-  /* ---------- Le moteur : des cases de plusieurs tailles, dessinées sur un canevas ----------
-     Chaque grande case reste entière ou se divise en 4 ou 16 petites : les gros blocs et les pixels fins se mélangent.
-     Au front de la vague : un dégradé sombre (la couleur du fond qui s'efface), quelques cases grises, et seulement
-     les « hautes lumières » (environ une case sur huit) passent au blanc avec un glow. Plus de sombre que de clair :
-     le glow ressort.
-     mode « in »   : les cases couvrent, puis s'effacent en vague (apparition) ;
-     mode « out »  : les cases arrivent en vague et couvrent (départ de page) ;
-     mode « swap » : la nouvelle image (o.src) se pose case par case sur l'ancienne. */
+  /* ---------- Le moteur : une grille fine, des blocs de plusieurs tailles ----------
+     L'image est découpée en pixels fins (4 à 7 px) regroupés en blocs : quelques gros blocs de 8 × 8 pixels,
+     beaucoup de blocs de 4 × 4 et 2 × 2, et une majorité de pixels seuls ; les pixels seuls suivent une trame
+     ordonnée (Bayer 4 × 4), ce qui donne un front fin et détaillé plutôt qu'un damier de gros carrés.
+     Au front de la vague : un dégradé sombre (la couleur du fond qui s'efface lentement), et seulement les
+     « hautes lumières » (quelques petits pixels près du bord d'attaque) passent au blanc, avec un halo doux.
+     Le calcul se fait sur une petite image (un point par pixel de la grille), agrandie sans lissage : net et rapide.
+     mode « in »   : la grille couvre, puis s'efface en vague (apparition) ;
+     mode « out »  : la grille arrive en vague et couvre (départ de page) ;
+     mode « swap » : la nouvelle image (o.src) se pose pixel par pixel sur l'ancienne.
+     o.glyph : sur un titre rempli d'un film, l'effet reste dans les lettres (le canevas passe sous le masque du texte)
+     et quelques pixels débordent autour du contour, pour la profondeur. */
+  const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+  const rgbOf = c => { const m = String(c).match(/[\d.]+/g) || [11, 12, 14]; return [+m[0] | 0, +m[1] | 0, +m[2] | 0]; };
+  const inOut = t => (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+  const mk = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, w); c.height = Math.max(1, h); return c; };
+
+  // la forme des lettres d'un titre, à la résolution de la grille (avec une marge autour)
+  const glyphField = (host, k, f, gw, gh, m) => {
+    const EW = gw + 2 * m, EH = gh + 2 * m;
+    const c = mk(EW * f, EH * f), x = c.getContext('2d');
+    const cs = getComputedStyle(k);
+    x.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    x.fillStyle = '#fff'; x.textBaseline = 'alphabetic';
+    const hr = host.getBoundingClientRect();
+    const mark = document.createElement('i'); mark.style.cssText = 'display:inline-block;width:0;height:0;vertical-align:baseline';
+    k.insertBefore(mark, k.firstChild); const base = mark.getBoundingClientRect().bottom; mark.remove();
+    const ox = m * f - hr.left, oy = m * f - hr.top, rg = document.createRange();
+    const tw = document.createTreeWalker(k, NodeFilter.SHOW_TEXT);
+    for (let n; (n = tw.nextNode());) {
+      const t = n.textContent;
+      for (let j = 0; j < t.length; j++) {
+        if (/\s/.test(t[j])) continue;
+        rg.setStart(n, j); rg.setEnd(n, j + 1);
+        const r = rg.getBoundingClientRect();
+        x.fillText(t[j], r.left + ox, base + oy);
+      }
+    }
+    const s = mk(EW, EH), sx = s.getContext('2d');
+    sx.imageSmoothingEnabled = true; sx.imageSmoothingQuality = 'high';
+    sx.drawImage(c, 0, 0, EW, EH);
+    const d = sx.getImageData(0, 0, EW, EH).data, C = new Float32Array(EW * EH);
+    for (let i = 0; i < C.length; i++) C[i] = d[i * 4 + 3] / 255;
+    // distance au contour (en pixels de grille), pour les pixels hors des lettres
+    const D = new Float32Array(EW * EH);
+    for (let i = 0; i < D.length; i++) D[i] = C[i] >= .4 ? 0 : 1e6;
+    const R2 = 1.4142;
+    for (let y = 0; y < EH; y++) for (let xx = 0; xx < EW; xx++) {
+      const i = y * EW + xx; let v = D[i]; if (!v) continue;
+      if (xx > 0) v = Math.min(v, D[i - 1] + 1);
+      if (y > 0) { v = Math.min(v, D[i - EW] + 1); if (xx > 0) v = Math.min(v, D[i - EW - 1] + R2); if (xx < EW - 1) v = Math.min(v, D[i - EW + 1] + R2); }
+      D[i] = v;
+    }
+    for (let y = EH - 1; y >= 0; y--) for (let xx = EW - 1; xx >= 0; xx--) {
+      const i = y * EW + xx; let v = D[i]; if (!v) continue;
+      if (xx < EW - 1) v = Math.min(v, D[i + 1] + 1);
+      if (y < EH - 1) { v = Math.min(v, D[i + EW] + 1); if (xx < EW - 1) v = Math.min(v, D[i + EW + 1] + R2); if (xx > 0) v = Math.min(v, D[i + EW - 1] + R2); }
+      D[i] = v;
+    }
+    return { C, D, EW, EH };
+  };
+
   function wipe(host, o = {}) {
     if (!host || !host.isConnected) return null;
-    const mode = o.mode || 'in', dur = o.dur || 900, dir = o.dir || 'right', fixed = !!o.fixed;
+    const mode = o.mode || 'in', dur = o.dur || 1600, dir = o.dir || 'right', fixed = !!o.fixed;
     const w = fixed ? innerWidth : host.clientWidth, h = fixed ? innerHeight : host.clientHeight;
     if (w < 8 || h < 8) { if (o.done) o.done(); return null; }
     if (host._px) host._px.stop();
+    const glyphEl = o.glyph ? host.querySelector('.ft-k') : null;
+
+    // la grille : 30 à 45 000 pixels selon la surface
+    const f = o.cell || clamp(Math.round(Math.sqrt(w * h / (fixed ? 40000 : 32000))), 3, 7);
+    const gw = Math.ceil(w / f), gh = Math.ceil(h / f), N = gw * gh, seed = Math.random() * 100;
+    const ox = o.fromX != null ? o.fromX / w : null;
+    const baseAt = (px, py) => {
+      if (ox != null) return Math.abs(px - ox) * .9 + py * .1;
+      if (dir === 'left') return (1 - px) * .82 + py * .1;
+      if (dir === 'up') return (1 - py) * .82 + px * .1;
+      if (dir === 'down') return py * .82 + px * .1;
+      return px * .82 + py * .1;
+    };
+    const T = new Float32Array(N), H = new Float32Array(N), S = new Uint8Array(N);
+    const SPLIT = { 8: .86, 4: .76, 2: .6 };
+    const block = (bx, by, s) => {
+      const r = rnd(bx * 7.13 + by * 131.7 + s * 3.3, seed);
+      if (s > 1 && r < SPLIT[s]) { const hs = s / 2; block(bx, by, hs); block(bx + hs, by, hs); block(bx, by + hs, hs); block(bx + hs, by + hs, hs); return; }
+      const nb = rnd(bx * 3.1 + by * 17.3 + s * .7, seed + 3);
+      const cx = (bx + s / 2) / gw, cy = (by + s / 2) / gh;
+      for (let y = by, ye = Math.min(by + s, gh); y < ye; y++) for (let x = bx, xe = Math.min(bx + s, gw); x < xe; x++) {
+        const i = y * gw + x;
+        let t = (s > 2 ? baseAt(cx, cy) : baseAt(x / gw, y / gh)) * .8 + nb * .2;
+        if (s <= 2) t += (BAYER[(y & 3) * 4 + (x & 3)] / 15 - .5) * .07 + (rnd(i, seed + 1) - .5) * .04;
+        T[i] = t; S[i] = s; H[i] = s <= 2 ? rnd(i, seed + 2) : 0;
+      }
+    };
+    for (let by = 0; by < gh; by += 8) for (let bx = 0; bx < gw; bx += 8) block(bx, by, 8);
+
+    // le canevas visible, et les petites images de calcul
     const cv = document.createElement('canvas');
-    cv.className = fixed ? 'px-page' : 'px-cv';
+    cv.className = fixed ? 'px-page' : glyphEl ? 'px-cv px-under' : 'px-cv';
     cv.setAttribute('aria-hidden', 'true');
     cv.width = Math.round(w * DPR); cv.height = Math.round(h * DPR);
     const ctx = cv.getContext('2d'); ctx.scale(DPR, DPR);
-    const cs = o.cell || clamp(Math.round(Math.min(w, h) / (o.density || 8)), 16, fixed ? 96 : 64);
-    const cols = Math.ceil(w / cs), rows = Math.ceil(h / cs), seed = Math.random() * 100;
+    const GW = gw * f, GH = gh * f;
+    const low = mk(gw, gh), lx = low.getContext('2d'), imV = lx.createImageData(gw, gh), V32 = new Uint32Array(imV.data.buffer);
+    const glo = mk(gw, gh), gx = glo.getContext('2d'), imG = gx.createImageData(gw, gh), G32 = new Uint32Array(imG.data.buffer);
+    const half = mk(Math.ceil(gw / 2), Math.ceil(gh / 2)), hx = half.getContext('2d');
+    const qua = mk(Math.ceil(gw / 4), Math.ceil(gh / 4)), qx = qua.getContext('2d');
     const fill = o.color || bgOf(fixed ? document.body : host.parentElement || host);
-    let pic = null;
+    const [R, G, B] = rgbOf(fill), CB = (B << 16) | (G << 8) | R;
+    const GLOW = (255 << 16) | (242 << 8) | 232;     // blanc à peine froid
+    const HT = o.hot || (fixed ? .955 : .88);           // seuil des hautes lumières : quelques petits pixels près du bord d'attaque
+    const E = .18, GW_ = fixed ? .22 : .34;      // largeur du front ; part du front où les hautes lumières peuvent briller
+
+    // remplacement d'image : la nouvelle image à pleine résolution, et le masque des pixels déjà posés
+    let pic = null, msk = null, mx = null, imM = null, M32 = null;
     if (mode === 'swap' && o.src) {
       const iw = o.src.naturalWidth || o.src.videoWidth, ih = o.src.naturalHeight || o.src.videoHeight;
       if (!iw || !ih) { if (o.done) o.done(); return null; }
-      pic = document.createElement('canvas'); pic.width = cv.width; pic.height = cv.height;
+      pic = mk(cv.width, cv.height);
       const pc = pic.getContext('2d'), sc = Math.max(cv.width / iw, cv.height / ih);
       pc.drawImage(o.src, (cv.width - iw * sc) * .5, (cv.height - ih * sc) * .5, iw * sc, ih * sc);
+      msk = mk(gw, gh); mx = msk.getContext('2d'); imM = mx.createImageData(gw, gh); M32 = new Uint32Array(imM.data.buffer);
     }
-    // les cases : position, taille, seuil de passage, « chaleur » (qui décide des hautes lumières)
-    const X = [], Y = [], Z = [], T = [], H = [];
-    const ox = o.fromX != null ? o.fromX / w : null;
-    for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
-      const i = y * cols + x, r = rnd(i, seed), fx = cols > 1 ? x / (cols - 1) : 0, fy = rows > 1 ? y / (rows - 1) : 0;
-      let base;
-      if (ox != null) base = Math.abs(fx - ox) * .9 + fy * .1;
-      else if (dir === 'left') base = (1 - fx) * .78 + fy * .08;
-      else if (dir === 'up') base = (1 - fy) * .78 + fx * .08;
-      else if (dir === 'down') base = fy * .78 + fx * .08;
-      else base = fx * .78 + fy * .08;
-      const t0 = base * .8 + r * .24;
-      const sub = cs >= 28 ? (r < .42 ? 1 : r < .84 ? 2 : 4) : (r < .6 ? 1 : 2);   // gros bloc, 4 ou 16 petits
-      const ss = cs / sub;
-      for (let v = 0; v < sub; v++) for (let u = 0; u < sub; u++) {
-        const k = i * 16 + v * 4 + u;
-        X.push(x * cs + u * ss); Y.push(y * cs + v * ss); Z.push(ss);
-        T.push(t0 + (sub > 1 ? (rnd(k, seed + 1) - .5) * .11 : 0));
-        H.push(rnd(k, seed + 2));
+
+    // titre : les pixels qui débordent du contour des lettres
+    let sp = null;
+    if (glyphEl) {
+      const m = 6, gf = glyphField(host, glyphEl, f, gw, gh, m);
+      const idx = [], dist = [], st = [], sh = [];
+      for (let y = 0; y < gf.EH; y++) for (let x = 0; x < gf.EW; x++) {
+        const i = y * gf.EW + x, dd = gf.D[i];
+        if (gf.C[i] >= .35 || dd < 1 || dd > m) continue;
+        const pr = .62 * Math.pow(1 - (dd - 1) / m, 1.6);
+        if (rnd(i, seed + 5) > pr) continue;
+        idx.push(i); dist.push(dd);
+        st.push(baseAt((x - m) / gw, (y - m) / gh) * .8 + rnd(i, seed + 6) * .2 + (BAYER[(y & 3) * 4 + (x & 3)] / 15 - .5) * .07);
+        sh.push(rnd(i, seed + 7));
       }
+      const scv = document.createElement('canvas');
+      scv.className = 'px-spill'; scv.setAttribute('aria-hidden', 'true');
+      const SW = gf.EW * f, SH = gf.EH * f;
+      scv.width = Math.round(SW * DPR); scv.height = Math.round(SH * DPR);
+      scv.style.width = SW + 'px'; scv.style.height = SH + 'px';
+      const sctx = scv.getContext('2d'); sctx.scale(DPR, DPR);
+      const sl = mk(gf.EW, gf.EH), slx = sl.getContext('2d'), imS = slx.createImageData(gf.EW, gf.EH), S32 = new Uint32Array(imS.data.buffer);
+      const sg = mk(gf.EW, gf.EH), sgx = sg.getContext('2d'), imSG = sgx.createImageData(gf.EW, gf.EH), SG32 = new Uint32Array(imSG.data.buffer);
+      const sh2 = mk(Math.ceil(gf.EW / 2), Math.ceil(gf.EH / 2)), sh2x = sh2.getContext('2d');
+      sp = { cv: scv, ctx: sctx, idx: Int32Array.from(idx), dist: Float32Array.from(dist), T: Float32Array.from(st), H: Float32Array.from(sh), m, SW, SH, sl, slx, imS, S32, sg, sgx, imSG, SG32, sh2, sh2x };
+      const place = () => { const r = host.getBoundingClientRect(); scv.style.transform = `translate3d(${(r.left + scrollX - m * f).toFixed(1)}px,${(r.top + scrollY - m * f).toFixed(1)}px,0)`; };
+      sp.place = place; place();
     }
-    const N = T.length, E = .17;
-    const peak = mode === 'swap' ? .85 : .95;
+
+    // le halo des hautes lumières : la petite image des pixels brillants, réduite deux fois (donc floutée), puis agrandie avec lissage
+    const bloom = (c, srcCv, h2, h2x, q4, q4x, W, Hh) => {
+      h2x.globalCompositeOperation = 'copy'; h2x.imageSmoothingEnabled = true; h2x.drawImage(srcCv, 0, 0, h2.width, h2.height);
+      h2x.globalCompositeOperation = 'lighter'; h2x.drawImage(srcCv, 0, 0, h2.width, h2.height); h2x.drawImage(srcCv, 0, 0, h2.width, h2.height);
+      c.globalCompositeOperation = 'lighter'; c.imageSmoothingEnabled = true;
+      c.globalAlpha = .85; c.drawImage(h2, 0, 0, W, Hh);
+      if (q4) {
+        q4x.globalCompositeOperation = 'copy'; q4x.imageSmoothingEnabled = true; q4x.drawImage(h2, 0, 0, q4.width, q4.height);
+        q4x.globalCompositeOperation = 'lighter'; q4x.drawImage(h2, 0, 0, q4.width, q4.height);
+        c.globalAlpha = .55; c.drawImage(q4, 0, 0, W, Hh);
+      }
+      c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
+      c.imageSmoothingEnabled = false; c.drawImage(srcCv, 0, 0, W, Hh);     // le cœur : net
+    };
+
     let t0 = 0, raf = 0, stopped = false;
-    const veil = [[], [], [], []], grey = [], hot = [], hotA = [];
     const frame = now => {
       if (stopped) return;
       if (!t0) t0 = now;
-      const p = clamp((now - t0) / dur, 0, 1), q = (mode === 'out' ? p : ease(p)) * (1.06 + E);
-      ctx.clearRect(0, 0, w, h);
-      veil.forEach(b => (b.length = 0)); grey.length = 0; hot.length = 0; hotA.length = 0;
-      const solid = [];
+      const p = clamp((now - t0) / dur, 0, 1);
+      const q = -.08 + (mode === 'out' ? inOut(p) : ease(p)) * (1.1 + E);
+      let hot = false;
       for (let i = 0; i < N; i++) {
         const d = q - T[i];
-        let cover = false, g = -1;                 // g : position dans le front, 0 (bord d'attaque) à 1 (fin du front)
-        if (mode === 'in') { if (d < 0) cover = true; else if (d < E) g = d / E; }
-        else if (mode === 'out') { if (d >= E) cover = true; else if (d >= 0) g = d / E; }
-        else { if (d >= 0) { cover = true; if (d < E) g = d / E; } }
-        if (cover) solid.push(i);
-        if (g < 0) continue;
-        // dégradé sombre : le fond s'efface lentement derrière le bord d'attaque
-        const dark = mode === 'out' ? Math.pow(g, 1.6) : Math.pow(1 - g, 1.6);
-        veil[Math.min(3, Math.floor(dark * 4))].push(i);
-        // hautes lumières : seulement les cases les plus « chaudes », près du bord d'attaque
-        const heat = H[i] * (1 - g * .9);
-        if (heat > .62 && Z[i] < cs * .6) { hot.push(i); hotA.push(Math.min(1, (heat - .62) / .3)); }   // seuls les petits pixels brillent
-        else if (H[i] > .62 && g < .55 && Z[i] < cs * .6) grey.push(i);
+        let A = 0, g = -1;
+        if (mode === 'in') { if (d < 0) A = 255; else if (d < E) { g = d / E; A = 242 * Math.pow(1 - g, 1.7); } }
+        else if (mode === 'out') { if (d >= E) A = 255; else if (d >= 0) { g = d / E; A = 242 * Math.pow(g, 1.7); } }
+        else { M32[i] = d >= 0 ? 0xffffffff : 0; if (d >= 0 && d < E) { g = d / E; A = 150 * Math.pow(1 - g, 1.7); } }
+        V32[i] = ((A | 0) << 24 | CB) >>> 0;
+        if (g >= 0 && g < GW_ && S[i] <= 2 && H[i] > HT) {
+          const a = (H[i] - HT) / (1 - HT) * (1 - g / GW_);
+          G32[i] = (((a * 255) | 0) << 24 | GLOW) >>> 0; hot = true;
+        } else G32[i] = 0;
       }
-      // 1. ce qui couvre : la couleur du fond, ou la nouvelle image
-      if (pic) solid.forEach(i => ctx.drawImage(pic, X[i] * DPR, Y[i] * DPR, (Z[i] + .5) * DPR, (Z[i] + .5) * DPR, X[i], Y[i], Z[i] + .5, Z[i] + .5));
-      else { ctx.fillStyle = fill; ctx.beginPath(); solid.forEach(i => ctx.rect(X[i], Y[i], Z[i] + .5, Z[i] + .5)); ctx.fill(); }
-      // 2. le dégradé sombre du front
-      ctx.fillStyle = fill;
-      for (let k = 0; k < 4; k++) {
-        const b = veil[k]; if (!b.length) continue;
-        ctx.globalAlpha = (mode === 'swap' ? .55 : .9) * (k + .5) / 4;
-        ctx.beginPath(); b.forEach(i => ctx.rect(X[i], Y[i], Z[i] + .5, Z[i] + .5)); ctx.fill();
-      }
-      ctx.globalAlpha = 1;
-      // 3. quelques cases grises, sans glow
-      if (grey.length) { ctx.fillStyle = 'rgba(205,212,225,.09)'; ctx.beginPath(); grey.forEach(i => ctx.rect(X[i] + .5, Y[i] + .5, Z[i] - 1, Z[i] - 1)); ctx.fill(); }
-      // 4. les hautes lumières : blanc, glow froid ; le halo est plus grand que la case
-      if (hot.length) {
-        // le halo : un dégradé radial en mode additif, qui éclaire vraiment ce qu'il y a autour (le sombre le fait ressortir)
-        ctx.globalCompositeOperation = 'lighter';
-        for (let k = 0; k < hot.length; k++) {
-          const i = hot[k], a = hotA[k], z = Z[i], cx = X[i] + z / 2, cy = Y[i] + z / 2, rr = z * 2.4 + 10;
-          const gr = ctx.createRadialGradient(cx, cy, z * .2, cx, cy, rr);
-          gr.addColorStop(0, `rgba(190,214,255,${(.42 * a).toFixed(3)})`);
-          gr.addColorStop(.45, `rgba(150,185,255,${(.12 * a).toFixed(3)})`);
-          gr.addColorStop(1, 'rgba(150,185,255,0)');
-          ctx.fillStyle = gr; ctx.fillRect(cx - rr, cy - rr, rr * 2, rr * 2);
-        }
+      ctx.clearRect(0, 0, w, h);
+      lx.putImageData(imV, 0, 0);
+      if (pic) {
+        mx.putImageData(imM, 0, 0);
+        ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(pic, 0, 0); ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+        ctx.globalCompositeOperation = 'destination-in'; ctx.imageSmoothingEnabled = false; ctx.drawImage(msk, 0, 0, GW, GH);
         ctx.globalCompositeOperation = 'source-over';
-        // le cœur : blanc, net
-        for (let k = 0; k < hot.length; k++) {
-          const i = hot[k], a = hotA[k], z = Z[i];
-          ctx.fillStyle = `rgba(246,249,255,${(peak * (.5 + .5 * a)).toFixed(3)})`;
-          ctx.fillRect(X[i] + .5, Y[i] + .5, z - 1, z - 1);
+      }
+      ctx.imageSmoothingEnabled = false; ctx.drawImage(low, 0, 0, GW, GH);
+      if (hot) { gx.putImageData(imG, 0, 0); bloom(ctx, glo, half, hx, qua, qx, GW, GH); }
+
+      // les pixels qui débordent du titre : gris sombre, quelques-uns brillent ; ils ne vivent que le temps du front
+      if (sp) {
+        sp.place();
+        sp.S32.fill(0); sp.SG32.fill(0);
+        let sh = false;
+        for (let k = 0; k < sp.idx.length; k++) {
+          const d = q - sp.T[k]; if (d < 0 || d >= E) continue;
+          const g = d / E, i = sp.idx[k], dd = sp.dist[k];
+          if (sp.H[k] > .9 && g < .35) { const a = (sp.H[k] - .9) / .1 * (1 - g / .35) * (1 - dd / (sp.m + 2)); sp.SG32[i] = (((a * 255) | 0) << 24 | GLOW) >>> 0; sh = true; }
+          else { const a = Math.pow(1 - g, 1.3) * (.34 - dd * .035); if (a > 0) sp.S32[i] = (((a * 255) | 0) << 24 | (232 << 16) | (220 << 8) | 205) >>> 0; }
         }
-        // un liseré rouge ou cyan, à peine, sur les plus chaudes
-        ctx.lineWidth = 1;
-        for (let k = 0; k < hot.length; k++) {
-          const i = hot[k]; if (hotA[k] < .7 || Z[i] < 12) continue;
-          const c = H[i] > .985 ? 'rgba(255,96,96,.32)' : H[i] > .97 ? 'rgba(110,225,255,.32)' : null; if (!c) continue;
-          ctx.strokeStyle = c; ctx.strokeRect(X[i] + (H[i] > .985 ? -1 : 1) + .5, Y[i] + .5, Z[i] - 1, Z[i] - 1);
-        }
+        const c2 = sp.ctx; c2.clearRect(0, 0, sp.SW, sp.SH);
+        sp.slx.putImageData(sp.imS, 0, 0); c2.imageSmoothingEnabled = false; c2.drawImage(sp.sl, 0, 0, sp.SW, sp.SH);
+        if (sh) { sp.sgx.putImageData(sp.imSG, 0, 0); bloom(c2, sp.sg, sp.sh2, sp.sh2x, null, null, sp.SW, sp.SH); }
       }
       if (p < 1) raf = requestAnimationFrame(frame);
       else finish();
@@ -152,13 +247,17 @@
       if (stopped) return;
       stopped = true; cancelAnimationFrame(raf);
       if (host._px === api) host._px = null;
+      if (sp) sp.cv.remove();
       if (mode === 'swap') { if (o.done) o.done(); requestAnimationFrame(() => cv.remove()); return; }
       if (mode !== 'out' || !o.keep) cv.remove();
       if (o.done) o.done();
     };
-    const api = { stop: () => { if (stopped) return; stopped = true; cancelAnimationFrame(raf); cv.remove(); if (host._px === api) host._px = null; } };
+    const api = { stop: () => { if (stopped) return; stopped = true; cancelAnimationFrame(raf); cv.remove(); if (sp) sp.cv.remove(); if (host._px === api) host._px = null; } };
     host._px = api;
-    (fixed ? document.body : host).appendChild(cv);
+    if (fixed) document.body.appendChild(cv);
+    else if (glyphEl) host.insertBefore(cv, glyphEl);
+    else host.appendChild(cv);
+    if (sp) document.body.appendChild(sp.cv);
     if (mode === 'in') { ctx.fillStyle = fill; ctx.fillRect(0, 0, w, h); }    // première image : tout couvert, sans trou
     raf = requestAnimationFrame(frame);
     return api;
@@ -166,14 +265,9 @@
   window.NovaFX = { wipe, motionOn };
 
   /* ---------- Apparition des images ---------- */
-  // seulement les grands moments : le titre de chaque page, l'avant / après de l'accueil, les images de fin,
-  // l'image de Studio et celle de Contact (les petites cartes, les films et les galeries n'en ont plus : c'était trop)
+  // seulement les grands moments : le titre de chaque page (dans les lettres) ; les autres sections appellent NovaFX.wipe elles-mêmes
   const REVEAL = [
-    ['.ph .ft, .ct-ft', { dur: 1150, density: 6 }, true],
-    ['.tf-f', { dur: 1200, density: 7 }],
-    ['.fin-m', { dur: 1400, density: 7 }],
-    ['.ex-f', { dur: 1200, density: 7 }],
-    ['.ct-pic', { dur: 1300, density: 6 }],
+    ['.ph .ft, .ct-ft', { dur: 2600, glyph: true }, true],
   ];
   const waiting = new Map();
   const revealIO = new IntersectionObserver(es => es.forEach(e => {
@@ -209,7 +303,7 @@
   /* ---------- Zoom lent au défilement ---------- */
   const ZOOM = [
     ['.fin-m img', .14], ['.fc-m img', .08], ['.sc-m img', .08], ['.ct-pic img', .12],
-    ['.camp-film > img', .1], ['.camp-film video', .05], ['.sl-m img', .08], ['.tf-l img', .05], ['.door-media video', .06],
+    ['.camp-film > img', .1], ['.camp-film video', .05], ['.door-media video', .06],
     ['.vw-f img', .05], ['.af-m img', .06],
   ];
   const zs = [], nearZ = new Set();
@@ -252,7 +346,7 @@
     requestAnimationFrame(step);
   };
   const sIO = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; sIO.unobserve(e.target); if (motionOn()) scramble(e.target); }), { threshold: 1 });
-  const armScramble = () => $$('.mk-t, .mk-r, .hint, .label, .sl-n, .ex-n, .dr2-k, .dr2-w, .ci-no').forEach(el => {
+  const armScramble = () => $$('.mk-t, .mk-r, .hint, .label, .sk-k, .dr2-k, .dr2-w, .ci-no, .sel-c .sel-n').forEach(el => {
     if (el._ps || el.children.length || !el.textContent.trim() || el.closest('.band')) return;
     el._ps = true; sIO.observe(el);
   });
@@ -272,56 +366,65 @@
     e.preventDefault();
     leaving = true;
     store.set(String(Date.now()));
-    wipe(document.body, { mode: 'out', fixed: true, dur: 480, dir: 'up', density: 7, keep: true, color: getComputedStyle(document.body).backgroundColor, done: () => { location.href = url.href; } });
-    setTimeout(() => { location.href = url.href; }, 1200);   // filet de sécurité
+    wipe(document.body, { mode: 'out', fixed: true, dur: 620, dir: 'up', keep: true, color: getComputedStyle(document.body).backgroundColor, done: () => { location.href = url.href; } });
+    setTimeout(() => { location.href = url.href; }, 1500);   // filet de sécurité
   });
   // retour arrière : la page revient du cache du navigateur, on retire le voile
   addEventListener('pageshow', ev => { if (!ev.persisted) return; leaving = false; $$('.px-page').forEach(c => c.remove()); root.classList.remove('px-in'); });
 
-  /* ---------- Survol : un cadre de visée se pose sur ce qu'on survole ----------
-     Au lieu de l'étoile qui grossit, quatre coins fins viennent encadrer le lien, le bouton ou l'image survolés,
-     comme le cadre de mise au point d'une caméra ; l'étoile s'efface le temps du survol. */
-  const curS = document.getElementById('cur-star');
-  if (curS && fine.matches) {
-    const cf = document.createElement('div'); cf.className = 'cf'; cf.setAttribute('aria-hidden', 'true');
-    cf.innerHTML = '<i></i><i></i><i></i><i></i>';
-    document.body.appendChild(cf);
-    const TGT = 'a[href], button, [role="tab"], input, select, label[for], [data-cursor], .fc, .sc, .hs-c';
-    const st = { el: null, x: 0, y: 0, w: 0, h: 0, tx: 0, ty: 0, tw: 0, th: 0, on: false, raf: 0, mx: 0, my: 0 };
-    const big = el => { const r = el.getBoundingClientRect(); return r.width * r.height > innerWidth * innerHeight * .55; };
-    const aim = () => {
-      if (!st.el || !st.el.isConnected) return;
-      const r = st.el.getBoundingClientRect();
-      const media = r.width > 200 && r.height > 120;
-      const pad = media ? -12 : 7;            // sur une image, les coins se posent à l'intérieur ; sur un lien, autour
-      st.tx = r.left - pad; st.ty = r.top - pad; st.tw = r.width + pad * 2; st.th = r.height + pad * 2;
+  /* ---------- Images de fin de page : elles arrivent en lames, puis changent toutes les cinq secondes ----------
+     L'image est découpée en lames verticales qui s'ouvrent l'une après l'autre, l'image glissant un peu à l'intérieur ;
+     ensuite, tant que la fin de page est à l'écran, l'image suivante (data-swipe) arrive de la même façon, de droite à gauche. */
+  const swipeFin = m => {
+    const base = m.querySelector(':scope > img'); if (!base || m._sw) return;
+    m._sw = true;
+    const list = [base.getAttribute('src'), ...(m.dataset.swipe || '').split('|').filter(Boolean)];
+    let i = 0, timer = 0, seen = false, busy = false, shown = false;
+    const run = (url, up, done) => {
+      busy = true;
+      const lay = document.createElement('div'); lay.className = 'fsw'; lay.setAttribute('aria-hidden', 'true');
+      const n = innerWidth > 760 ? 9 : 5, cs = getComputedStyle(base), pos = cs.objectPosition, sc = cs.scale && cs.scale !== 'none' ? cs.scale : '1';
+      let last = null;
+      for (let k = 0; k < n; k++) {
+        const L = (k / n * 100).toFixed(3), R = ((k + 1) / n * 100).toFixed(3), r = (100 - R).toFixed(3);
+        const st = document.createElement('div'); st.className = 'fsw-s';
+        const im = document.createElement('img'); im.alt = ''; im.src = url; im.style.objectPosition = pos; im.style.scale = sc;
+        st.appendChild(im); lay.appendChild(st);
+        const order = up ? Math.abs(k - (n - 1) / 2) : n - 1 - k;
+        const opt = { duration: 1250, delay: order * 85, easing: 'cubic-bezier(.76,0,.14,1)', fill: 'both' };
+        st.animate([{ clipPath: up ? `inset(100% ${r}% 0% ${L}%)` : `inset(0% ${r}% 0% ${R}%)` }, { clipPath: `inset(0% ${r}% 0% ${L}%)` }], opt);
+        last = im.animate([{ transform: up ? 'translate3d(0,14%,0) scale(1.18)' : 'translate3d(10%,0,0) scale(1.12)' }, { transform: 'none' }], { ...opt, duration: 1700 });
+      }
+      base.after(lay);
+      last.finished.then(() => {
+        const end = () => { requestAnimationFrame(() => lay.remove()); busy = false; done && done(); };
+        if (base.getAttribute('src') === url) return end();
+        base.src = url; (base.decode ? base.decode() : Promise.resolve()).then(end, end);
+      }, () => { lay.remove(); busy = false; });
     };
-    const loop = () => {
-      st.raf = 0;
-      if (st.on) aim(); else { st.tx = st.mx - 9; st.ty = st.my - 9; st.tw = 18; st.th = 18; }
-      const k = .24;
-      st.x += (st.tx - st.x) * k; st.y += (st.ty - st.y) * k; st.w += (st.tw - st.w) * k; st.h += (st.th - st.h) * k;
-      cf.style.transform = `translate3d(${st.x.toFixed(1)}px,${st.y.toFixed(1)}px,0)`;
-      cf.style.width = st.w.toFixed(1) + 'px'; cf.style.height = st.h.toFixed(1) + 'px';
-      const moving = Math.abs(st.tx - st.x) + Math.abs(st.ty - st.y) + Math.abs(st.tw - st.w) + Math.abs(st.th - st.h) > .4;
-      if (st.on || moving) st.raf = requestAnimationFrame(loop);
-      else cf.classList.remove('vis');
+    const next = () => {
+      timer = 0;
+      if (!seen || busy || !motionOn() || list.length < 2) return;
+      const j = (i + 1) % list.length, pre = new Image();
+      pre.onload = () => run(list[j], false, () => { i = j; if (seen) timer = setTimeout(next, 5200); });
+      pre.src = list[j];
     };
-    const kickC = () => { if (!st.raf) st.raf = requestAnimationFrame(loop); };
-    addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; st.mx = e.clientX; st.my = e.clientY; if (!st.on) { st.x = st.tx = st.mx - 9; st.y = st.ty = st.my - 9; } }, { passive: true });
-    document.addEventListener('pointerover', e => {
-      if (e.pointerType !== 'mouse' || !root.classList.contains('cursor-on')) return;
-      const t = e.target.closest && e.target.closest(TGT);
-      if (!t || t === st.el) return;
-      if (big(t) || t.closest('.pc, .lb')) { release(); return; }
-      if (!st.on) { st.x = st.mx - 9; st.y = st.my - 9; st.w = st.h = 18; }
-      st.el = t; st.on = true; cf.classList.add('vis', 'on'); root.classList.add('cf-on'); aim(); kickC();
-    });
-    const release = () => { if (!st.on) return; st.on = false; st.el = null; cf.classList.remove('on'); root.classList.remove('cf-on'); kickC(); };
-    document.addEventListener('pointerout', e => { if (!st.el) return; const to = e.relatedTarget; if (to && st.el.contains(to)) return; if (st.el.contains(e.target)) release(); });
-    addEventListener('scroll', () => { if (st.on) kickC(); }, { passive: true });
-    document.addEventListener('pointerdown', () => { if (st.on) { cf.classList.add('press'); setTimeout(() => cf.classList.remove('press'), 180); } });
-  }
+    const reveal = () => {
+      shown = true;
+      const pre = new Image();
+      pre.onload = () => { m.classList.remove('sw-wait'); run(list[0], true, () => { if (seen) timer = setTimeout(next, 4200); }); };
+      pre.onerror = () => m.classList.remove('sw-wait');
+      pre.src = list[0];
+    };
+    if (motionOn()) m.classList.add('sw-wait');
+    new IntersectionObserver(es => {
+      seen = es[0].isIntersecting;
+      if (seen && !shown) { if (motionOn()) reveal(); else { shown = true; m.classList.remove('sw-wait'); } return; }
+      if (seen && !timer && !busy) timer = setTimeout(next, 2600);
+      if (!seen && timer) { clearTimeout(timer); timer = 0; }
+    }, { threshold: .3 }).observe(m);
+  };
+  $$('.fin-m').forEach(swipeFin);
 
   /* ---------- Départ ---------- */
   const arrive = () => {
@@ -329,14 +432,14 @@
     if (!root.classList.contains('px-in')) return;
     const intro = root.classList.contains('intro-run');      // l'intro avec l'étoile a déjà son propre rideau
     if (!motionOn() || intro || !(Date.now() - t < 6000)) { root.classList.remove('px-in'); return; }
-    wipe(document.body, { mode: 'in', fixed: true, dur: 760, dir: 'up', density: 7, color: getComputedStyle(document.body).backgroundColor });
+    wipe(document.body, { mode: 'in', fixed: true, dur: 1150, dir: 'up', color: getComputedStyle(document.body).backgroundColor });
     root.classList.remove('px-in');
   };
   arrive();
   armReveals(); armZoom(); armScramble(); kickZ();
   // le bouton « Mouvement » : coupé, tout s'affiche ; relancé, les effets reprennent pour ce qui n'est pas encore apparu
   new MutationObserver(() => {
-    if (!motionOn()) { waiting.forEach((cfg, el) => { const c = el.querySelector(':scope > .px-wait'); if (c) c.remove(); }); $$('.px-cv').forEach(c => c.remove()); }
+    if (!motionOn()) { waiting.forEach((cfg, el) => { const c = el.querySelector(':scope > .px-wait'); if (c) c.remove(); }); $$('.px-cv, .px-spill').forEach(c => c.remove()); $$('.fin-m.sw-wait').forEach(m => m.classList.remove('sw-wait')); }
     kickZ();
   }).observe(root, { attributes: true, attributeFilter: ['class'] });
   // les onglets de Projets montrent des parties jusque-là cachées : on les prépare quand ils s'ouvrent

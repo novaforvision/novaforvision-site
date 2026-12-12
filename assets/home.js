@@ -1,4 +1,4 @@
-/* NOVA FOR VISION · accueil « récit » : manifeste, avant / après, éventail des projets, services.
+/* NOVA FOR VISION · accueil « récit » : manifeste, sélection, éventail des projets, services.
    Les trois premières parties sont épinglées et suivent le défilement, seulement quand le mouvement est activé
    (le bouton « Mouvement » du haut et le réglage « Réduire les animations » sont respectés : classe .motion-off posée par site.js).
    Lecture des mesures au début de chaque image, écritures ensuite ; rien ne tourne quand ces parties sont loin de l'écran. */
@@ -78,45 +78,65 @@
     });
   }
 
-  /* ---------- Avant / après ---------- */
-  const tf = $('#brut-fini');
-  if (tf) {
-    const frameEl = $('.tf-f', tf), seam = $('.tf-s', tf);
-    const raws = $$('.tf-raw .tf-l', tf), fins = $$('.tf-fin .tf-l', tf);
-    const btns = $$('.tf-ch button', tf), sts = btns.map(b => $('.st', b));
-    const N = raws.length;
-    const L = isEN ? { b: 'Raw', a: 'Final' } : { b: 'Brut', a: 'Fini' };
-    let shot = -1, stLast = '', staticShot = 0, part = null;
-    const show = i => {
-      if (i === shot) return; shot = i;
-      raws.forEach((l, k) => l.classList.toggle('on', k === i));
-      fins.forEach((l, k) => l.classList.toggle('on', k === i));
-      btns.forEach((b, k) => { if (k === i) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
+  /* ---------- Sélection : la planche s'éteint image par image, la caméra entre dans celle qui reste ---------- */
+  const sel = $('#selection');
+  if (sel) {
+    const grid = $('.sel-g', sel), top = $('.sel-top', sel), end = $('.sel-end', sel), cnt = $('.sel-n', sel);
+    const pick = $('.sel-t.pick', grid), vid = $('video', pick);
+    const vis = () => $$('.sel-t', grid).filter(t => t.offsetParent !== null);
+    let tiles = [], others = [], at = [], L = null, lastN = -1;
+    const order = () => {
+      tiles = vis(); others = tiles.filter(t => t !== pick);
+      // ordre d'extinction fixe (le même à chaque visite), et entrée en cascade depuis l'image retenue
+      at = others.map((t, i) => .06 + (((Math.sin(i * 91.7 + 3.1) * 43758.5) % 1 + 1) % 1) * .33);
+      const pr = pick.getBoundingClientRect();
+      others.forEach(t => { const r = t.getBoundingClientRect(); const d = Math.hypot(r.left - pr.left, r.top - pr.top); t.style.setProperty('--td', (d / 2400).toFixed(3) + 's'); });
+      cnt.parentNode.lastChild.textContent = ' / ' + tiles.length; cnt.textContent = String(tiles.length); lastN = -1;
     };
-    const status = after => { const key = shot + (after ? 'a' : 'b'); if (key === stLast) return; stLast = key; sts.forEach((s, k) => { s.textContent = k === shot ? (after ? L.a : L.b) : ''; }); };
-    const reset = () => { frameEl.style.removeProperty('--w'); frameEl.style.removeProperty('--so'); frameEl._hv = null; show(staticShot); status(true); };
-    // les images des quatre plans se chargent quand on approche
-    new IntersectionObserver((es, io) => { if (!es[0].isIntersecting) return; io.disconnect(); $$('img', frameEl).forEach(im => { im.loading = 'eager'; }); }, { rootMargin: '120% 0px' }).observe(tf);
-    btns.forEach((b, k) => b.addEventListener('click', () => {
-      if (part && part.on) {
-        // on va au plan demandé, rideau à moitié passé
-        const dist = tf.offsetHeight - vh, top = tf.getBoundingClientRect().top + scrollY;
-        scrollTo({ top: top + dist * ((k + .5) / N), behavior: 'smooth' });
-      } else { staticShot = k; show(k); status(true); }
-    }));
-    part = {
-      el: tf, live: () => motionOn(), reset,
+    const layout = () => {
+      grid.style.transform = ''; grid._hv = null;
+      const pin = sel.querySelector('.sel-pin').getBoundingClientRect(), g = grid.getBoundingClientRect(), r = pick.getBoundingClientRect();
+      L = { vw: pin.width, vh: pin.height, cx: r.left - pin.left + r.width / 2, cy: r.top - pin.top + r.height / 2, ox: r.left - g.left + r.width / 2, oy: r.top - g.top + r.height / 2, w: pick.offsetWidth, h: pick.offsetHeight };
+      grid.style.transformOrigin = `${L.ox.toFixed(1)}px ${L.oy.toFixed(1)}px`;
+      order();
+    };
+    const reset = () => {
+      grid.style.transform = ''; grid.style.transformOrigin = ''; grid._hv = null;
+      $$('.sel-t', grid).forEach(t => { t.style.removeProperty('--k'); t.style.removeProperty('--td'); t._hv = null; });
+      pick.style.removeProperty('--o'); top.style.opacity = ''; top.style.transform = ''; top._hv = null;
+      end.style.removeProperty('--e'); end._hv = null; cnt.textContent = String(vis().length);
+      if (vid) vid.pause();
+    };
+    // entrée de la planche à l'arrivée
+    new IntersectionObserver((es, io) => { if (!es[0].isIntersecting) return; io.disconnect(); sel.classList.add('in'); $$('img', grid).forEach(im => { im.loading = 'eager'; }); }, { rootMargin: '0px 0px -20% 0px' }).observe(sel);
+    if (vid) vid.addEventListener('playing', () => vid.classList.add('rdy'));
+    parts.push({
+      el: sel, live: () => motionOn(), reset, layout,
       frame(p) {
-        const f = clamp(p * N, 0, N - .0001), i = Math.floor(f), s = f - i;
-        show(i);
-        const w = 1 - inOut(seg(s, .16, .76));   // 1 : plan brut entier ; 0 : plan fini entier
-        put(frameEl, '--w', f3(w));
-        put(frameEl, '--so', f3(Math.min(1, (1 - w) * 12, w * 12)));
-        status(w < .5);
+        if (!L) layout();
+        // 1. les images s'éteignent une à une ; le compteur descend
+        let n = tiles.length;
+        others.forEach((t, i) => { const k = seg(p, at[i], at[i] + .035); if (k > .5) n--; put(t, '--k', f3(k)); });
+        if (n !== lastN) { lastN = n; cnt.textContent = String(n); }
+        put(pick, '--o', f3(seg(p, .38, .44) * (1 - seg(p, .56, .64)) * .9));
+        // 2. la caméra entre dans l'image retenue, jusqu'à remplir l'écran
+        const z = inOut(seg(p, .46, .88));
+        const S = Math.max(L.vw / L.w, L.vh / L.h) * 1.002, sc = 1 + (S - 1) * z;
+        const drift = (seg(p, 0, .46) - .5) * 28 * (1 - z);
+        const tx = (L.vw / 2 - L.cx) * z + drift, ty = (L.vh / 2 - L.cy) * z;
+        put(grid, 'transform', `translate3d(${tx.toFixed(1)}px,${ty.toFixed(1)}px,0) scale(${sc.toFixed(4)})`);
+        const hd = seg(p, .44, .54);
+        put(top, 'opacity', hd >= 1 ? '0' : f3(1 - hd));
+        put(top, 'transform', `translate3d(0,${(-36 * hd).toFixed(1)}px,0)`);
+        put(end, '--e', f3(outC(seg(p, .9, .97))));
+        // 3. le film de l'image retenue : chargé à l'approche, joué pendant l'entrée de la caméra
+        if (vid) {
+          if (p > .25 && !vid.getAttribute('src')) vid.src = vid.dataset.src;
+          if (z > .04 && vid.paused) { const pr = vid.play(); if (pr && pr.catch) pr.catch(() => {}); }
+          else if (z <= .02 && !vid.paused) vid.pause();
+        }
       }
-    };
-    parts.push(part);
-    reset();
+    });
   }
 
   /* ---------- Projets : l'éventail se range en planche ---------- */
@@ -192,15 +212,44 @@
         setTimeout(step, 500);
       }, { threshold: 1, rootMargin: '0px 0px -12% 0px' }).observe(ty);
     }
-    const scs = $$('.sc', sv), SPD = [-36, 28, -14];
+    // les cartes flottent à trois profondeurs ; l'image glisse un peu dans son cadre, en sens inverse
+    const scs = $$('.sc', sv), SPD = [-64, 46, -28], meds = scs.map(c => $$('.sc-m > img, .sc-m > video', c));
     parts.push({
-      el: sv, live: () => motionOn() && desk.matches,
-      reset: () => scs.forEach(c => { c.style.transform = ''; c._hv = null; }),
+      el: sv, live: () => motionOn(),
+      reset: () => { scs.forEach(c => { c.style.transform = ''; c._hv = null; }); meds.flat().forEach(m => { m.style.translate = ''; m._hv = null; }); },
       frame() {
-        const r = sv.getBoundingClientRect();
+        const r = sv.getBoundingClientRect(), k = desk.matches ? 1 : .35;
         const d = clamp(((r.top + r.height / 2) - vh / 2) / vh, -1.2, 1.2);
-        scs.forEach((c, i) => put(c, 'transform', `translate3d(0,${(d * SPD[i]).toFixed(1)}px,0)`));
+        scs.forEach((c, i) => {
+          put(c, 'transform', `translate3d(0,${(d * SPD[i] * k).toFixed(1)}px,0)`);
+          meds[i].forEach(m => put(m, 'translate', `0 ${(-d * SPD[i] * .32 * k).toFixed(1)}px`));
+        });
       }
+    });
+    // les films des cartes jouent quand on les voit
+    const vids = $$('.sc-m > video', sv);
+    vids.forEach(v => v.addEventListener('playing', () => v.classList.add('rdy')));
+    const vIO = new IntersectionObserver(es => es.forEach(e => {
+      const v = e.target;
+      if (e.isIntersecting && motionOn()) { if (!v.getAttribute('src')) v.src = v.dataset.src; const pr = v.play(); if (pr && pr.catch) pr.catch(() => {}); }
+      else v.pause();
+    }), { threshold: .2 });
+    vids.forEach(v => vIO.observe(v));
+    // Campagnes : les images de campagne se remplacent en pixels, toutes les quatre secondes, tant que la carte est visible
+    $$('.sc-m[data-cycle]', sv).forEach(m => {
+      const img = $('img', m), list = [img.getAttribute('src'), ...m.dataset.cycle.split('|')];
+      let i = 0, timer = 0, seen = false;
+      const pre = list.map((u, k) => { if (!k) return img; const im = new Image(); im.decoding = 'async'; return { u, im }; });
+      const next = () => {
+        timer = 0; if (!seen || !motionOn() || !window.NovaFX) return;
+        const j = (i + 1) % list.length, src = j ? pre[j].im : null;
+        const go = el => NovaFX.wipe(m, { mode: 'swap', src: el, dur: 1500, dir: j % 2 ? 'right' : 'left', done: () => { img.src = list[j]; i = j; timer = setTimeout(next, 4000); } });
+        if (!j) { const im = new Image(); im.onload = () => go(im); im.src = list[0]; return; }
+        const im = pre[j].im;
+        if (!im.src) im.src = pre[j].u;
+        if (im.complete && im.naturalWidth) go(im); else im.onload = () => go(im);
+      };
+      new IntersectionObserver(es => { seen = es[0].isIntersecting; if (seen && !timer) timer = setTimeout(next, 2200); if (!seen && timer) { clearTimeout(timer); timer = 0; } }, { threshold: .3 }).observe(m);
     });
   }
 

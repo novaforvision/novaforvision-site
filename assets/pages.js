@@ -59,8 +59,7 @@
   const parts = [];
 
   // mur d'images qui dérive : chaque rangée avance seule, plus vite et un peu penchée quand on défile ; les films du mur jouent
-  const dw = $('.dw');
-  if (dw) {
+  $$('.dw').forEach(dw => {
     const rows = $$('.dw-t', dw), dir = [-1, 1], spd = [.022, .034];
     let x = [0, 0], last = performance.now(), lastY = scrollY, w = rows.map(r => r.scrollWidth / 2), sk = 0;
     const vids = $$('video', dw);
@@ -84,7 +83,7 @@
         });
       }
     });
-  }
+  });
 
   // films des campagnes : ils s'ouvrent jusqu'aux bords en arrivant au milieu de l'écran
   const films = $$('.p-projets .camp-film');
@@ -96,62 +95,106 @@
     }
   }));
 
-  // Studio : le texte s'allume mot après mot pendant qu'on descend
+  // Studio : le texte s'allume mot après mot ; à chaque passage clé, ses détails arrivent et flottent dans les marges
   const stx = $('.stx');
   if (stx) {
-    const p = $('.stx-p', stx), words = [];
-    const walk = (node, k) => [...node.childNodes].forEach(n => {
+    const p = $('.stx-p', stx), words = [], gStart = [];
+    const walk = (node, g) => [...node.childNodes].forEach(n => {
       if (n.nodeType === 3) {
         const frag = document.createDocumentFragment();
-        n.textContent.split(/(\s+)/).forEach(w => { if (!w) return; if (/^\s+$/.test(w)) { frag.appendChild(document.createTextNode(w)); return; } const s = document.createElement('span'); s.className = 'sw'; s.textContent = w; frag.appendChild(s); words.push(s); });
+        n.textContent.split(/(\s+)/).forEach(w => { if (!w) return; if (/^\s+$/.test(w)) { frag.appendChild(document.createTextNode(w)); return; } const s2 = document.createElement('span'); s2.className = 'sw'; s2.textContent = w; frag.appendChild(s2); if (g != null && gStart[g] == null) gStart[g] = words.length; words.push(s2); });
         n.replaceWith(frag);
-      } else if (n.nodeType === 1) walk(n, k || n.classList.contains('k'));
+      } else if (n.nodeType === 1) walk(n, n.dataset.g != null ? +n.dataset.g : g);
     });
-    walk(p, false);
+    walk(p, null);
+    const fls = $$('.fl-i, .fl-d', stx).map(el => ({ el, g: +el.dataset.g, z: parseFloat(getComputedStyle(el).getPropertyValue('--z')) || .6, shown: false }));
+    const tcEl = $('.fl-tc', stx);
+    const show = f => {
+      if (f.shown) return; f.shown = true;
+      if (f.el.classList.contains('fl-i') && window.NovaFX && motionOn()) { f.el.classList.add('in'); NovaFX.wipe(f.el, { mode: 'in', dur: 1700, dir: f.el.offsetLeft > innerWidth / 2 ? 'left' : 'right' }); }
+      else f.el.classList.add('in');
+    };
     parts.push({
       el: stx, pin: true, live: () => motionOn(),
-      reset: () => words.forEach(w => { w.style.opacity = ''; w._pv = null; }),
+      reset: () => { words.forEach(w => { w.style.opacity = ''; w._pv = null; }); fls.forEach(f => { f.el.style.transform = ''; f.el._pv = null; }); },
       frame(t) {
-        const n = words.length, head = clamp((t - .06) / .8, 0, 1) * (n + 6);
+        const n = words.length, head = clamp((t - .05) / .78, 0, 1) * (n + 6);
         words.forEach((w, i) => put(w, 'opacity', (.14 + .86 * clamp((head - i) / 6, 0, 1)).toFixed(3)));
+        fls.forEach(f => {
+          if (!f.shown && gStart[f.g] != null && head > gStart[f.g] + 1) show(f);
+          // chaque détail flotte à sa profondeur : il monte pendant qu'on descend, plus ou moins vite
+          put(f.el, 'transform', `translate3d(0,${((.5 - t) * f.z * 300).toFixed(1)}px,0)`);
+        });
+        if (tcEl) { const fr = Math.floor(t * 25 * 40), v = `01:00:${String(Math.floor(fr / 25 / 60) % 60).padStart(2, '0')}:${String(Math.floor(fr / 25) % 60).padStart(2, '0')}:${String(fr % 25).padStart(2, '0')}`; if (tcEl.textContent !== v) tcEl.textContent = v; }
       }
     });
+    // sans mouvement : tout est là
+    if (!motionOn()) fls.forEach(f => f.el.classList.add('in'));
   }
 
-  // Studio : « Exigences », trois temps ; le texte change, l'image se remplace en fondu de pixels
-  const ex = $('.ex');
-  if (ex) {
-    const steps = $$('.ex-s', ex), imgs = $$('.ex-i', ex), px = $$('.ex-px i', ex), frame = $('.ex-f', ex);
-    let cur = 0, busy = false, want = 0;
-    new IntersectionObserver((es, o) => { if (!es[0].isIntersecting) return; o.disconnect(); imgs.forEach(im => { im.loading = 'eager'; }); }, { rootMargin: '100% 0px' }).observe(ex);
-    const setText = i => { steps.forEach((s, k) => s.classList.toggle('on', k === i)); px.forEach((q, k) => q.classList.toggle('on', k <= i)); };
-    const go = i => {
-      want = i; if (busy || i === cur) return;
-      const from = cur; cur = i; setText(i);
-      const img = imgs[i], FX = window.NovaFX;
-      const swap = () => { imgs.forEach((im, k) => im.classList.toggle('on', k === i)); };
-      if (FX && motionOn() && img.complete && img.naturalWidth) {
-        busy = true;
-        FX.wipe(frame, { mode: 'swap', src: img, dur: 1000, density: 7, dir: i > from ? 'right' : 'left', done: () => { swap(); busy = false; if (want !== cur) go(want); } });
-      } else swap();
+  // Studio : de l'idée à l'image ; la phrase s'écrit, le plan se dessine, l'image se pose en pixels sur le plan
+  const idee = $('.idee');
+  if (idee) {
+    const ex = $$('.idee-x li', idee).map(li => ({ q: li.dataset.q, name: li.dataset.name, plan: li.dataset.plan, img: li.dataset.img }));
+    const qEl = $('.idee-q', idee), nEl = $('.idee-n', idee), nmEl = $('.idee-nm', idee), stp = $$('.idee-st li', idee);
+    const frameEl = $('.idee-f', idee), plan = $('.idee-plan', idee), img = $('.idee-img', idee);
+    const pre = ex.map(e => { const a = new Image(), b = new Image(); return { a, b, e }; });
+    new IntersectionObserver((es, o) => { if (!es[0].isIntersecting) return; o.disconnect(); pre.forEach(p2 => { p2.a.src = p2.e.plan; p2.b.src = p2.e.img; }); }, { rootMargin: '120% 0px' }).observe(idee);
+    let cur = -1, built = false, busy = false, lastLen = -1, lastStep = -1;
+    const setEx = i => {
+      if (i === cur) return; cur = i; built = false; lastLen = -1;
+      if (idee._px) idee._px.stop && idee._px.stop();
+      if (frameEl._px) frameEl._px.stop();
+      busy = false;
+      plan.src = ex[i].plan; img.src = ex[i].img; img.classList.remove('on');
+      nEl.textContent = String(i + 1).padStart(2, '0'); nmEl.textContent = ex[i].name;
     };
-    setText(0);
+    const build = () => {
+      if (built || busy) return; built = true;
+      const FX = window.NovaFX, src = pre[cur].b;
+      if (FX && src.complete && src.naturalWidth) { busy = true; FX.wipe(frameEl, { mode: 'swap', src, dur: 1900, dir: 'right', done: () => { img.classList.add('on'); busy = false; } }); }
+      else img.classList.add('on');
+    };
     parts.push({
-      el: ex, pin: true, live: () => motionOn(),
-      reset: () => { busy = false; },
-      frame(t) { go(Math.min(steps.length - 1, Math.floor(clamp((t - .02) / .9, 0, .999) * steps.length))); }
+      el: idee, pin: true, live: () => motionOn(),
+      reset: () => { if (cur >= 0) { qEl.textContent = ex[cur].q; img.classList.add('on'); } qEl.classList.remove('typing'); stp.forEach((s2, k) => s2.classList.toggle('on', k === 2)); frameEl.style.removeProperty('--pl'); },
+      frame(t) {
+        const f = clamp(t, 0, .9999) * ex.length, i = Math.floor(f), u = f - i;
+        setEx(i);
+        const q = ex[i].q, len = Math.round(q.length * clamp((u - .03) / .27, 0, 1));
+        if (len !== lastLen) { lastLen = len; qEl.textContent = q.slice(0, len); qEl.classList.toggle('typing', len < q.length); }
+        put(frameEl, '--pl', clamp((u - .1) / .42, 0, 1).toFixed(3));
+        const step = u < .3 ? 0 : u < .56 ? 1 : 2;
+        if (step !== lastStep) { lastStep = step; stp.forEach((s2, k) => s2.classList.toggle('on', k === step)); }
+        if (u >= .56) build();
+        else if (built && !busy) { built = false; img.classList.remove('on'); }
+      }
     });
   }
 
   /* ---------- Services : le déroulé ; l'étape au milieu de l'écran s'allume ---------- */
   const dr = $('.dr2');
   if (dr) {
-    const items = $$('.dr2-i', dr), num = $('.dr2-n', dr), px = $$('.dr2-px i', dr);
-    let cur = -1;
+    const items = $$('.dr2-i', dr), num = $('.dr2-n', dr), px = $$('.dr2-px i', dr), dvs = $$('.dv-l', dr);
+    const typ = $('.dv-typ', dr), dvV = $('.dv-3 video', dr), dvPx = $('.dv-px', dr);
+    let cur = -1, tyT = 0;
+    // la vignette de l'étape : le brief s'écrit, le storyboard joue, l'image de production se construit en pixels
+    const vignette = i => {
+      dvs.forEach((l, k) => { l.classList.remove('on'); if (k === i) { void l.offsetWidth; l.classList.add('on'); } });
+      clearTimeout(tyT);
+      if (typ) {
+        const full = typ.dataset.text;
+        if (i === 0 && motionOn()) { let k = 0; typ.textContent = ''; const step = () => { typ.textContent = full.slice(0, ++k); if (k < full.length) tyT = setTimeout(step, /[.,]/.test(full[k - 1]) ? 240 : 38); }; tyT = setTimeout(step, 350); }
+        else typ.textContent = full;
+      }
+      if (dvV) { if (i === 2 && motionOn()) play(dvV); else dvV.pause(); }
+      if (dvPx && i === 3 && motionOn() && window.NovaFX) NovaFX.wipe(dvPx, { mode: 'in', dur: 2600, dir: 'down' });
+    };
     const set = i => {
       if (i === cur) return; cur = i;
       items.forEach((it, k) => it.classList.toggle('on', k === i));
       px.forEach((q, k) => q.classList.toggle('on', k <= i));
+      if (dvs.length) vignette(i);
       if (num) { num.textContent = String(i + 1).padStart(2, '0'); if (motionOn()) { num.classList.remove('roll'); void num.offsetWidth; num.classList.add('roll'); } }
     };
     parts.push({
@@ -165,72 +208,50 @@
     set(0);
   }
 
-  /* ---------- Services : la liste se remplit d'images ---------- */
-  const sl = $('.sl');
-  if (sl) {
-    const rows = $$('.sl-r', sl);
-    // une rangée de pixels sous chaque ligne, qui s'allume quand la ligne est active
-    rows.forEach(r => { const b = document.createElement('span'); b.className = 'sl-px'; b.setAttribute('aria-hidden', 'true'); for (let k = 0; k < 28; k++) { const i = document.createElement('i'); i.style.setProperty('--i', k); b.appendChild(i); } r.appendChild(b); });
-    const inIO = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; inIO.unobserve(e.target); e.target.classList.add('in'); }), { threshold: .3 });
-    rows.forEach(r => inIO.observe(r));
-    let act = -1;
+  /* ---------- Services : les prestations en cartes qui s'empilent ----------
+     Chaque carte reste collée en haut pendant que la suivante monte par-dessus ; celle du dessous recule et s'assombrit.
+     Le film de la carte du dessus joue ; au survol, l'image suit un peu la souris dans son cadre. */
+  const sk = $('.sk');
+  if (sk) {
+    const cards = $$('.sk-c', sk), ins = cards.map(c => $('.sk-in', c)), mis = cards.map(c => $('.sk-mi', c)), vids = cards.map(c => $('video', c));
+    vids.forEach(v => v && v.addEventListener('playing', () => v.classList.add('rdy')));
+    // les cartes et leur texte entrent en montant ; le numéro se décode (fx.js)
+    const inIO = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); inIO.unobserve(e.target); } }), { rootMargin: '0px 0px -12% 0px' });
+    cards.forEach(c => inIO.observe(c));
+    let top = -1;
+    const playTop = i => {
+      if (i === top) return; top = i;
+      vids.forEach((v, k) => { if (!v) return; if (k === i && motionOn()) play(v); else v.pause(); });
+    };
     parts.push({
-      el: sl, live: () => true,
+      el: sk, live: () => motionOn() && desk.matches,
+      reset: () => { ins.forEach(el => { el.style.transform = ''; el.style.removeProperty('--dk'); el._pv = null; }); playTop(-1); },
       frame() {
-        const lr = sl.getBoundingClientRect(), mid = vh * .5;
-        const inView = lr.top < mid && lr.bottom > mid;
-        sl.classList.toggle('scr', inView && motionOn());
-        let best = -1, bd = 1e9;
-        if (inView) rows.forEach((r, k) => { const q = r.getBoundingClientRect(), d = Math.abs(q.top + q.height / 2 - mid); if (d < bd) { bd = d; best = k; } });
-        if (best !== act) { act = best; rows.forEach((r, k) => r.classList.toggle('act', k === best)); }
+        let cur = 0;
+        cards.forEach((c, i) => {
+          const r = c.getBoundingClientRect(), nx = cards[i + 1];
+          let k = 0;
+          if (nx) { const nr = nx.getBoundingClientRect(); k = clamp((r.top + r.height - nr.top) / (r.height * .9), 0, 1); }
+          if (r.top < vh * .55) cur = i;
+          put(ins[i], 'transform', k > 0 ? `scale(${(1 - .07 * k).toFixed(4)})` : '');
+          put(ins[i], '--dk', (k * .72).toFixed(3));
+        });
+        playTop(cur);
       }
     });
-    const pv = document.createElement('div'); pv.className = 'slp'; pv.setAttribute('aria-hidden', 'true');
-    const img = document.createElement('img'); img.alt = ''; img.decoding = 'async';
-    const vid = document.createElement('video'); vid.muted = true; vid.loop = true; vid.playsInline = true; vid.preload = 'none';
-    vid.addEventListener('playing', () => vid.classList.add('rdy'));
-    // l'aperçu part après le logo du film (data-start de la ligne), et y revient en boucle
-    vid.loop = false;
-    vid.addEventListener('loadedmetadata', () => { const st = parseFloat(vid.dataset.start || '0'); if (st > 0 && vid.currentTime < st) try { vid.currentTime = st; } catch (e) {} });
-    vid.addEventListener('ended', () => { try { vid.currentTime = parseFloat(vid.dataset.start || '0'); } catch (e) {} const pr = vid.play(); if (pr && pr.catch) pr.catch(() => {}); });
-    pv.append(img, vid); document.body.appendChild(pv);
-    const m = { x: innerWidth / 2, y: innerHeight / 2, px: innerWidth / 2, py: innerHeight / 2, r: 0, on: false };
-    let cur = -1, raf = 0;
-    const draw = () => {
-      raf = 0;
-      const vx = m.x - m.px; m.px = lerp(m.px, m.x, .16); m.py = lerp(m.py, m.y, .16); m.r = lerp(m.r, clamp(vx * .08, -6, 6), .12);
-      const w = pv.offsetWidth, h = pv.offsetHeight;
-      const x = clamp(m.px + 28, 8, innerWidth - w - 8), y = clamp(m.py - h / 2, 8, innerHeight - h - 8);
-      pv.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) rotate(${(motionOn() ? m.r : 0).toFixed(2)}deg)`;
-      if (m.on || Math.abs(m.px - m.x) > .5) raf = requestAnimationFrame(draw);
-    };
-    const kickP = () => { if (!raf) raf = requestAnimationFrame(draw); };
-    const show = i => {
-      if (i === cur) return; cur = i;
-      rows.forEach((r, k) => r.classList.toggle('on', k === i));
-      sl.classList.toggle('hov', i >= 0);
-      if (i < 0) { pv.classList.remove('on'); vid.pause(); vid.classList.remove('rdy'); return; }
-      const r = rows[i];
-      if (img.getAttribute('src') !== r.dataset.img) img.src = r.dataset.img;
-      // chaque nouvel aperçu arrive en fondu de pixels, avec le front lumineux
-      if (window.NovaFX && motionOn()) window.NovaFX.wipe(pv, { mode: 'in', dur: 520, density: 5, color: '#0b0c0e', dir: 'right' });
-      vid.pause(); vid.classList.remove('rdy');
-      if (r.dataset.vid && motionOn() && fastNet) {
-        if (vid.getAttribute('src') !== r.dataset.vid) { vid.dataset.start = r.dataset.start || '0'; vid.src = r.dataset.vid; }
-        const pr = vid.play(); if (pr && pr.catch) pr.catch(() => {});
-      }
-      pv.classList.add('on');
-    };
-    rows.forEach((r, i) => {
-      r.addEventListener('pointerenter', e => { if (e.pointerType !== 'mouse' || !fine.matches || !desk.matches) return; if (!m.on) { m.px = e.clientX; m.py = e.clientY; } m.on = true; show(i); kickP(); });
-      r.addEventListener('focusin', () => { rows.forEach((q, k) => q.classList.toggle('on', k === i)); });
-      r.addEventListener('focusout', () => r.classList.remove('on'));
+    // sur téléphone (ou mouvement coupé), chaque film joue quand sa carte est à l'écran
+    const vIO = new IntersectionObserver(es => es.forEach(e => {
+      const v = $('video', e.target); if (!v || desk.matches) return;
+      if (e.isIntersecting && motionOn()) play(v); else v.pause();
+    }), { threshold: .5 });
+    cards.forEach(c => vIO.observe(c));
+    // au survol, l'image suit la souris dans son cadre
+    if (fine.matches) cards.forEach((c, i) => {
+      const m = mis[i]; let tx = 0, ty = 0, x = 0, y = 0, raf2 = 0;
+      const loop = () => { raf2 = 0; x += (tx - x) * .12; y += (ty - y) * .12; m.style.translate = `${x.toFixed(2)}px ${y.toFixed(2)}px`; if (Math.abs(tx - x) + Math.abs(ty - y) > .1) raf2 = requestAnimationFrame(loop); };
+      c.addEventListener('pointermove', e => { if (!motionOn()) return; const r = m.parentElement.getBoundingClientRect(); tx = ((e.clientX - r.left) / r.width - .5) * -26; ty = ((e.clientY - r.top) / r.height - .5) * -18; if (!raf2) raf2 = requestAnimationFrame(loop); });
+      c.addEventListener('pointerleave', () => { tx = ty = 0; if (!raf2) raf2 = requestAnimationFrame(loop); });
     });
-    sl.addEventListener('pointerleave', () => { m.on = false; show(-1); });
-    addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; m.x = e.clientX; m.y = e.clientY; if (m.on) kickP(); }, { passive: true });
-    addEventListener('scroll', () => { if (!m.on) return; const el = document.elementFromPoint(m.x, m.y); if (!el || !sl.contains(el)) { m.on = false; show(-1); } }, { passive: true });
-    // les images sont prêtes avant le premier survol
-    new IntersectionObserver((es, io) => { if (!es[0].isIntersecting) return; io.disconnect(); rows.forEach(r => { const im = new Image(); im.src = r.dataset.img; }); }, { rootMargin: '50% 0px' }).observe(sl);
   }
 
   /* ---------- Boucle commune ---------- */

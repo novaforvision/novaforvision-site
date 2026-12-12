@@ -59,43 +59,35 @@
 .p-projets .camp-film.playing,.motion-off .p-projets .camp-film{clip-path:none}
 .p-projets .ba{padding-top:96px}
 
-/* ---------- Services : la liste qui se remplit d'images ---------- */
+/* ---------- Services : les prestations en cartes qui s'empilent ----------
+   Chaque carte se colle en haut de l'écran, un peu plus bas que la précédente ; la suivante monte par-dessus,
+   celle du dessous recule et s'assombrit. Texte à gauche, film à droite (jamais de texte sur l'image). */
 .svl{padding-block:88px 120px}
-.sl{margin-top:40px;border-top:1px solid var(--line-2)}
-.sl-r{border-bottom:1px solid var(--line);scroll-margin-top:calc(var(--band) + 24px)}
-.sl-a{display:grid;grid-template-columns:64px minmax(0,7fr) minmax(0,4fr);column-gap:24px;align-items:center;padding-block:26px 24px}
-.sl-n{align-self:start;padding-top:1.1em;font-size:12px;color:var(--fg-3)}
-.sl-t{font-size:clamp(40px,5.8vw,96px);line-height:1;letter-spacing:-.04em;transition:color .35s var(--ease),transform .5s var(--ease)}
-.sl-x{display:grid;gap:12px;justify-items:start}
-.sl-d{max-width:26em;color:var(--fg-2)}
-.sl-g{font-size:12px;color:var(--fg-3)}
-.sl-go{font-size:14px;text-decoration:underline;text-decoration-color:var(--line-2);text-underline-offset:6px;transition:text-decoration-color .16s var(--ease)}
-.sl-m{display:none}
-.sl.hov .sl-r:not(.on) .sl-t{color:var(--fg-3)}
-.sl-r.on .sl-t,.sl-a:focus-visible .sl-t{transform:translateX(16px)}
-.sl-r.on .sl-go{text-decoration-color:var(--fg)}
-/* l'aperçu qui suit la souris */
-.slp{position:fixed;left:0;top:0;z-index:45;width:clamp(300px,28vw,440px);aspect-ratio:16/10;overflow:hidden;border-radius:6px;background:var(--raised);box-shadow:0 24px 60px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .3s var(--ease);will-change:transform}
-.slp.on{opacity:1}
-.slp img,.slp video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.slp video{opacity:0;transition:opacity .3s var(--ease)}
-.slp video.rdy{opacity:1}
-/* les lignes arrivent : le trait se dessine, le titre monte, le numéro se décode ; au défilement, la ligne au centre s'allume
-   et une rangée de pixels lumineux court sous elle */
-.js .sl-r{border-bottom-color:transparent}
-.sl-r{position:relative}
-.sl-r::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;background:var(--line-2);transform:scaleX(0);transform-origin:0 50%;transition:transform 1.2s var(--ease)}
-.sl-r.in::after,.motion-off .sl-r::after{transform:none}
-.js .sl-r .sl-t,.js .sl-r .sl-x{opacity:0;translate:0 28px;transition:opacity .7s var(--ease),translate .9s var(--ease),color .35s var(--ease),transform .5s var(--ease)}
-.js .sl-r .sl-x{transition-delay:.12s}
-.sl-r.in .sl-t,.sl-r.in .sl-x,.motion-off .sl-r .sl-t,.motion-off .sl-r .sl-x{opacity:1;translate:none}
-.sl.scr:not(.hov) .sl-r:not(.act) .sl-t{color:var(--fg-3)}
-.sl-r.act .sl-t{transform:translateX(16px)}
-.sl-px{position:absolute;left:0;right:0;bottom:-1px;z-index:1;display:flex;gap:3px;height:3px;pointer-events:none}
-.sl-px i{flex:1;background:#f2f6ff;opacity:0;box-shadow:0 0 6px rgba(190,212,255,.8)}
-.sl-r.act .sl-px i,.sl-r.on .sl-px i{animation:px-run .9s var(--ease) forwards;animation-delay:calc(var(--i)*22ms)}
-@keyframes px-run{0%{opacity:0}35%{opacity:1}100%{opacity:.28}}
-.motion-off .sl-px{display:none}
+.sk{display:grid;gap:28px;margin-top:40px}
+.sk-c{position:sticky;top:calc(var(--band) + 20px + var(--i) * 14px);scroll-margin-top:calc(var(--band) + 24px)}
+.sk-in{--dk:0;position:relative;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:24px;height:clamp(500px,calc(100svh - var(--band) - 140px),720px);padding:clamp(22px,2.4vw,36px);border:1px solid var(--line);border-radius:8px;background:var(--bg-2);transform-origin:50% 0;box-shadow:0 -24px 60px rgba(0,0,0,.45)}
+.sk-in::after{content:"";position:absolute;inset:-1px;z-index:3;border-radius:inherit;background:#050506;opacity:var(--dk);pointer-events:none}
+.sk-tx{grid-column:1/6;display:flex;flex-direction:column;gap:20px;min-width:0}
+.sk-n{font-size:12px;color:var(--fg-3)}
+.sk-k{color:var(--fg)}
+.sk-t{font-size:clamp(44px,5.4vw,92px);line-height:.98;font-weight:400;letter-spacing:-.045em}
+.sk-b{display:grid;gap:18px;justify-items:start;margin-top:auto}
+.sk-d{max-width:24em;font-size:clamp(17px,1.35vw,20px);line-height:1.45;color:var(--fg-2)}
+.sk-g{display:flex;flex-wrap:wrap;gap:6px 0;font-size:12px;color:var(--fg-2)}
+.sk-g li+li::before{content:"·";margin:0 10px;color:var(--fg-3)}
+.sk-m{grid-column:6/13;position:relative;overflow:hidden;border-radius:4px;background:var(--raised)}
+.sk-mi{position:absolute;inset:-14px -20px;will-change:translate}
+.sk-mi img,.sk-mi video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.sk-mi video{opacity:0;transition:opacity .5s var(--ease)}
+.sk-mi video.rdy{opacity:1}
+/* entrée : le titre monte, le texte suit, le film se découvre de bas en haut */
+.sk-t,.sk-b{opacity:0;translate:0 28px;transition:opacity .8s var(--ease),translate 1s var(--ease)}
+.sk-b{transition-delay:.12s}
+.sk-m{clip-path:inset(100% 0 0 0);transition:clip-path 1.2s cubic-bezier(.76,0,.14,1) .1s}
+.sk-c.in .sk-t,.sk-c.in .sk-b{opacity:1;translate:none}
+.sk-c.in .sk-m{clip-path:inset(0 0 0 0)}
+.motion-off .sk-t,.motion-off .sk-b{opacity:1;translate:none;transition:none}
+.motion-off .sk-m{clip-path:none;transition:none}
 
 /* ---------- Services : le déroulé ----------
    À gauche, collé pendant qu'on descend : le titre, le numéro de l'étape en grand et six pixels qui s'allument.
@@ -104,8 +96,8 @@
 .dr2-b{grid-column:1/-1;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:24px;margin-top:48px}
 .dr2-l{grid-column:1/6;align-self:start;position:sticky;top:calc(var(--band) + 32px);display:grid;gap:24px;justify-items:start}
 .dr2-l .lead{max-width:22em}
-.dr2-c{display:flex;align-items:baseline;gap:12px;margin-top:24px}
-.dr2-n{display:inline-block;font-size:clamp(96px,11vw,184px);line-height:.82;letter-spacing:-.06em;font-variant-numeric:tabular-nums}
+.dr2-c{display:flex;align-items:baseline;gap:12px;margin-top:8px}
+.dr2-n{display:inline-block;font-size:clamp(64px,7.2vw,124px);line-height:.82;letter-spacing:-.06em;font-variant-numeric:tabular-nums}
 .dr2-n.roll{animation:dr-roll .55s var(--ease)}
 @keyframes dr-roll{0%{opacity:0;transform:translateY(32%);filter:blur(6px)}100%{opacity:1;transform:none;filter:none}}
 .dr2-of{font-size:14px;color:var(--fg-3)}
@@ -127,38 +119,97 @@
 .motion-off .dr2-i .dr2-d{color:var(--fg-2)}
 
 
-/* ---------- Studio : le texte qui s'allume ---------- */
-.stx{position:relative;border-top:1px solid var(--line)}
-.stx-in{display:flex;align-items:center;padding-block:120px}
-.stx.live{height:260vh;height:260svh}
+/* ---------- Services : une vignette animée par étape du déroulé ----------
+   Brief qui s'écrit, devis qui se remplit, storyboard qui se dessine, image qui se construit en pixels,
+   retours posés sur l'image, fichiers livrés. Seule la vignette de l'étape active joue. */
+.dv{position:relative;width:min(100%,calc((100svh - var(--band) - 440px) * 1.6));aspect-ratio:16/10;overflow:hidden;border:1px solid var(--line);border-radius:6px;background:var(--bg-2)}
+.dv-l{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:clamp(18px,2vw,28px);opacity:0;visibility:hidden;transition:opacity .5s var(--ease),visibility 0s linear .5s}
+.dv-l.on{opacity:1;visibility:visible;transition:opacity .5s var(--ease)}
+.dv-lab{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--fg-3)}
+.dv-typ{min-height:2.9em;font-size:clamp(16px,1.45vw,21px);line-height:1.4;color:var(--fg)}
+.dv-typ::after{content:"";display:inline-block;width:.5em;height:1.05em;margin-left:3px;vertical-align:-.16em;background:var(--fg);animation:dvBlink 1s steps(1) infinite}
+@keyframes dvBlink{50%{opacity:0}}
+.dv-doc{display:grid;gap:11px;padding:18px;border:1px solid var(--line);background:var(--bg)}
+.dv-doc i{display:block;height:6px;background:var(--line-2);transform:scaleX(0);transform-origin:0 50%}
+.dv-doc i:nth-child(1){width:38%;background:var(--fg-3)}.dv-doc i:nth-child(2){width:92%}.dv-doc i:nth-child(3){width:78%}.dv-doc i:nth-child(4){width:86%}.dv-doc i:nth-child(5){width:54%}.dv-doc i:nth-child(6){width:24%;justify-self:end;background:var(--fg-3)}
+.dv-2.on .dv-doc i{animation:dvGrow .55s var(--ease) forwards}
+.dv-2.on .dv-doc i:nth-child(2){animation-delay:.12s}.dv-2.on .dv-doc i:nth-child(3){animation-delay:.24s}.dv-2.on .dv-doc i:nth-child(4){animation-delay:.36s}.dv-2.on .dv-doc i:nth-child(5){animation-delay:.48s}.dv-2.on .dv-doc i:nth-child(6){animation-delay:.7s}
+.dv-st{font-size:12px;color:var(--fg);opacity:0;translate:0 6px}
+.dv-st::before{content:"";display:inline-block;width:7px;height:7px;margin-right:10px;background:#f2f6ff;box-shadow:0 0 8px rgba(190,212,255,.8)}
+.dv-2.on .dv-st{animation:dvIn .5s var(--ease) 1.1s forwards}
+.dv-6.on .dv-st{animation:dvIn .5s var(--ease) 2s forwards}
+.dv-3{padding:0}
+.dv-3 video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.dv-img{position:relative;flex:1;min-height:0;overflow:hidden;border-radius:3px;background:var(--raised)}
+.dv-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.dv-cap{font-size:11px;color:var(--fg-3)}
+.dv-pin{position:absolute;left:var(--x);top:var(--y);z-index:2;padding:6px 9px;font-size:11px;line-height:1.2;color:var(--fg);background:rgba(11,12,14,.88);border:1px solid var(--line-2);opacity:0;translate:0 8px;white-space:nowrap}
+.dv-pin::before{content:"";position:absolute;left:-4px;top:-4px;width:7px;height:7px;background:#f2f6ff;box-shadow:0 0 8px rgba(190,212,255,.8)}
+.dv-5.on .dv-pin{animation:dvIn .5s var(--ease) var(--d) forwards}
+.dv-fs{display:grid;gap:14px}
+.dv-f{display:grid;gap:7px}
+.dv-f span{font-size:12px;color:var(--fg-2)}
+.dv-f b{display:block;height:3px;background:var(--line)}
+.dv-f b i{display:block;height:100%;background:#f2f6ff;box-shadow:0 0 6px rgba(190,212,255,.6);transform:scaleX(0);transform-origin:0 50%}
+.dv-6.on .dv-f b i{animation:dvGrow 1.1s var(--ease) var(--d) forwards}
+@keyframes dvGrow{to{transform:none}}
+@keyframes dvIn{to{opacity:1;translate:none}}
+.motion-off .dv-l *{animation:none!important}
+.motion-off .dv-doc i,.motion-off .dv-f b i{transform:none}
+.motion-off .dv-st,.motion-off .dv-pin{opacity:1;translate:none}
+
+/* ---------- Studio : le texte qui s'allume, entouré de détails qui flottent ----------
+   Le texte, au centre, s'allume mot après mot ; à chaque passage clé, ses détails arrivent dans les marges
+   (images en pixels, petites fiches en mono) et flottent à des profondeurs différentes. Jamais de texte sur une image. */
+.stx{position:relative;border-top:1px solid var(--line);overflow:clip}
+.stx-in{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;padding-block:120px}
+.stx.live{height:300vh;height:300svh}
 .stx.live .stx-in{position:sticky;top:0;height:100vh;height:100svh;padding-block:calc(var(--band) + 16px) 32px}
-.stx-p{max-width:25em;font-size:clamp(26px,3.1vw,50px);line-height:1.2;letter-spacing:-.025em;color:var(--fg-2)}
+.stx-p{max-width:20.5em;font-size:clamp(26px,2.75vw,46px);line-height:1.2;letter-spacing:-.025em;color:var(--fg-2)}
 .stx-p .k{color:var(--fg)}
-.sw{transition:opacity .2s linear}
-/* ---------- Studio : nos exigences, trois temps ; l'image change en fondu de pixels ---------- */
-.ex{position:relative;border-top:1px solid var(--line)}
-.ex-in{display:grid;grid-template-rows:auto 1fr;row-gap:40px;padding-block:40px 96px}
-.ex.live{height:330vh;height:330svh}
-.ex.live .ex-in{position:sticky;top:0;height:100vh;height:100svh;padding-top:calc(var(--band) + 16px);padding-bottom:40px}
-.ex-b{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:24px;row-gap:40px;align-items:center;min-height:0}
-.ex-l{grid-column:1/6;display:grid;gap:48px}
-.ex-s{display:grid;gap:16px}
-.ex.live .ex-l{display:grid;grid-template-areas:"s";gap:0}
-.ex.live .ex-s{grid-area:s;opacity:0;translate:0 24px;filter:blur(8px);transition:opacity .6s var(--ease),translate .8s var(--ease),filter .6s var(--ease);pointer-events:none}
-.ex.live .ex-s.on{opacity:1;translate:none;filter:none;pointer-events:auto}
-.ex-n{font-size:12px;color:var(--fg-3)}
-.ex-h{font-size:clamp(44px,5.6vw,96px);line-height:.98;font-weight:400;letter-spacing:-.045em}
-.ex-d{max-width:24em;font-size:clamp(17px,1.4vw,21px);line-height:1.45;color:var(--fg-2)}
-.ex-r{grid-column:6/13;display:grid;gap:16px;justify-items:end;min-height:0}
-.ex-f{position:relative;width:100%;aspect-ratio:16/10;overflow:hidden;border-radius:6px;background:var(--raised)}
-.ex.live .ex-f{width:min(100%,calc((100svh - var(--band) - 170px)*1.6))}
-.ex-i{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0}
-.ex-i.on{opacity:1}
-.ex-px{display:flex;gap:6px}
-.ex-px i{width:12px;height:12px;background:var(--raised);transition:background-color .35s var(--ease),box-shadow .35s var(--ease)}
-.ex-px i.on{background:#f2f6ff;box-shadow:0 0 10px rgba(190,212,255,.75)}
-.p-studio .team{padding-top:96px}
-.p-studio .m-name{font-size:clamp(40px,5.4vw,88px);line-height:.96;letter-spacing:-.04em}
+.stx-fl{position:absolute;inset:0;z-index:0;pointer-events:none}
+.stx.live .stx-fl{position:sticky;top:0;height:100vh;height:100svh;margin-bottom:-100vh;margin-bottom:-100svh}
+.fl-i,.fl-d{position:absolute;left:var(--x);top:var(--y);margin:0;opacity:0;will-change:transform}
+.fl-i{width:var(--w);aspect-ratio:var(--ar);overflow:hidden;border-radius:3px;background:var(--raised)}
+.fl-i img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.fl-d{display:grid;gap:6px;padding:10px 12px;font-size:11px;line-height:1.3;color:var(--fg-2);border:1px solid var(--line-2);background:rgba(11,12,14,.6)}
+.fl-tc{color:var(--fg);font-size:13px;font-variant-numeric:tabular-nums}
+.fl-sw{display:flex;gap:3px}
+.fl-sw i{width:22px;height:22px}
+.fl-i.in,.fl-d.in{opacity:1}
+.fl-d{translate:0 14px;transition:opacity .7s var(--ease),translate .9s var(--ease)}
+.fl-d.in{translate:none}
+.stx:not(.live) .fl-i,.stx:not(.live) .fl-d{opacity:1;translate:none}
+.stx:not(.live) .stx-in{min-height:100vh;min-height:100svh}
+
+/* ---------- Studio : de l'idée à l'image ----------
+   Trois exemples. La phrase s'écrit au défilement, le plan se dessine, puis l'image se pose en pixels sur le plan. */
+.idee{position:relative;border-top:1px solid var(--line)}
+.idee-in{display:grid;grid-template-rows:auto 1fr;row-gap:40px;padding-block:40px 96px}
+.idee.live{height:440vh;height:440svh}
+.idee.live .idee-in{position:sticky;top:0;height:100vh;height:100svh;padding-top:calc(var(--band) + 16px);padding-bottom:40px}
+.idee-b{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:24px;row-gap:32px;align-items:center;min-height:0}
+.idee-l{grid-column:1/6;display:grid;gap:24px;align-content:center}
+.idee-h{font-size:clamp(36px,4vw,64px)}
+.idee-l .lead{max-width:22em}
+.idee-s{display:grid;gap:14px;margin-top:12px;padding-top:20px;border-top:1px solid var(--line)}
+.idee-k{font-size:12px;color:var(--fg-3)}
+.idee-n,.idee-nm{color:var(--fg)}
+.idee-q{min-height:4.4em;font-size:clamp(19px,1.6vw,25px);line-height:1.4;letter-spacing:-.01em;color:var(--fg)}
+.idee.live .idee-q.typing::after{content:"";display:inline-block;width:.45em;height:1em;margin-left:3px;vertical-align:-.12em;background:var(--fg);animation:dvBlink 1s steps(1) infinite}
+.idee-st{display:flex;gap:0;font-size:12px}
+.idee-st li{flex:1;padding-top:10px;border-top:2px solid var(--line);color:var(--fg-3);transition:color .4s var(--ease),border-color .4s var(--ease)}
+.idee-st li.on{color:var(--fg);border-top-color:#f2f6ff}
+.idee-r{grid-column:6/13;display:grid;justify-items:end;min-height:0}
+.idee-f{position:relative;width:100%;aspect-ratio:16/10;overflow:hidden;border-radius:6px;background:#141312}
+/* le cadre vide attend l'idée : tiers et repère central, très discrets */
+.idee-f::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent calc(33.33% - .5px),rgba(255,255,255,.06) calc(33.33% - .5px),rgba(255,255,255,.06) calc(33.33% + .5px),transparent calc(33.33% + .5px),transparent calc(66.66% - .5px),rgba(255,255,255,.06) calc(66.66% - .5px),rgba(255,255,255,.06) calc(66.66% + .5px),transparent calc(66.66% + .5px)),linear-gradient(0deg,transparent calc(33.33% - .5px),rgba(255,255,255,.06) calc(33.33% - .5px),rgba(255,255,255,.06) calc(33.33% + .5px),transparent calc(33.33% + .5px),transparent calc(66.66% - .5px),rgba(255,255,255,.06) calc(66.66% - .5px),rgba(255,255,255,.06) calc(66.66% + .5px),transparent calc(66.66% + .5px))}
+.idee.live .idee-f{width:min(100%,calc((100svh - var(--band) - 170px) * 1.6))}
+.idee-f img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.idee.live .idee-plan{clip-path:inset(0 calc((1 - var(--pl,0)) * 100%) 0 0)}
+.idee.live .idee-img{opacity:0}
+.idee.live .idee-img.on{opacity:1}
+.idee:not(.live) .idee-st li:last-child{color:var(--fg);border-top-color:#f2f6ff}
 
 /* ---------- Contact : le mot en grand, la phrase à gauche, les coordonnées à droite, l'image en bandeau dessous ----------
    Rien n'est posé sur la photo. */
@@ -174,9 +225,11 @@
 .p-contact .ct-direct dt{padding-top:14px;border-top:1px solid var(--line)}
 .p-contact .ct-direct dd{margin:4px 0 14px}
 .p-contact .sen{font-size:clamp(26px,2.9vw,44px)}
-.p-contact .ct-pic{grid-column:1/-1;min-height:0;margin-top:88px;aspect-ratio:21/8;border-radius:6px}
-.p-contact .ct-pic::after{display:none}
-.p-contact .ct-pic img{object-position:50% 46%}
+.p-contact .dw-ct{grid-column:1/-1;margin:96px calc(var(--pad) * -1) 0;padding-bottom:88px}
+.dw-ct .dw-a .dw-i{height:clamp(96px,9vw,148px)}
+.dw-ct .dw-s .dw-i{height:clamp(72px,6.4vw,104px)}
+.dw-ct .dw-i img{filter:brightness(.82)}
+.dw-ct .dw-i:hover img{filter:none}
 
 /* ---------- Lien vers la page suivante : le mot se remplit du film de la page ---------- */
 .next .next-t.ft{width:max-content;font-size:clamp(64px,12vw,200px)}
@@ -188,8 +241,9 @@
   .ph-s{display:none}
   .ph-h,.ph-row>.lead{grid-column:1/-1}
   .p-projets .ci-title,.p-projets .ci-meta{grid-column:1/-1}
-  .sl-a{grid-template-columns:48px minmax(0,1fr);row-gap:12px}
-  .sl-x{grid-column:2/-1}
+  .sk-tx{grid-column:1/7}
+  .sk-m{grid-column:7/13}
+  .sk-t{font-size:clamp(40px,5.6vw,64px)}
   .dr2-l{grid-column:1/7}
   .dr2-s{grid-column:7/13}
 }
@@ -203,26 +257,35 @@
   .dw-m{height:72px}
   .p-projets .pj-head{padding-top:48px}
   .svl{padding-block:64px 88px}
-  .sl-a{grid-template-columns:1fr;row-gap:10px;padding-block:20px 24px}
-  .sl-m{display:block;position:relative;aspect-ratio:16/10;overflow:hidden;border-radius:6px;margin-bottom:6px;background:var(--raised)}
-  .sl-m img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-  .sl-n{padding-top:0}
-  .sl-x{grid-column:auto}
-  .sl-t{font-size:clamp(34px,10vw,48px)}
-  .slp{display:none}
+  .sk{gap:16px}
+  .sk-c{position:relative;top:auto}
+  .sk-in{grid-template-columns:1fr;height:auto;row-gap:20px;padding:16px 16px 22px}
+  .sk-tx,.sk-m{grid-column:1/-1}
+  .sk-m{order:-1;aspect-ratio:16/10}
+  .sk-mi{inset:0}
+  .sk-t{font-size:clamp(34px,10vw,46px)}
+  .sk-b{margin-top:4px}
   .stx-p{font-size:clamp(24px,6.6vw,30px)}
-  .stx.live{height:220vh;height:220svh}
-  .ex-b{align-items:start}
-  .ex-l,.ex-r{grid-column:1/-1}
-  .ex-r{order:-1;justify-items:start}
-  .ex.live .ex-f{width:100%}
-  .ex.live .ex-l{min-height:15em}
+  .stx.live{height:240vh;height:240svh}
+  .stx-in{justify-content:flex-start}
+  .fl-d,.fl-i:nth-child(n+4){display:none}
+  .fl-i{--w:30vw!important}
+  .fl-i:nth-child(1){left:auto;right:4%;top:6%}
+  .fl-i:nth-child(3){left:4%;top:auto;bottom:4%}
+  .stx.live .stx-in{align-items:center}
+  .idee-b{align-items:start}
+  .idee-l,.idee-r{grid-column:1/-1}
+  .idee-r{order:-1;justify-items:start}
+  .idee.live .idee-f{width:100%}
+  .idee-l .lead,.idee-h{display:none}
+  .idee-s{margin-top:0;border-top:0;padding-top:0}
+  .idee.live{height:360vh;height:360svh}
   .dr2-b{margin-top:32px}
   .dr2-l{grid-column:1/-1;position:static}
-  .dr2-c,.dr2-px{display:none}
+  .dr2-c,.dr2-px,.dv{display:none}
   .dr2-s{grid-column:1/-1;margin-top:32px}
   .dr2-i{padding-block:32px}
   .ct-ft{margin-bottom:24px}
   .p-contact .ct-main>.h2,.p-contact .sentence,.p-contact .ct-side{grid-column:1/-1}
-  .p-contact .ct-pic{aspect-ratio:4/3;margin-top:56px}
+  .p-contact .dw-ct{margin-top:56px;padding-bottom:56px}
 }
