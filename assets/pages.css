@@ -138,14 +138,40 @@
 .dv-st::before{content:"";display:inline-block;width:7px;height:7px;margin-right:10px;background:#f2f6ff;box-shadow:0 0 8px rgba(190,212,255,.8)}
 .dv-2.on .dv-st{animation:dvIn .5s var(--ease) 1.1s forwards}
 .dv-6.on .dv-st{animation:dvIn .5s var(--ease) 2s forwards}
-.dv-3{padding:0}
-.dv-3 video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.dv-img{position:relative;flex:1;min-height:0;overflow:hidden;border-radius:3px;background:var(--raised)}
-.dv-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.dv-cap{font-size:11px;color:var(--fg-3)}
-.dv-pin{position:absolute;left:var(--x);top:var(--y);z-index:2;padding:6px 9px;font-size:11px;line-height:1.2;color:var(--fg);background:rgba(11,12,14,.88);border:1px solid var(--line-2);opacity:0;translate:0 8px;white-space:nowrap}
-.dv-pin::before{content:"";position:absolute;left:-4px;top:-4px;width:7px;height:7px;background:#f2f6ff;box-shadow:0 0 8px rgba(190,212,255,.8)}
-.dv-5.on .dv-pin{animation:dvIn .5s var(--ease) var(--d) forwards}
+/* 3 · storyboard dessiné : six cases au trait qui se tracent, puis « Validé » */
+.dv-sg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.dv-sk{display:grid;gap:4px}
+.dv-sk svg{display:block;width:100%;aspect-ratio:80/48;border:1px solid var(--line-2);background:var(--bg)}
+.dv-sk path,.dv-sk circle,.dv-sk rect{fill:none;stroke:#e8e9ec;stroke-width:1.2;stroke-dasharray:160;stroke-dashoffset:160}
+.dv-3.on .dv-sk path,.dv-3.on .dv-sk circle,.dv-3.on .dv-sk rect{animation:dvDraw 1.1s var(--ease) var(--d) forwards}
+.dv-sk span{font-size:10px;color:var(--fg-3)}
+.dv-3.on .dv-st{animation:dvIn .5s var(--ease) 1.9s forwards}
+@keyframes dvDraw{to{stroke-dashoffset:0}}
+/* 4 · production : les chantiers avancent */
+.dv-ts{display:grid;gap:14px}
+.dv-t{display:grid;grid-template-columns:76px 1fr 44px;align-items:center;gap:12px}
+.dv-t span,.dv-t em{font-size:12px;font-style:normal;color:var(--fg-2)}
+.dv-t em{text-align:right;color:var(--fg)}
+.dv-t b{display:block;height:6px;background:var(--line)}
+.dv-t b i{display:block;width:var(--w);height:100%;background:#f2f6ff;box-shadow:0 0 6px rgba(190,212,255,.5);transform:scaleX(0);transform-origin:0 50%}
+.dv-4.on .dv-t b i{animation:dvGrow 1.4s var(--ease) var(--d) forwards}
+/* 5 · retours : un écran vide, la timeline, deux commentaires posés par le curseur « Vous » */
+.dv-rv{position:relative;display:grid;gap:10px;flex:1;min-height:0}
+.dv-scr{position:relative;flex:1;min-height:70px;border:1px solid var(--line-2);background:var(--bg)}
+.dv-scr i{position:absolute;background:rgba(255,255,255,.07)}
+.dv-scr i:first-child{left:33.3%;top:0;bottom:0;width:1px}.dv-scr i:last-child{left:66.6%;top:0;bottom:0;width:1px}
+.dv-tl{position:relative;height:4px;background:var(--line)}
+.dv-ph{position:absolute;left:0;top:-5px;width:1px;height:14px;background:#f2f6ff}
+.dv-5.on .dv-ph{animation:dvPh 2.4s linear forwards}
+@keyframes dvPh{to{left:100%}}
+.dv-mk{position:absolute;left:var(--x);top:-4px;width:8px;height:12px;margin-left:-4px;background:#f2f6ff;box-shadow:0 0 8px rgba(190,212,255,.8);opacity:0}
+.dv-5.on .dv-mk{animation:dvIn .35s var(--ease) var(--d) forwards}
+.dv-cm{font-size:12px;color:var(--fg);opacity:0;translate:0 6px}
+.dv-5.on .dv-cm{animation:dvIn .45s var(--ease) var(--d) forwards}
+.dv-cur{position:absolute;left:0;top:0;display:flex;gap:2px;pointer-events:none;opacity:0}
+.dv-cur b{align-self:flex-end;padding:2px 6px;font-weight:400;font-size:10px;color:#0b0c0e;background:#9da3ad}
+.dv-5.on .dv-cur{animation:dvCur 2.2s var(--ease) var(--d) forwards}
+@keyframes dvCur{0%{opacity:0;transform:translate(60%,10%)}15%{opacity:1}45%{transform:translate(26%,46%)}60%{transform:translate(26%,46%)}100%{opacity:1;transform:translate(62%,46%)}}
 .dv-fs{display:grid;gap:14px}
 .dv-f{display:grid;gap:7px}
 .dv-f span{font-size:12px;color:var(--fg-2)}
@@ -155,7 +181,9 @@
 @keyframes dvGrow{to{transform:none}}
 @keyframes dvIn{to{opacity:1;translate:none}}
 .motion-off .dv-l *{animation:none!important}
-.motion-off .dv-doc i,.motion-off .dv-f b i{transform:none}
+.motion-off .dv-doc i,.motion-off .dv-f b i,.motion-off .dv-t b i{transform:none}
+.motion-off .dv-sk path,.motion-off .dv-sk circle,.motion-off .dv-sk rect{stroke-dashoffset:0}
+.motion-off .dv-mk,.motion-off .dv-cm{opacity:1;translate:none}
 .motion-off .dv-st,.motion-off .dv-pin{opacity:1;translate:none}
 
 /* ---------- Studio : le texte qui s'allume, entouré de détails qui flottent ----------
@@ -176,6 +204,25 @@
 .fl-tc{color:var(--fg);font-size:13px;font-variant-numeric:tabular-nums}
 .fl-sw{display:flex;gap:3px}
 .fl-sw i{width:22px;height:22px}
+.fl-rt{display:flex;align-items:flex-end;gap:8px;height:34px}
+.fl-rt i{display:block;width:var(--w);height:var(--h);border:1px solid #f2f4f8;animation:flRt 4s var(--ease) infinite alternate}
+.fl-rt i:nth-child(2){animation-delay:-1.3s}.fl-rt i:nth-child(3){animation-delay:-2.6s}
+@keyframes flRt{to{opacity:.35}}
+.fl-bars{display:flex;align-items:center;gap:2px;height:30px}
+.fl-bars i{display:block;width:3px;height:30px;background:#f2f4f8;transform:scaleY(var(--h));animation:flWv 1.6s ease-in-out var(--d) infinite alternate}
+@keyframes flWv{to{transform:scaleY(calc(var(--h) * .45))}}
+.fl-st{position:relative;display:block;width:76px;height:44px}
+.fl-st i{position:absolute;width:52px;height:30px;border:1px solid rgba(242,244,248,.85);background:rgba(11,12,14,.7)}
+.fl-st i:nth-child(1){left:0;top:14px}.fl-st i:nth-child(2){left:12px;top:7px}.fl-st i:nth-child(3){left:24px;top:0;border-color:#f2f4f8}
+.fl-c{position:absolute;left:var(--x);top:var(--y);display:flex;gap:2px;opacity:0;will-change:transform;transition:opacity .7s var(--ease)}
+.fl-c b{align-self:flex-end;padding:3px 7px;font-weight:400;font-size:11px;color:#0b0c0e;background:#f2f4f8}
+.fl-c2 b{background:#9da3ad}
+.fl-c.in{opacity:1}
+.fl-c svg{animation:flCur 5s ease-in-out infinite alternate}
+.fl-c2 svg{animation-duration:6.5s}
+@keyframes flCur{to{transform:translate(10px,-6px)}}
+.stx:not(.live) .fl-c{opacity:1}
+.motion-off .fl-rt i,.motion-off .fl-bars i,.motion-off .fl-c svg{animation:none}
 .fl-i.in,.fl-d.in{opacity:1}
 .fl-d{translate:0 14px;transition:opacity .7s var(--ease),translate .9s var(--ease)}
 .fl-d.in{translate:none}
@@ -226,10 +273,15 @@
 .p-contact .ct-direct dd{margin:4px 0 14px}
 .p-contact .sen{font-size:clamp(26px,2.9vw,44px)}
 .p-contact .dw-ct{grid-column:1/-1;margin:96px calc(var(--pad) * -1) 0;padding-bottom:88px}
-.dw-ct .dw-a .dw-i{height:clamp(96px,9vw,148px)}
-.dw-ct .dw-s .dw-i{height:clamp(72px,6.4vw,104px)}
-.dw-ct .dw-i img{filter:brightness(.82)}
-.dw-ct .dw-i:hover img{filter:none}
+.cs .dw-t{align-items:center;gap:12px}
+.cs-c{flex:none;display:inline-grid;gap:8px;align-content:center;min-height:86px;padding:14px 18px;border:1px solid var(--line-2);border-radius:4px;background:var(--bg-2);font-size:12px;color:var(--fg-2)}
+.cs-c .fl-tc{font-size:15px}
+.cs-t{font-size:clamp(16px,1.3vw,20px);color:var(--fg)}
+.cs-big{font-size:clamp(28px,2.6vw,42px);color:var(--fg)}
+.cs-cur{display:inline-flex;gap:2px;align-items:flex-start;border:0;background:none;padding:14px 6px}
+.cs-cur b{align-self:flex-end;padding:3px 7px;font-weight:400;font-size:11px;color:#0b0c0e;background:#f2f4f8}
+.cs-c2 b{background:#9da3ad}
+.dw-s .cs-c{min-height:72px}
 
 /* ---------- Lien vers la page suivante : le mot se remplit du film de la page ---------- */
 .next .next-t.ft{width:max-content;font-size:clamp(64px,12vw,200px)}
@@ -268,10 +320,10 @@
   .stx-p{font-size:clamp(24px,6.6vw,30px)}
   .stx.live{height:240vh;height:240svh}
   .stx-in{justify-content:flex-start}
-  .fl-d,.fl-i:nth-child(n+4){display:none}
-  .fl-i{--w:30vw!important}
-  .fl-i:nth-child(1){left:auto;right:4%;top:6%}
-  .fl-i:nth-child(3){left:4%;top:auto;bottom:4%}
+  .fl-d,.fl-c{display:none}
+  .fl-pal,.fl-wv{display:grid}
+  .fl-pal{left:auto;right:4%;top:7%}
+  .fl-wv{left:4%;top:auto;bottom:5%}
   .stx.live .stx-in{align-items:center}
   .idee-b{align-items:start}
   .idee-l,.idee-r{grid-column:1/-1}

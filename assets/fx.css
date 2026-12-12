@@ -3,6 +3,18 @@
    Glow blanc, à peine froid : pas d'arc-en-ciel. Tout s'efface si le mouvement est coupé (bouton « Mouvement »,
    réglage « Réduire les animations »). */
 
+/* police large, pour quelques titres seulement (Archivo, largeur 125 %, licence OFL) */
+@font-face{font-family:"NOVA Wide";font-style:normal;font-weight:100 900;font-stretch:62% 125%;font-display:swap;src:url(fonts/archivo-wide.woff2) format("woff2")}
+.wide{font-family:"NOVA Wide","Geist",sans-serif;font-stretch:125%;font-weight:800;text-transform:uppercase;letter-spacing:-.012em;line-height:.98}
+.wide .dim{color:var(--fg-3)}
+
+/* lignes de fond : de grandes courbes fines qui glissent au défilement, derrière le contenu */
+[data-lines]{position:relative;isolation:isolate}
+.bgl{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.bgl svg{position:absolute;left:0;top:-12%;width:100%;height:124%;will-change:transform}
+.bgl path{fill:none;stroke:rgba(255,255,255,.07);stroke-width:1;vector-effect:non-scaling-stroke}
+.motion-off .bgl svg{transform:none!important}
+
 /* une image en attente de son apparition : un cache de la couleur du fond, remplacé par le fondu de pixels */
 .px-cv{position:absolute;inset:0;z-index:6;display:block;pointer-events:none}
 .px-wait{position:absolute;inset:0;z-index:6;display:block;background:var(--pxbg,var(--bg));pointer-events:none}

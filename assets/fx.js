@@ -372,6 +372,36 @@
   // retour arrière : la page revient du cache du navigateur, on retire le voile
   addEventListener('pageshow', ev => { if (!ev.persisted) return; leaving = false; $$('.px-page').forEach(c => c.remove()); root.classList.remove('px-in'); });
 
+  /* ---------- Lignes de fond ----------
+     Dans les sections marquées data-lines : deux ou trois grandes courbes très fines, derrière le contenu,
+     qui glissent un peu moins vite que la page (parallaxe) et pivotent à peine. */
+  const LINES = [
+    'M-80 120 L640 500 Q720 545 640 590 L-80 970 M-80 400 L330 610 Q410 655 330 700 L-80 910 M1520 80 Q1020 450 1520 820',
+    'M1520 160 L820 520 Q740 565 820 610 L1520 960 M-80 60 Q460 420 -80 860',
+    'M-80 780 Q520 300 1520 120 M-80 880 Q620 420 1520 260',
+  ];
+  const lns = [];
+  $$('[data-lines]').forEach((sec, i) => {
+    const d = document.createElement('div'); d.className = 'bgl'; d.setAttribute('aria-hidden', 'true');
+    d.innerHTML = `<svg viewBox="0 0 1440 900" preserveAspectRatio="none"><path d="${LINES[i % LINES.length]}"/></svg>`;
+    sec.prepend(d); lns.push({ sec, svg: d.firstChild, k: i % 2 ? -1 : 1, last: '' });
+  });
+  if (lns.length) {
+    let lr = 0;
+    const lt = () => {
+      lr = 0; if (!motionOn()) return;
+      const vh = innerHeight;
+      lns.forEach(l => {
+        const r = l.sec.getBoundingClientRect(); if (r.bottom < -200 || r.top > vh + 200) return;
+        const c = (r.top + Math.min(r.height, vh * 1.5) / 2 - vh / 2) / vh;
+        const v = `translate3d(${(c * 30 * l.k).toFixed(1)}px,${(c * 90).toFixed(1)}px,0) rotate(${(c * 1.6 * l.k).toFixed(2)}deg)`;
+        if (v !== l.last) { l.last = v; l.svg.style.transform = v; }
+      });
+    };
+    addEventListener('scroll', () => { if (!lr) lr = requestAnimationFrame(lt); }, { passive: true });
+    lt();
+  }
+
   /* ---------- Images de fin de page : elles arrivent en lames, puis changent toutes les cinq secondes ----------
      L'image est découpée en lames verticales qui s'ouvrent l'une après l'autre, l'image glissant un peu à l'intérieur ;
      ensuite, tant que la fin de page est à l'écran, l'image suivante (data-swipe) arrive de la même façon, de droite à gauche. */
@@ -399,7 +429,7 @@
       last.finished.then(() => {
         const end = () => { requestAnimationFrame(() => lay.remove()); busy = false; done && done(); };
         if (base.getAttribute('src') === url) return end();
-        base.src = url; (base.decode ? base.decode() : Promise.resolve()).then(end, end);
+        base.removeAttribute('srcset'); base.removeAttribute('sizes'); base.src = url; (base.decode ? base.decode() : Promise.resolve()).then(end, end);
       }, () => { lay.remove(); busy = false; });
     };
     const next = () => {

@@ -1,4 +1,4 @@
-/* NOVA FOR VISION · accueil « récit » : manifeste, sélection, éventail des projets, services.
+/* NOVA FOR VISION · accueil « récit » : manifeste, détails, éventail des projets, services.
    Les trois premières parties sont épinglées et suivent le défilement, seulement quand le mouvement est activé
    (le bouton « Mouvement » du haut et le réglage « Réduire les animations » sont respectés : classe .motion-off posée par site.js).
    Lecture des mesures au début de chaque image, écritures ensuite ; rien ne tourne quand ces parties sont loin de l'écran. */
@@ -78,65 +78,97 @@
     });
   }
 
-  /* ---------- Sélection : la planche s'éteint image par image, la caméra entre dans celle qui reste ---------- */
-  const sel = $('#selection');
-  if (sel) {
-    const grid = $('.sel-g', sel), top = $('.sel-top', sel), end = $('.sel-end', sel), cnt = $('.sel-n', sel);
-    const pick = $('.sel-t.pick', grid), vid = $('video', pick);
-    const vis = () => $$('.sel-t', grid).filter(t => t.offsetParent !== null);
-    let tiles = [], others = [], at = [], L = null, lastN = -1;
-    const order = () => {
-      tiles = vis(); others = tiles.filter(t => t !== pick);
-      // ordre d'extinction fixe (le même à chaque visite), et entrée en cascade depuis l'image retenue
-      at = others.map((t, i) => .06 + (((Math.sin(i * 91.7 + 3.1) * 43758.5) % 1 + 1) % 1) * .33);
-      const pr = pick.getBoundingClientRect();
-      others.forEach(t => { const r = t.getBoundingClientRect(); const d = Math.hypot(r.left - pr.left, r.top - pr.top); t.style.setProperty('--td', (d / 2400).toFixed(3) + 's'); });
-      cnt.parentNode.lastChild.textContent = ' / ' + tiles.length; cnt.textContent = String(tiles.length); lastN = -1;
-    };
-    const layout = () => {
-      grid.style.transform = ''; grid._hv = null;
-      const pin = sel.querySelector('.sel-pin').getBoundingClientRect(), g = grid.getBoundingClientRect(), r = pick.getBoundingClientRect();
-      L = { vw: pin.width, vh: pin.height, cx: r.left - pin.left + r.width / 2, cy: r.top - pin.top + r.height / 2, ox: r.left - g.left + r.width / 2, oy: r.top - g.top + r.height / 2, w: pick.offsetWidth, h: pick.offsetHeight };
-      grid.style.transformOrigin = `${L.ox.toFixed(1)}px ${L.oy.toFixed(1)}px`;
-      order();
-    };
-    const reset = () => {
-      grid.style.transform = ''; grid.style.transformOrigin = ''; grid._hv = null;
-      $$('.sel-t', grid).forEach(t => { t.style.removeProperty('--k'); t.style.removeProperty('--td'); t._hv = null; });
-      pick.style.removeProperty('--o'); top.style.opacity = ''; top.style.transform = ''; top._hv = null;
-      end.style.removeProperty('--e'); end._hv = null; cnt.textContent = String(vis().length);
-      if (vid) vid.pause();
-    };
-    // entrée de la planche à l'arrivée
-    new IntersectionObserver((es, io) => { if (!es[0].isIntersecting) return; io.disconnect(); sel.classList.add('in'); $$('img', grid).forEach(im => { im.loading = 'eager'; }); }, { rootMargin: '0px 0px -20% 0px' }).observe(sel);
-    if (vid) vid.addEventListener('playing', () => vid.classList.add('rdy'));
-    parts.push({
-      el: sel, live: () => motionOn(), reset, layout,
-      frame(p) {
-        if (!L) layout();
-        // 1. les images s'éteignent une à une ; le compteur descend
-        let n = tiles.length;
-        others.forEach((t, i) => { const k = seg(p, at[i], at[i] + .035); if (k > .5) n--; put(t, '--k', f3(k)); });
-        if (n !== lastN) { lastN = n; cnt.textContent = String(n); }
-        put(pick, '--o', f3(seg(p, .38, .44) * (1 - seg(p, .56, .64)) * .9));
-        // 2. la caméra entre dans l'image retenue, jusqu'à remplir l'écran
-        const z = inOut(seg(p, .46, .88));
-        const S = Math.max(L.vw / L.w, L.vh / L.h) * 1.002, sc = 1 + (S - 1) * z;
-        const drift = (seg(p, 0, .46) - .5) * 28 * (1 - z);
-        const tx = (L.vw / 2 - L.cx) * z + drift, ty = (L.vh / 2 - L.cy) * z;
-        put(grid, 'transform', `translate3d(${tx.toFixed(1)}px,${ty.toFixed(1)}px,0) scale(${sc.toFixed(4)})`);
-        const hd = seg(p, .44, .54);
-        put(top, 'opacity', hd >= 1 ? '0' : f3(1 - hd));
-        put(top, 'transform', `translate3d(0,${(-36 * hd).toFixed(1)}px,0)`);
-        put(end, '--e', f3(outC(seg(p, .9, .97))));
-        // 3. le film de l'image retenue : chargé à l'approche, joué pendant l'entrée de la caméra
-        if (vid) {
-          if (p > .25 && !vid.getAttribute('src')) vid.src = vid.dataset.src;
-          if (z > .04 && vid.paused) { const pr = vid.play(); if (pr && pr.catch) pr.catch(() => {}); }
-          else if (z <= .02 && !vid.paused) vid.pause();
-        }
+  /* ---------- Détails : un moniteur en motion design, piloté par le défilement ----------
+     Quatre chapitres sans photo : le cadre change de format, la palette et la courbe de couleur bougent,
+     une courbe d'animation se dessine, une forme d'onde se cale sur l'image. Deux curseurs (Mikail, Adem) travaillent dedans. */
+  const dt = $('#details');
+  if (dt) {
+    const mon = $('.dt-mon', dt), lis = $$('.dt-s li', dt), EN = isEN;
+    const NS = 'http://www.w3.org/2000/svg';
+    const LBL = EN ? ['FRAMING', 'COLOUR', 'MOTION', 'SOUND'] : ['CADRE', 'COULEUR', 'MOUVEMENT', 'SON'];
+    const PAL = [['LOEWE', ['#263F87', '#BB783A', '#D1A9A0', '#722727', '#20101C']], ['TEA STORM', ['#041412', '#163328', '#4B664D', '#7D937B', '#B8BDAD']]];
+    const cur = (id, name, fill) => `<g id="${id}"><path d="M0 0 L0 15 L4 11 L7 18 L10 16.6 L7 10 L13 10 Z" fill="${fill}" stroke="#0b0c0e" stroke-width="1"/><rect x="15" y="17" width="${name.length * 6.6 + 14}" height="18" fill="${fill}"/><text x="22" y="30" class="dt-tm" fill="#0b0c0e">${name}</text></g>`;
+    const bars = Array.from({ length: 96 }, (_, i) => `<rect class="wv" x="${(40 + i * 7.5).toFixed(1)}" width="4" y="280" height="1"/>`).join('');
+    const ticks = Array.from({ length: 12 }, (_, i) => `<rect x="${40 + i * 60}" y="168" width="1" height="${i % 4 ? 6 : 12}" fill="rgba(255,255,255,.35)"/>`).join('');
+    mon.innerHTML = `<svg viewBox="0 0 800 500" preserveAspectRatio="xMidYMid meet">
+      <rect x=".5" y=".5" width="799" height="499" fill="none" stroke="rgba(255,255,255,.14)"/>
+      <text id="dt-ch" x="24" y="36" class="dt-tm" fill="#8b8e96"></text>
+      <text id="dt-rd" x="776" y="50" text-anchor="end" class="dt-wd"></text>
+      <g id="g0"><line class="th" id="t1"/><line class="th" id="t2"/><line class="th" id="t3"/><line class="th" id="t4"/>
+        <line class="cx" id="c1"/><line class="cx" id="c2"/><rect id="fr" fill="none" stroke="#f2f4f8" stroke-width="1.5"/>
+        <rect class="hd" id="h0" width="7" height="7"/><rect class="hd" id="h1" width="7" height="7"/><rect class="hd" id="h2" width="7" height="7"/><rect class="hd" id="h3" width="7" height="7"/></g>
+      <g id="g1"><text id="pn" x="40" y="104" class="dt-tm" fill="#8b8e96"></text>
+        ${[0, 1, 2, 3, 4].map(k => `<rect id="pc${k}" x="40" y="${120 + k * 62}" width="230" height="52"/><text id="ph${k}" x="282" y="${152 + k * 62}" class="dt-tm" fill="#c9ccd3"></text>`).join('')}
+        <rect x="440" y="110" width="320" height="320" fill="none" stroke="rgba(255,255,255,.18)"/>
+        ${[1, 2, 3].map(k => `<line x1="${440 + k * 80}" y1="110" x2="${440 + k * 80}" y2="430" stroke="rgba(255,255,255,.07)"/><line x1="440" y1="${110 + k * 80}" x2="760" y2="${110 + k * 80}" stroke="rgba(255,255,255,.07)"/>`).join('')}
+        <line x1="440" y1="430" x2="760" y2="110" stroke="rgba(255,255,255,.14)" stroke-dasharray="3 5"/>
+        <path id="cv" fill="none" stroke="#f2f4f8" stroke-width="2"/><rect id="cp1" class="hd" width="8" height="8"/><rect id="cp2" class="hd" width="8" height="8"/></g>
+      <g id="g2"><rect x="40" y="100" width="420" height="300" fill="none" stroke="rgba(255,255,255,.14)"/>
+        <path id="ez" fill="none" stroke="#f2f4f8" stroke-width="2" d="M60 380 C 230 380, 250 130, 440 120"/>
+        <circle id="ezd" r="6" fill="#f2f4f8"/>
+        <path d="M560 390 Q 590 140 750 150" fill="none" stroke="rgba(255,255,255,.16)" stroke-dasharray="2 6"/>
+        ${[0, 1, 2, 3, 4, 5].map(k => `<rect id="gh${k}" class="ghs" width="26" height="26"/>`).join('')}
+        <line x1="40" y1="450" x2="760" y2="450" stroke="rgba(255,255,255,.2)"/>
+        ${[0, 1, 2, 3].map(k => `<rect class="kf" x="${100 + k * 190}" y="444" width="11" height="11" transform="rotate(45 ${105.5 + k * 190} 449.5)"/>`).join('')}
+        <line id="ph" y1="430" y2="470" stroke="#f2f4f8"/><text id="fc" x="40" y="486" class="dt-tm" fill="#8b8e96"></text></g>
+      <g id="g3">${ticks}${bars}<line id="sph" y1="150" y2="410" stroke="#f2f4f8"/>
+        <g id="syn"><line id="syl" y1="150" y2="410" stroke="#f2f4f8" stroke-dasharray="4 4"/><rect id="syr" y="126" width="118" height="20" fill="#f2f4f8"/><text id="syt" y="140" class="dt-tm" fill="#0b0c0e"></text></g></g>
+      ${cur('cA', 'Adem · NOVA', '#9da3ad')}${cur('cB', 'Mikail · NOVA', '#f2f4f8')}
+    </svg>`;
+    const q = id => mon.querySelector('#' + id), at = (el, o) => { for (const k in o) el.setAttribute(k, typeof o[k] === 'number' ? o[k].toFixed(1) : o[k]); };
+    const G = [0, 1, 2, 3].map(k => q('g' + k)), ch = q('dt-ch'), rd = q('dt-rd'), wv = [...mon.querySelectorAll('.wv')], ghs = [0, 1, 2, 3, 4, 5].map(k => q('gh' + k));
+    const ezP = q('ez'), ezL = ezP.getTotalLength(); ezP.style.strokeDasharray = ezL; 
+    const RAT = [[16 / 9, '16:9'], [9 / 16, '9:16'], [1, '1:1'], [2.39, '2.39:1']];
+    const ease = t => (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+    const noise = i => (Math.abs(Math.sin(i * .37) * Math.sin(i * .071 + 1)) * .75 + ((Math.sin(i * 12.9898) * 43758.5) % 1 + 1) % 1 * .25);
+    let lastCh = -1;
+    const draw = (t, now) => {
+      const x = clamp(t, 0, .9999) * 4, c = Math.floor(x), u = x - c;
+      if (c !== lastCh) { lastCh = c; lis.forEach((l, k) => l.classList.toggle('on', k === c)); ch.textContent = `CH 0${c + 1} · ${LBL[c]}`; }
+      G.forEach((g, k) => { const d = Math.abs(x - (k + .5)), o = clamp(1 - (d - .42) / .08, 0, 1); g.style.opacity = o.toFixed(3); g.style.display = o > 0 ? '' : 'none'; });
+      let ax = 900, ay = 520, bx = 900, by = 40;
+      if (c === 0) {   // cadre : le format change, Adem tire la poignée
+        const pp = u * 3, i = Math.min(2, Math.floor(pp)), f = ease(clamp((pp - i - .25) / .5, 0, 1));
+        const r = RAT[i][0] + (RAT[i + 1][0] - RAT[i][0]) * f, lab = f < .5 ? RAT[i][1] : RAT[i + 1][1];
+        let w = Math.min(680, 330 * r), h = w / r; const X = 400 - w / 2, Y = 275 - h / 2;
+        at(q('fr'), { x: X, y: Y, width: w, height: h });
+        at(q('t1'), { x1: X + w / 3, x2: X + w / 3, y1: Y, y2: Y + h }); at(q('t2'), { x1: X + 2 * w / 3, x2: X + 2 * w / 3, y1: Y, y2: Y + h });
+        at(q('t3'), { y1: Y + h / 3, y2: Y + h / 3, x1: X, x2: X + w }); at(q('t4'), { y1: Y + 2 * h / 3, y2: Y + 2 * h / 3, x1: X, x2: X + w });
+        at(q('c1'), { x1: 392, x2: 408, y1: 275, y2: 275 }); at(q('c2'), { x1: 400, x2: 400, y1: 267, y2: 283 });
+        [[X, Y], [X + w, Y], [X, Y + h], [X + w, Y + h]].forEach(([hx, hy], k) => at(q('h' + k), { x: hx - 3.5, y: hy - 3.5 }));
+        rd.textContent = lab; ax = X + w + 2; ay = Y + h + 2;
+      } else if (c === 1) {   // couleur : la palette change, Mikail tire la courbe
+        const pi = u < .5 ? 0 : 1, [nm, pal] = PAL[pi], wipe = ease(clamp((u - .45) / .12, 0, 1));
+        q('pn').textContent = 'PALETTE · ' + nm;
+        pal.forEach((hx, k) => { const r2 = q('pc' + k); r2.setAttribute('fill', hx); const e = ease(clamp((pi ? (u - .5) : u) * 5 - k * .35, 0, 1)); r2.setAttribute('width', (230 * e).toFixed(1)); q('ph' + k).textContent = hx.slice(0, 1 + Math.round(6 * e)); });
+        const k2 = Math.sin(u * Math.PI * 2) * .5 + .5, p1x = 520, p1y = 340 + 40 * k2, p2x = 680, p2y = 200 - 50 * k2;
+        q('cv').setAttribute('d', `M440 430 C ${p1x} ${p1y.toFixed(1)}, ${p2x} ${p2y.toFixed(1)}, 760 110`);
+        at(q('cp1'), { x: p1x - 4, y: p1y - 4 }); at(q('cp2'), { x: p2x - 4, y: p2y - 4 });
+        rd.textContent = `${Math.round(5600 - 800 * ease(u))} K`; bx = p2x + 2; by = p2y + 2; void wipe;
+      } else if (c === 2) {   // mouvement : la courbe se dessine, l'objet suit sa trajectoire
+        const e = ease(clamp(u * 1.15, 0, 1)); ezP.style.strokeDashoffset = (ezL * (1 - e)).toFixed(1);
+        const pt = ezP.getPointAtLength(ezL * e); at(q('ezd'), { cx: pt.x, cy: pt.y });
+        ghs.forEach((g, k) => { const s2 = clamp(e - k * .05, 0, 1), x0 = 560, y0 = 390, x1 = 590, y1 = 140, x2 = 750, y2 = 150, m = 1 - s2;
+          const gx = m * m * x0 + 2 * m * s2 * x1 + s2 * s2 * x2, gy = m * m * y0 + 2 * m * s2 * y1 + s2 * s2 * y2;
+          at(g, { x: gx - 13, y: gy - 13 }); g.style.opacity = (k ? .5 - k * .08 : 1).toFixed(2); });
+        const phx = 40 + 720 * u; at(q('ph'), { x1: phx, x2: phx }); q('fc').textContent = (EN ? 'FRAME ' : 'IMAGE ') + String(Math.round(u * 240)).padStart(4, '0');
+        rd.textContent = EN ? '24 fps' : '24 i/s'; bx = phx + 3; by = 462;
+      } else {   // son : la forme d'onde vit, la tête de lecture passe, Mikail pose une synchro
+        const phx = 40 + 720 * u; at(q('sph'), { x1: phx, x2: phx });
+        wv.forEach((r2, i) => { const xx = 40 + i * 7.5, env = Math.sin(i / 95 * Math.PI) * .7 + .3, h = 8 + 210 * noise(i) * env * (.82 + .18 * Math.sin(now * 3 + i * .6));
+          r2.setAttribute('y', (280 - h / 2).toFixed(1)); r2.setAttribute('height', h.toFixed(1)); r2.setAttribute('fill', xx < phx ? '#f2f4f8' : '#4a4d55'); });
+        const sx = 40 + 7.5 * 58, so = clamp((u - .55) / .08, 0, 1);
+        q('syn').style.opacity = so.toFixed(2); at(q('syl'), { x1: sx, x2: sx }); at(q('syr'), { x: sx + 6 }); at(q('syt'), { x: sx + 14 }); q('syt').textContent = 'SYNC · 00:12';
+        rd.textContent = '48 kHz'; bx = u < .55 ? 300 + 140 * (u / .55) : sx + 2; by = u < .55 ? 430 - 60 * (u / .55) : 300;
       }
-    });
+      // les curseurs respirent un peu quand rien ne bouge
+      const wob = Math.sin(now * 1.7) * 1.5;
+      q('cA').setAttribute('transform', `translate(${(ax + wob).toFixed(1)},${(ay - wob).toFixed(1)})`);
+      q('cB').setAttribute('transform', `translate(${(bx - wob).toFixed(1)},${(by + wob).toFixed(1)})`);
+    };
+    const reset = () => draw(.125, 0);
+    parts.push({ el: dt, live: () => motionOn(), reset, frame(p) { draw(p, performance.now() / 1000); } });
+    reset();
   }
 
   /* ---------- Projets : l'éventail se range en planche ---------- */
@@ -235,22 +267,6 @@
       else v.pause();
     }), { threshold: .2 });
     vids.forEach(v => vIO.observe(v));
-    // Campagnes : les images de campagne se remplacent en pixels, toutes les quatre secondes, tant que la carte est visible
-    $$('.sc-m[data-cycle]', sv).forEach(m => {
-      const img = $('img', m), list = [img.getAttribute('src'), ...m.dataset.cycle.split('|')];
-      let i = 0, timer = 0, seen = false;
-      const pre = list.map((u, k) => { if (!k) return img; const im = new Image(); im.decoding = 'async'; return { u, im }; });
-      const next = () => {
-        timer = 0; if (!seen || !motionOn() || !window.NovaFX) return;
-        const j = (i + 1) % list.length, src = j ? pre[j].im : null;
-        const go = el => NovaFX.wipe(m, { mode: 'swap', src: el, dur: 1500, dir: j % 2 ? 'right' : 'left', done: () => { img.src = list[j]; i = j; timer = setTimeout(next, 4000); } });
-        if (!j) { const im = new Image(); im.onload = () => go(im); im.src = list[0]; return; }
-        const im = pre[j].im;
-        if (!im.src) im.src = pre[j].u;
-        if (im.complete && im.naturalWidth) go(im); else im.onload = () => go(im);
-      };
-      new IntersectionObserver(es => { seen = es[0].isIntersecting; if (seen && !timer) timer = setTimeout(next, 2200); if (!seen && timer) { clearTimeout(timer); timer = 0; } }, { threshold: .3 }).observe(m);
-    });
   }
 
   /* ---------- Boucle : uniquement quand une partie est proche de l'écran ---------- */

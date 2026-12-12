@@ -107,7 +107,7 @@
       } else if (n.nodeType === 1) walk(n, n.dataset.g != null ? +n.dataset.g : g);
     });
     walk(p, null);
-    const fls = $$('.fl-i, .fl-d', stx).map(el => ({ el, g: +el.dataset.g, z: parseFloat(getComputedStyle(el).getPropertyValue('--z')) || .6, shown: false }));
+    const fls = $$('.fl-i, .fl-d, .fl-c', stx).map(el => ({ el, g: +el.dataset.g, z: parseFloat(getComputedStyle(el).getPropertyValue('--z')) || .6, shown: false }));
     const tcEl = $('.fl-tc', stx);
     const show = f => {
       if (f.shown) return; f.shown = true;
@@ -176,7 +176,7 @@
   const dr = $('.dr2');
   if (dr) {
     const items = $$('.dr2-i', dr), num = $('.dr2-n', dr), px = $$('.dr2-px i', dr), dvs = $$('.dv-l', dr);
-    const typ = $('.dv-typ', dr), dvV = $('.dv-3 video', dr), dvPx = $('.dv-px', dr);
+    const typ = $('.dv-typ', dr);
     let cur = -1, tyT = 0;
     // la vignette de l'étape : le brief s'écrit, le storyboard joue, l'image de production se construit en pixels
     const vignette = i => {
@@ -187,8 +187,6 @@
         if (i === 0 && motionOn()) { let k = 0; typ.textContent = ''; const step = () => { typ.textContent = full.slice(0, ++k); if (k < full.length) tyT = setTimeout(step, /[.,]/.test(full[k - 1]) ? 240 : 38); }; tyT = setTimeout(step, 350); }
         else typ.textContent = full;
       }
-      if (dvV) { if (i === 2 && motionOn()) play(dvV); else dvV.pause(); }
-      if (dvPx && i === 3 && motionOn() && window.NovaFX) NovaFX.wipe(dvPx, { mode: 'in', dur: 2600, dir: 'down' });
     };
     const set = i => {
       if (i === cur) return; cur = i;
