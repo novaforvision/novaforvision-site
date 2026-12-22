@@ -1,7 +1,7 @@
 # Après hd.sh : garde les versions HEVC qui valent le coup (au moins un cinquième de gagné), leur remet le son d'origine, et écrit la liste pour le site. python3 hd-fin.py
 import os,subprocess,json,glob
 M='site/media/'; S={}
-for c in 'ndrangetha wz crame jamaiquaine killcam back bellodallas demandeashh'.split(): S[c]=f'full/{c}.mp4'
+for c in 'nounou lvev2 deuss ndrangetha crame jamaiquaine killcam back bellodallas demandeashh'.split(): S[c]=f'full/{c}.mp4'
 for c in 'effets campagnes planche tea-storm'.split(): S[c]=f'entiers/{c}.mp4'
 for c in 'beymen-ski beymen oakley loewe'.split(): S[c]=f'{c}/film.mp4'
 L=[]; a0=b0=0

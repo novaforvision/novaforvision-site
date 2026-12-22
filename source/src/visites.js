@@ -26,7 +26,7 @@ const pres = (t, t0, avant, apres) => { const e = t - t0; return e < 0 ? borne(1
 /* ---------- accueil : dehors, la nef, le puits, la sortie ---------- */
 const NEF = ['oakley', 'loewe', 'ndrangetha', 'beymen-ski', 'wz', 'crame'];
 const PLANS = [{ an: .30, d: 12.6, y: 1.65, o: 1.5 }, { an: .50, d: 13.6, y: 1.1, o: 2.6 }, { an: .36, d: 12.4, y: 1.8, o: 1.9 }, { an: .36, d: 13.2, y: 1.3, o: 2.3 }, { an: .20, d: 11.6, y: .62, o: 1.3 }, { an: .30, d: 14.2, y: 1.8, o: 3.1 }];
-const ROUE = { pas: .24, n: 14 };
+const ROUE = { pas: .24, n: 16 }; // n : le nombre de noms de la page (CLIENTS dans contenu.py)
 export async function accueil() {
   const N = LIEU.nef, W = LIEU.puits, Z = LIEU.sortie, c0 = -20; await N.charge(NEF.map((id, i) => ({ t: P[id].mot, x: i % 2 ? 1.5 : 1.9, z: c0 - 17 * i + 4.6, w: 7.6, d: 4.1 })));
   if (!ent) { ent = entree(N); for (let i = 0; i < NEF.length; i++) { const c = i % 2 ? -1 : 1; N.lettres({ texte: `0${i + 1}`, x: -c * 6.54, y: 2.2, z: c0 - 17 * i, n: [c, 0, 0], w: 1.25, h: 1.15 }); } }
@@ -73,10 +73,11 @@ const puitsVit = (W, k) => { if (!W.US) return; W.US.uCS.value.set(1, .975, .94)
 const sortieVit = (Z, X) => { if (!Z.US) return; const n = X ? X.now : 0, a = .17 * Math.sin(n * .21) + .05 * Math.sin(n * .47 + 1.3) + (X ? X.sx * .34 : 0), h = -.313; Z.US.uDB.value.set(a, h, .95).normalize(); Z.US.uCS.value.set(1, .97, .92).multiplyScalar(2.1); Z.uLueur.value = 2.1; Z.uAd.value = 1; Z.uTl.value = .8; };
 /* ---------- projets : la rotonde ---------- */
 export async function projets() {
-  const S = LIEU.rotonde, n = ordre.length, a0 = 2 * Math.PI / n; await S.charge(ordre.map((id, i) => { const a = i * a0, r = 12.35; return { t: P[id].mot, x: Math.sin(a) * r, z: -Math.cos(a) * r, w: 5.7, d: 2.5, r: -a }; }));
-  ordre.forEach((id, i) => { S.montre('p' + i, boucle(id)); S.ecrans['p' + i].pid = id; }); [0, 1, 2, 12].forEach(i => boucle(ordre[i]).image());
+  const S = LIEU.rotonde, n = ordre.length, a0 = 2 * Math.PI / n, RM = 4.19 / Math.tan(Math.PI / n); // le rayon suit le nombre de films, comme dans lieu.py
+  await S.charge(ordre.map((id, i) => { const a = i * a0, r = RM - 4.65; return { t: P[id].mot, x: Math.sin(a) * r, z: -Math.cos(a) * r, w: 5.7, d: 2.5, r: -a }; }));
+  ordre.forEach((id, i) => { S.montre('p' + i, boucle(id)); S.ecrans['p' + i].pid = id; }); [0, 1, 2, n - 1].forEach(i => boucle(ordre[i]).image());
   const V = new Visite('projets'), T0 = 1.1, DT = .95; V.arret('intro', 0, 1, .5); ordre.forEach((id, i) => V.arret(id, T0 + DT * i, .46, .46)); V.max = T0 + DT * (n - 1);
-  const { th } = champ(), por = vue.portrait, s = S.plan.ecrans[0], D = por ? s.w / (2 * th) / .97 : Math.max(10.4, s.w / (2 * th) / .47), R = 15.95, off = R - D;
+  const { th } = champ(), por = vue.portrait, s = S.plan.ecrans[0], D = por ? s.w / (2 * th) / .97 : Math.max(10.4, s.w / (2 * th) / .47), R = RM - 1.05, off = R - D;
   V.tr.push({ salle: S, t0: 0, t1: 1e9, place(t, p, l) { const u = Math.max(0, (t - T0) / DT), i = Math.floor(u), f = u - i, g = mix(f, doux(f), .82), a = (i + g) * a0, k = doux(borne(t / T0)); const sn = Math.sin(a), cs = -Math.cos(a), o = por ? 0 : 1.55; // le film se décale vers la droite, le texte a sa place
     const tx = Math.cos(a), tz = Math.sin(a); p.set(sn * off - tx * o * .35, por ? 1.7 : 1.62, cs * off - tz * o * .35); l.set(sn * R - tx * o, por ? 1.7 : 2.05, cs * R - tz * o); p.lerp(V3(sn * (off - 7.5), 4.1, cs * (off - 7.5)), (1 - k) * (1 - k)); l.y = mix(por ? 5.6 : -.7, l.y, k); } });
   V.maj = t => { const u = (t - T0) / DT, k = doux(borne(t / T0)); for (let i = 0; i < n; i++) { let d = Math.abs(u - i); d = Math.min(d, n - d); S.ecrans['p' + i].eteint = mix(.62, .13 + .87 * Math.exp(-d * d * 3.6), k); eclaireMot(S, i, k > .5 ? borne(1.15 - d * 2.1) : 0, .6); } S.US.uCS.value.set(1, .97, .92).multiplyScalar(.55); S.uLueur.value = 1.2; S.uAd.value = 1; FIN.uN.value = 0; }; V.proche = t => [Math.round(Math.max(0, (t - T0) / DT)) % 7, 3]; V.portee = 40; V.film = 0; return V;
@@ -108,7 +109,7 @@ export async function services() {
     const deb = C.debuts[n], end = C.debuts[n + 1] || C.duree; stills.forEach((E, i) => { const on = t > deb + .12 + i * .15 && t < end - .82 + i * .07 ? 1 : 0; E.eteint = X.fixe ? 1 : E.eteint + (on - E.eteint) * (1 - Math.exp(-dt * (on ? 7 : 11))); }); };
   campagne(0); 
   // les clips passent l'un après l'autre, chacun sur un passage fort, joués directement depuis le clip en pleine qualité. L'écran s'éteint, la salle avec lui, puis tout se rallume dans la lumière du suivant
-  const CL = [['crame', 4.62, 9.72], ['wz', 9.3, 14.9], ['back', 4.42, 10.0], ['jamaiquaine', 17.52, 23.2], ['killcam', 17.3, 22.3], ['bellodallas', 1.92, 7.5], ['ndrangetha', 16.92, 22.8]].map(([id, a, b]) => ({ id, a, b, f: film(P[id].pause, net && P[id].film || P[id].boucle, 'clips') })), ev = S.ecrans.vfx; let ci = -1, noirC = 0, tc = 0, lc = null;
+  const CL = [['crame', 4.62, 9.72], ['nounou', 5.32, 11.2], ['back', 4.42, 10.0], ['wz', 27.9, 34.65], ['jamaiquaine', 17.52, 23.2], ['deuss', 28.52, 32.3], ['killcam', 17.3, 22.3], ['bellodallas', 1.92, 7.5], ['ndrangetha', 16.92, 22.8]].map(([id, a, b]) => ({ id, a, b, f: film(P[id].pause, net && P[id].film || P[id].boucle, 'clips') })), ev = S.ecrans.vfx; let ci = -1, noirC = 0, tc = 0, lc = null;
   const clip = n => { ci = n; const c = CL[n], e = ev.eteint; S.montre('vfx', c.f); ev.eteint = e === undefined ? 1 : e; ev.pid = c.id; c.f.image(); };
   const suitClips = X => { if (X.fixe) { if (ci !== (X.clip || 0)) clip(X.clip || 0); return; } const c = CL[ci], s = CL[(ci + 1) % CL.length], v = c.f.v, dt = Math.min(.05, Math.max(0, X.now - tc)); tc = X.now; if (!lc || !lc.isConnected) lc = document.querySelector('[data-a=clips-vfx]');
     if (v && c.lu !== v) { c.lu = v; c.pris = c.cale ? 1 : 0; } if (v && !c.pris) { c.pris = 1; v.currentTime = c.a; } const t = v ? v.currentTime : c.a; if (v && t > c.a + 1.2 && !s.cale) { s.cale = 1; s.f.cale(s.a); s.pris = 1; }

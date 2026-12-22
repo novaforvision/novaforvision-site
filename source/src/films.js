@@ -6,7 +6,7 @@ import HD from './hd.json';
 // le format le plus léger que la puce vidéo de la machine sait lire toute seule. Les autres navigateurs gardent le H.264
 let hevc = false; try { navigator.mediaCapabilities.decodingInfo({ type: 'file', video: { contentType: 'video/mp4; codecs="hvc1.1.6.L120.B0"', width: 1600, height: 1080, bitrate: 3500000, framerate: 25 } }).then(r => hevc = !!(r.supported && r.powerEfficient), () => {}); } catch (e) {}
 export const enHevc = () => hevc;
-const nomDe = u => (/media\/(?:full|entiers|hd)\/([\w-]+)\.mp4$/.exec(u) || /media\/([\w-]+)\/film\.mp4$/.exec(u) || [])[1], CLIPS = /^(ndrangetha|wz|crame|jamaiquaine|killcam|back|bellodallas|demandeashh)$/;
+const nomDe = u => (/media\/(?:full|entiers|hd)\/([\w-]+)\.mp4$/.exec(u) || /media\/([\w-]+)\/film\.mp4$/.exec(u) || [])[1], CLIPS = /^(nounou|lvev2|deuss|ndrangetha|crame|jamaiquaine|killcam|back|bellodallas|demandeashh)$/;
 // la version « entiers » d'un clip est déjà la version légère : on la garde telle quelle
 export const source = u => { const n = nomDe(u); return hevc && HD.includes(n) && !(CLIPS.test(n) && u.includes('/entiers/')) ? `media/hd/${n}.mp4` : u; };
 const cache = new Map(), ch = new THREE.TextureLoader(), noir = new THREE.DataTexture(new Uint8Array([6, 6, 7, 255]), 1, 1); noir.needsUpdate = true;

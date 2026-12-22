@@ -1,6 +1,6 @@
 # La couleur de chaque film, relevée cinq fois par seconde : la salle prend la lumière du film sans que le navigateur ait à relire la vidéo. python3 couleurs.py
 import cv2,numpy as np,json,os
-M='site/media/'; F={c:f'full/{c}.mp4' for c in 'ndrangetha wz crame jamaiquaine killcam back bellodallas demandeashh'.split()}
+M='site/media/'; F={c:f'full/{c}.mp4' for c in 'nounou lvev2 deuss ndrangetha crame jamaiquaine killcam back bellodallas demandeashh'.split()}
 F.update({c:f'entiers/{c}.mp4' for c in 'effets campagnes planche tea-storm'.split()}); F.update({c:f'{c}/film.mp4' for c in 'beymen-ski beymen oakley loewe'.split()})
 R={}
 for k,f in F.items():
