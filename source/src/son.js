@@ -6,7 +6,7 @@ const NOTES = [55, 49, 65.4, 43.65, 51.9, 58.3, 46.2];
 export const son = {
   get actif() { return actif; },
   // l'explosion de l'étoile est chargée pendant que le visiteur est devant la porte
-  prepare() { boum = boum || fetch(vers('media/sfx/nova-explosion.mp3')).then(r => r.arrayBuffer()).catch(() => null); },
+  prepare() { boum = boum || fetch(vers('media/sfx/nova-impact.mp3')).then(r => r.arrayBuffer()).catch(() => null); },
   // le coup tombe exactement quand les points se dispersent : t secondes après l'entrée
   async explose(t) { const t0 = c.currentTime + t; try { const b = await boum; if (!b) return; const a = await c.decodeAudioData(b.slice(0)), s = c.createBufferSource(); s.buffer = a; s.connect(coup); const d = t0 - COUP - (c.outputLatency || c.baseLatency || 0), r = d - c.currentTime; if (r > 0) s.start(d); else if (-r < COUP - .1) s.start(0, -r); } catch (e) {} },
   lance(avecIntro, tb) {
