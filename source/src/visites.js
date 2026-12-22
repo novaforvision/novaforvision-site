@@ -26,7 +26,7 @@ const pres = (t, t0, avant, apres) => { const e = t - t0; return e < 0 ? borne(1
 /* ---------- accueil : dehors, la nef, le puits, la sortie ---------- */
 const NEF = ['oakley', 'loewe', 'ndrangetha', 'beymen-ski', 'wz', 'crame'];
 const PLANS = [{ an: .30, d: 12.6, y: 1.65, o: 1.5 }, { an: .50, d: 13.6, y: 1.1, o: 2.6 }, { an: .36, d: 12.4, y: 1.8, o: 1.9 }, { an: .36, d: 13.2, y: 1.3, o: 2.3 }, { an: .20, d: 11.6, y: .62, o: 1.3 }, { an: .30, d: 14.2, y: 1.8, o: 3.1 }];
-const ROUE = { pas: .27, n: 14 };
+const ROUE = { pas: .24, n: 14 };
 export async function accueil() {
   const N = LIEU.nef, W = LIEU.puits, Z = LIEU.sortie, c0 = -20; await N.charge(NEF.map((id, i) => ({ t: P[id].mot, x: i % 2 ? 1.5 : 1.9, z: c0 - 17 * i + 4.6, w: 7.6, d: 4.1 })));
   if (!ent) { ent = entree(N); for (let i = 0; i < NEF.length; i++) { const c = i % 2 ? -1 : 1; N.lettres({ texte: `0${i + 1}`, x: -c * 6.54, y: 2.2, z: c0 - 17 * i, n: [c, 0, 0], w: 1.25, h: 1.15 }); } }

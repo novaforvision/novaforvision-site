@@ -124,11 +124,12 @@ const nuit = p2(`uniform sampler2D t,f; uniform vec2 ro,c0; uniform float uT,q,a
     vec3 c=texture2D(f,c0+(u-c0)*(1.-.045*e)).rgb*(1.-.80*e), B=vec3(1.,.972,.93);
     float vie=smoothstep(0.,.10,q)*(1.-smoothstep(.72,.98,q)), an=atan(P.y,P.x)/6.28318+.5;
     // les rayons partent du bord de l'étoile vers l'extérieur : longs, fins, inégaux, à peine visibles
-    float n1=b1(an*64.+uT*.35,64.), n2=b1(an*150.-uT*.5+7.,150.), n3=b1(an*23.+3.+uT*.12,23.), ray=.10+1.9*pow(n1*.45+n2*.25+n3*.42,3.4), L=0., j=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))+uT*7.);
-    if(vie>.001){ for(int i=0;i<32;i++){ float x=(float(i)+j)/32.; float d=sd(p*(1.-x*.72))*k; float w=.006+r*.72/32.; L+=exp(-d*d/(w*w))*(1.-x)*(1.-x)*min(1.,.012/w+.35); } L=1.-exp(-L*.085); }
+    // deux nappes tournent en sens contraire : les rayons balayent, s'allongent, se croisent et s'éteignent. La lumière file vers l'extérieur le long de chacun
+    float n1=b1(an*64.+uT*2.6,64.), n2=b1(an*150.-uT*5.2+7.,150.), n3=b1(an*23.+3.-uT*1.15,23.), n4=b1(an*41.+uT*1.7+11.,41.), ray=.07+2.7*pow(n1*.42+n2*.22+n3*.44,3.6)*(.62+.38*sin(r*13.-uT*10.5+n4*12.)), lg=.34+.62*n4, L=0., j=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))+uT*7.);
+    if(vie>.001){ for(int i=0;i<32;i++){ float x=(float(i)+j)/32.; float d=sd(p*(1.-x*lg))*k; float w=.006+r*lg/32.; L+=exp(-d*d/(w*w))*(1.-x)*(1.-x)*min(1.,.012/w+.35); } L=1.-exp(-L*.085); }
     float m=smoothstep(-px*.75,px*.75,s), dh=1.-m; c+=B*L*ray*dh*vie*.40;
     // un cheveu de lumière sur le tracé, plus vif par endroits
-    float vf=.30+.95*pow(n3*.6+n1*.4,1.6), h=s/(px*.62); c=c*dh+B*vie*vf*(exp(-h*h*.5)*.85+exp(-abs(s)/.0035)*.13+exp(-max(-s,0.)/.030)*.045*dh);
+    float vf=.24+1.25*pow(n3*.55+n4*.45,2.2), h=s/(px*.62); c=c*dh+B*vie*vf*(exp(-h*h*.5)*.85+exp(-abs(s)/.0035)*.13+exp(-max(-s,0.)/.030)*.045*dh);
     if(at>.002){ float s1=sd(P*2.*26.)/52., h1=s1/(px*.62); c+=B*at*(exp(-h1*h1*.5)+exp(-abs(s1)/.004)*.16); }
     float g=al(vec3(floor(gl_FragCoord.xy),floor(uT*24.)))-.5; c+=g*(.017*(1.-dot(c,vec3(.33)))+.006); gl_FragColor=vec4(c,1.); }`, NU);
 // l'image du moment est gardée telle qu'affichée. Pendant le passage, une seule passe à plat est dessinée : aucune salle n'est calculée
