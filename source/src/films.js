@@ -9,8 +9,11 @@ export class Film {
   image() { if (this.charge) return this.charge; return this.charge = new Promise(ok => { const t = ch.load(vers(this.img), () => { t.colorSpace = THREE.NoColorSpace; t.anisotropy = 8; this.im = t.image; if (!this.pret) this.tex.value = t; this.ajuste(t.image.width, t.image.height); this.mesure(); ok(); }, undefined, ok); }); }
   // remplit un écran 16:9 sans déformer
   ajuste(w, h, r = this.ratio || 16 / 9) { const a = w / h; if (a > r) { const k = r / a; this.cadre.value.set((1 - k) * this.vh, 0, k, 1); } else { const k = a / r; this.cadre.value.set(0, (1 - k) * this.vv, 1, k); } }
-  joue() { this.image(); if (!this.vid) return; if (!this.v) { const v = this.v = document.createElement('video'); Object.assign(v, { muted: true, loop: true, playsInline: true, preload: 'auto', src: vers(this.vid) }); v.setAttribute('playsinline', ''); v.setAttribute('muted', '');
-      const montre = () => { if (this.pret) return; this.pret = true; const t = regle(new THREE.VideoTexture(v)); t.needsUpdate = true; this.ajuste(v.videoWidth, v.videoHeight); this.tex.value = t; }; if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(montre); else v.addEventListener('timeupdate', () => v.currentTime > .1 && montre()); }
+  cree() { if (this.v || !this.vid) return; { const v = this.v = document.createElement('video'); Object.assign(v, { muted: true, loop: true, playsInline: true, preload: 'auto', src: vers(this.vid) }); v.setAttribute('playsinline', ''); v.setAttribute('muted', '');
+      const montre = () => { if (this.pret) return; this.pret = true; const t = regle(new THREE.VideoTexture(v)); t.needsUpdate = true; this.ajuste(v.videoWidth, v.videoHeight); this.tex.value = t; }; if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(montre); else v.addEventListener('timeupdate', () => v.currentTime > .1 && montre()); } }
+  // se cale sur un passage, sans jouer : l'image est prête avant d'être montrée
+  cale(t) { this.image(); this.cree(); if (this.v) { this.v.pause(); this.v.currentTime = t; } }
+  joue() { this.image(); if (!this.vid) return; this.cree();
     if (this.v.paused) this.v.play().catch(() => {}); }
   pause() { if (this.v && !this.v.paused) this.v.pause(); }
   // la couleur du film devient la couleur du lieu
@@ -23,5 +26,5 @@ export class Planche extends Film {
 }
 export const planche = (k, L, H, f) => { if (!cache.has(k)) cache.set(k, new Planche(L, H, f)); return cache.get(k); };
 export const photo = u => new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = vers(u); });
-export const film = (img, vid) => { const k = img + '|' + (vid || ''); if (!cache.has(k)) cache.set(k, new Film(img, vid)); return cache.get(k); };
+export const film = (img, vid, cle = '') => { const k = img + '|' + (vid || '') + cle; if (!cache.has(k)) cache.set(k, new Film(img, vid)); return cache.get(k); };
 export const tousFilms = () => [...cache.values()];
