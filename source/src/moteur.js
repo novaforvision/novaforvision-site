@@ -45,7 +45,7 @@ const fini = p2(`uniform sampler2D t,h,tV,tEtoile; uniform float uT,uN,uK,uP; un
   void main(){ vec2 as=vec2(r.x/r.y,1.), d=(u-.5)*as; float q=dot(d,d); vec2 ca=(u-.5)*q*.0011; vec3 c=vec3(texture2D(t,u+ca).r,texture2D(t,u).g,texture2D(t,u-ca).b); c+=texture2D(h,u).rgb*.115;
   if(uP<1.){ // le passage : l'étoile s'ouvre sur l'endroit suivant
     float e=uP*uP*(3.-2.*uP); float z=pow(2.,mix(8.,-6.4,pow(uP,1.15))); vec2 p=(u-uPc)*as*z*2.; float s=gr(p)/z*.5; vec2 uv=uPc+(u-uPc)*(1.-.16*e); vec3 v=texture2D(tV,uv).rgb*(1.-.55*e); float px=1.5/r.y; float m=smoothstep(-px,px,s); float bo=exp(-abs(s)/.006)*1.5+exp(-abs(s)/.045)*.40; c=mix(v,c,m)+vec3(1.,.97,.92)*bo*(1.-smoothstep(.72,1.,uP))*smoothstep(0.,.06,uP); }
-  c*=1.-.42*smoothstep(.12,1.1,q); c=max(c-.0022,0.)*1.05; c=courbe(c); c*=1.-uK; c=mix(c,vec3(1.),uN);
+  c*=1.-.42*smoothstep(.12,1.1,q); c=max(c-.0022,0.)*1.05; c=courbe(c); c*=1.-uK; if(uN>0.) c=mix(min(c*(1.+5.*uN)+uN*uN*uN*.8,vec3(1.)),vec3(1.),smoothstep(.62,1.,uN));
   c=mix(c*12.92,1.055*pow(max(c,vec3(.0031308)),vec3(1./2.4))-.055,step(.0031308,c)); gl_FragColor=vec4(c,dot(c,vec3(.299,.587,.114))); }`, F);
 // dernier passage : les bords sont lissés le long de leur tracé, puis un grain de pellicule très fin
 const Z = { t: N(), r: F.r, uT: U.uT }, lisse = p2(`uniform sampler2D t; uniform vec2 r; uniform float uT;
@@ -66,7 +66,7 @@ export function taille(dpr) {
 /* ---------- rendre une salle dans une cible ---------- */
 const mir = new T.PerspectiveCamera(), regard = new T.Vector3(), biais = new T.Matrix4().set(.5, 0, 0, .5, 0, .5, 0, .5, 0, 0, .5, .5, 0, 0, 0, 1);
 // d'abord la profondeur seule : chaque point visible n'est ensuite calculé qu'une fois
-const prof = new T.ShaderMaterial({ vertexShader: 'invariant gl_Position; void main(){ vec4 w=modelMatrix*vec4(position,1.); gl_Position=projectionMatrix*viewMatrix*w; }', fragmentShader: 'void main(){ gl_FragColor=vec4(0.); }', colorWrite: false, side: T.DoubleSide });
+const prof = new T.ShaderMaterial({ vertexShader: 'invariant gl_Position; void main(){ vec4 w=modelMatrix*vec4(position,1.); gl_Position=projectionMatrix*viewMatrix*w; }', fragmentShader: 'void main(){ gl_FragColor=vec4(0.); }', colorWrite: false, side: T.FrontSide });
 const peint = (S, cam) => { S.monde.overrideMaterial = prof; cam.layers.set(1); R.render(S.monde, cam); S.monde.overrideMaterial = null; cam.layers.set(0); R.render(S.monde, cam); };
 // prépare une salle avant d'y entrer : chaque matière est dessinée une fois, en tout petit, une par image. Aucun à-coup au passage
 let mini, mini2; export async function chauffe(S, cam, attends) {

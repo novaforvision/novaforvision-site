@@ -35,7 +35,7 @@ vec3 brume(vec3 ro,vec3 rd,float t){
   return c*uBrume;
 }
 vec3 rayons(vec3 ro,vec3 rd,float t,vec2 fc){
-  vec3 c=vec3(0.); if(uPas==0) return c; float j=fract((uPas>20?ign(fc):alea(fc))+fract(uT*7.317)), n=float(uPas);
+  vec3 c=vec3(0.); if(uPas==0) return c; float j=fract((uPas>20?ign(fc)+alea(fc)*.3:alea(fc))+fract(uT*7.317)), n=float(uPas);
   #ifdef ENTREE
   if(ro.z>-.5&&uOuv>0.){ float e=t; if(rd.z<0.) e=min(e,max(ro.z,0.)/-rd.z); float s=min(e,34.)/n; float a=0.; for(int i=0;i<40;i++){ if(i>=uPas)break; vec3 p=ro+rd*(float(i)+j)*s; a+=rayA(p)*fumee(p); } c+=uBlanc*a*s*.017; }
   #endif

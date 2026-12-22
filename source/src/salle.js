@@ -51,7 +51,7 @@ export class Salle {
     })();
   }
   mat(f, plus = {}, o = {}) { return new THREE.ShaderMaterial({ vertexShader: G.vert, fragmentShader: f, uniforms: { ...this.US, ...plus }, ...o }); }
-  pose(g, m, devant) { const o = new THREE.Mesh(g, m); o.frustumCulled = false; if (!m.transparent && !devant) o.layers.enable(1); this.monde.add(o); return o; }
+  pose(g, m, devant) { const o = new THREE.Mesh(g, m); o.frustumCulled = false; if (!m.transparent && !devant && m.side === THREE.FrontSide) o.layers.enable(1); this.monde.add(o); return o; }
   bloc(liste) {
     const P = [], N = [], L = [], I = [], BO = [], TU = [], TV = [], W = this.plan.W, H = this.plan.H; let k = 0;
     for (const c of liste) { const [ox, oy, oz] = c.o, u = c.u, v = c.v; for (const [a, b] of [[0, 0], [1, 0], [1, 1], [0, 1]]) { P.push(ox + u[0] * a + v[0] * b, oy + u[1] * a + v[1] * b, oz + u[2] * a + v[2] * b); N.push(...(c.nu ? c.nu[a] : c.n)); L.push((c.ax + .5 + a * (c.w - 1)) / W, (c.ay + .5 + b * (c.h - 1)) / H); if (c.bz) { const lu = Math.hypot(...u), lv = Math.hypot(...v), pu = c.t && !u[0] && !u[2] && oy < .02 ? 10 : 0, pv = !v[0] && !v[2] && oy < .02 ? 10 : 0; BO.push(a * lu + pu, b * lv + pv, lu + pu, lv + pv); TU.push(...u.map(x => x / lu)); TV.push(...v.map(x => x / lv)); } else { BO.push(0, 0, 0, 0); TU.push(0, 0, 0); TV.push(0, 0, 0); } }
