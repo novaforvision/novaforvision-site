@@ -14,7 +14,14 @@ export class Film {
     if (this.v.paused) this.v.play().catch(() => {}); }
   pause() { if (this.v && !this.v.paused) this.v.pause(); }
   // la couleur du film devient la couleur du lieu
-  mesure() { const s = this.pret ? this.v : this.im; if (!s || (this.pret && this.v.readyState < 2)) return; try { px.drawImage(s, 0, 0, 16, 9); const d = px.getImageData(0, 0, 16, 9).data; let r = 0, g = 0, b = 0; for (let k = 0; k < 576; k += 4) { r += (d[k] / 255) ** 2.2; g += (d[k + 1] / 255) ** 2.2; b += (d[k + 2] / 255) ** 2.2; } r /= 144; g /= 144; b /= 144; const l = .3 * r + .55 * g + .15 * b, sat = 1.35, k = 6.6 * Math.pow(Math.max(l, .02), -.38); this.vise.set(Math.max(0, l + (r - l) * sat) * k, Math.max(0, l + (g - l) * sat) * k, Math.max(0, l + (b - l) * sat) * k); } catch (e) {} }
+  mesure() { const s = this.pret ? this.v : this.im; if (!s || (this.pret && this.v.readyState < 2)) return; try { px.drawImage(s, 0, 0, 16, 9); const d = px.getImageData(0, 0, 16, 9).data; let r = 0, g = 0, b = 0; for (let k = 0; k < 576; k += 4) { r += (d[k] / 255) ** 2.2; g += (d[k + 1] / 255) ** 2.2; b += (d[k + 2] / 255) ** 2.2; } r /= 144; g /= 144; b /= 144; const l = .3 * r + .55 * g + .15 * b, sat = 1.5, k = 6.6 * Math.pow(Math.max(l, .02), -.38); this.vise.set(Math.max(0, l + (r - l) * sat) * k, Math.max(0, l + (g - l) * sat) * k, Math.max(0, l + (b - l) * sat) * k); } catch (e) {} }
 }
+// une planche composée ici (texte, images, formats) : elle se comporte comme un film
+export class Planche extends Film {
+  constructor(L, H, peint) { super('planche' + Math.random(), null); const c = this.c = document.createElement('canvas'); c.width = L; c.height = H; this.x = c.getContext('2d'); this.peint = peint; }
+  image() { if (this.charge) return this.charge; return this.charge = (async () => { await this.peint(this.x, this.c.width, this.c.height); const t = new THREE.CanvasTexture(this.c); t.colorSpace = THREE.NoColorSpace; t.anisotropy = 12; this.im = this.c; this.tex.value = t; this.mesure(); })(); }
+}
+export const planche = (k, L, H, f) => { if (!cache.has(k)) cache.set(k, new Planche(L, H, f)); return cache.get(k); };
+export const photo = u => new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = vers(u); });
 export const film = (img, vid) => { const k = img + '|' + (vid || ''); if (!cache.has(k)) cache.set(k, new Film(img, vid)); return cache.get(k); };
 export const tousFilms = () => [...cache.values()];

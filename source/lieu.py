@@ -9,13 +9,14 @@ class Salle:
         if nom: c['nom']=nom
         if nu: c['nu']=nu
         s.ch.append(c)
-    def boite(s,c,h,r=0,mat='beton',emet=-1,sauf=(),d=7,alb=None):        # faces : 0 avant(+z) 1 gauche 2 droite 3 arrière 4 dessus 5 dessous
+    def boite(s,c,h,r=0,mat='beton',emet=-1,sauf=(),d=7,alb=None,vu=1):        # faces : 0 avant(+z) 1 gauche 2 droite 3 arrière 4 dessus 5 dessous
         s.boites.append((*c,*h,r,(.05 if mat=='noir' else .42) if alb is None else alb,emet)); hx,hy,hz=h; co,si=math.cos(r),math.sin(r)
         R=lambda x,y,z:(co*x+si*z,y,-si*x+co*z); A=lambda p:V(c,R(*p))
         F=[((-hx,-hy,hz),(2*hx,0,0),(0,2*hy,0),(0,0,1)),((-hx,-hy,-hz),(0,0,2*hz),(0,2*hy,0),(-1,0,0)),((hx,-hy,hz),(0,0,-2*hz),(0,2*hy,0),(1,0,0)),((hx,-hy,-hz),(-2*hx,0,0),(0,2*hy,0),(0,0,-1)),((-hx,hy,hz),(2*hx,0,0),(0,0,-2*hz),(0,1,0)),((-hx,-hy,-hz),(2*hx,0,0),(0,0,2*hz),(0,-1,0))]
         for i,(o,u,v,n) in enumerate(F):
-            if i in sauf or (emet>=0 and i==0): continue
+            if not vu or i in sauf or (emet>=0 and i==0): continue
             s.quad(A(o),R(*u),R(*v),R(*n),d,mat)
+            if mat=='beton': s.ch[-1]['bz']=1
     def colonne(s,x,z,r,y0,y1,n=14,d=6):
         s.cyl.append((x,z,r*math.cos(math.pi/n)*.999,y0,y1,.42))
         for i in range(n):
@@ -39,13 +40,13 @@ class Salle:
         for c in s.ch:
             c['o'],c['u'],c['v'],c['n']=[[round(x,4) for x in c[k]] for k in 'ouvn']
             if c['h']>220 and c['h']>c['w'] and 'nu' not in c: c['u'],c['v'],c['w'],c['h']=c['v'],c['u'],c['h'],c['w']; c['t']=1
-            while c['w']>W-2: c['w']=W-2
-        x=y=sh=0
+            while c['w']>W-4: c['w']=W-4
+        x=y=2; sh=0; M=4
         for i in sorted(range(len(s.ch)),key=lambda i:-s.ch[i]['h']):
             c=s.ch[i]
-            if x+c['w']+1>W: x=0; y+=sh+1; sh=0
-            c['ax'],c['ay']=x,y; x+=c['w']+1; sh=max(sh,c['h'])
-        H=(y+sh+4)//4*4; nl=len(s.lum); s.W,s.H=W,H
+            if x+c['w']+2>W: x=2; y+=sh+M; sh=0
+            c['ax'],c['ay']=x,y; x+=c['w']+M; sh=max(sh,c['h'])
+        H=(y+sh+2+3)//4*4; nl=len(s.lum); s.W,s.H=W,H
         json.dump(dict(id=s.id,W=W,H=H,N=nl,charts=s.ch,lum=s.lum,etoile=s.et,**s.h),open(f'plans/{s.id}.json','w'),separators=(',',':'))
         with open(f'plans/{s.id}.bin','wb') as f:
             f.write(struct.pack('8i',W,H,len(s.ch),len(s.boites),len(s.cyl),len(s.plans),nl,1 if s.et else 0)); e=s.et or dict(O=(0,0,0),X=(1,0,0),Y=(0,1,0),N=(0,0,1),db=(0,0,1),ech=1,soleil=0)
@@ -65,6 +66,9 @@ def nef():
         for q in(-1,1): s.boite((q*6.9,4.2,z),(.4,4.2,.85),sauf=(4,5))
         s.boite((0,7.85,z),(9.5,.55,.4),sauf=(1,2,4),d=4)
     for i,d in enumerate(ids): c=1 if i%2==0 else -1; s.ecran(d,c*2.65,-20-17*i,-c*.42,7.2,4.05)
+    # la voiture sous sa housse, garée devant l'étoile du fond (on ne calcule que son ombre)
+    a=.70; x,z=2.95,Z1+7.0; s.h['voiture']=[x,z,a]; s.boite((x,.52,z),(.80,.36,2.08),a,alb=.06,vu=0); s.boite((x-.10*math.sin(a),1.08,z-.10*math.cos(a)),(.62,.26,1.05),a,alb=.06,vu=0)
+    s.h['tubes']=[dict(x=-5.95,y=7.08,r=.095,z0=-1.2,z1=Z1+.6),dict(x=-5.66,y=7.13,r=.045,z0=-1.2,z1=Z1+.6),dict(x=5.86,y=7.10,w=.42,h=.07,z0=-1.2,z1=Z1+.6)]
     s.etoile((0,3.7,Z1),Xp,Yp,Zp,(0,-.55,1)); return s
 
 def puits():
@@ -81,7 +85,7 @@ def puits():
     s.etoile((0,24,-17.5),Xp,(0,0,-1),(0,-1,0),(.05,-1,.03),1.05,1.6); return s
 
 def atelier():
-    s=Salle('atelier'); Z1=-146.; s.salle(8,6,-.9,Z1,ds=7,dp=4,dm=5,etf=1); z=-5.
+    s=Salle('atelier'); Z1=-169.5; s.salle(8,6,-.9,Z1,ds=7,dp=4,dm=5,etf=1); z=-5.
     while z>Z1+2:
         for q in(-1,1): s.colonne(q*5.7,z,.5,0,6)
         z-=8.5
@@ -95,7 +99,15 @@ def atelier():
     for i in range(7): s.ecran(f'plan{i}',4.4-.98*i,-50.6-1.28*i,-.62,1.92,1.08,1.45+.0*i,.14,False,lum=3)
     for i,(x,z,r) in enumerate([(-3.5,-73,.40),(0,-74.3,0),(3.5,-73,-.40)]): s.ecran(f'univers{i}',x,z,r,3.1,3.875,.3)
     s.ecran('tournage',2.0,-91,-.42,6.6,3.7125)
-    s.etoile((0,3.0,Z1),Xp,Yp,Zp,(0,-.095,1),.78); s.h['etapes']=[-103.5-6*i for i in range(6)]; return s
+    # le déroulé : six écrans alignés, un par étape. Chacun reprend le canal de lumière d'un écran de l'entrée, trop loin pour se mélanger
+    et=[-111.25-8.5*i for i in range(6)]; s.h['etapes']=et; s.h['alt']=[]
+    for i,z in enumerate(et):
+        s.h['alt'].append(dict(lum=i,x=2.75,y=2.05,z=z,r=-.42,w=5.6,h=3.15,id=f'etape{i+1}'))
+        if i<5: s.ecran(f'etape{i+1}',2.75,z,-.42,5.6,3.15,.48,lum=i)
+    c,q=math.cos(-.42),math.sin(-.42)
+    for k,(a,w,h) in enumerate([(-1.41,2.76,1.5525),(.946,1.5525,1.5525),(2.36,.8733,1.5525)]): s.ecran(f'format{k}',2.75+a*c,et[5]-a*q,-.42,w,h,.85,lum=5)
+    s.h['tubes']=[dict(x=-4.55,y=5.04,r=.27,z0=-1.2,z1=Z1+.6),dict(x=4.62,y=5.30,w=.46,h=.07,z0=-1.2,z1=Z1+.6),dict(x=4.10,y=5.32,r=.05,z0=-1.2,z1=Z1+.6)]
+    s.etoile((0,3.0,Z1),Xp,Yp,Zp,(0,-.095,1),.78); return s
 
 def rotonde():
     n=13; R=17.; H=9.; s=Salle('rotonde',R=R,Y=H,X=R,Z0=R,Z1=-R); a0=2*math.pi/n; dem=R*math.tan(a0/2)

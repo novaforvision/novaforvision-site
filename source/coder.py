@@ -9,8 +9,6 @@ for id in sys.argv[1:]:
         if bad.any() and not bad.all():
             for _ in range(14):
                 k=np.ones((3,3)); n=cv2.filter2D((~bad).astype(np.float32),-1,k); qs=np.stack([cv2.filter2D(np.ascontiguousarray(q[...,i])*(~bad),-1,k) for i in range(NC-1)],-1); f=bad&(n>0); q[f]=qs[f]/n[f][:,None]; bad=bad&~f
-        out[s]=q; ay,ax,h,w_=c['ay'],c['ax'],c['h'],c['w']
-        if ax+w_<W: out[ay:ay+h,ax+w_]=q[:,-1]
-        if ay+h<H: out[ay+h,ax:ax+w_]=q[-1]
+        ay,ax,h,w_=c['ay'],c['ax'],c['h'],c['w']; out[ay-2:ay+h+2,ax-2:ax+w_+2]=np.pad(q,((2,2),(2,2),(0,0)),'edge')
     out=np.nan_to_num(out); e=np.cbrt(np.clip(out/.7,0,1)); e[...,N+1]=np.clip(out[...,N+1],0,1); im=np.concatenate([e[...,i] for i in range(NC-1)],0)*255; im=np.clip(np.floor(im+.5+(rng.random(im.shape)-.5)*.8),0,255).astype(np.uint8)
     cv2.imwrite(('site/lieu' if os.path.isdir('site') else '../lieu')+f'/lum-{id}.webp',im,[cv2.IMWRITE_WEBP_QUALITY,90]); print(id,'max par source',np.round(out.reshape(-1,NC-1).max(0),2),im.shape)
