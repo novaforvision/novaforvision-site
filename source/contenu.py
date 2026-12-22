@@ -1,6 +1,6 @@
 # Écrit les pages (FR et EN) à partir d'un seul contenu, et src/projets.json pour le lieu 3D.
 import json,re,os,html
-V4='tetes/'; VER='1'; S='site/' if os.path.isdir('site') else '../'
+V4='tetes/'; VER='2'; S='site/' if os.path.isdir('site') else '../'
 L=lambda fr,en:dict(fr=fr,en=en)
 IA,CL=L('Campagne IA','AI campaign'),L('Clip','Music video')
 sk=lambda n:[f'media/beymen-ski/{i:02d}' for i in range(1,n+1)]
@@ -170,7 +170,7 @@ ACC="var m={contact:'contact/',studio:'studio/',campagnes:'projets/#oakley',proj
 def simples():
     h=open(V4+'mentions-legales/index.html').read(); m=re.search(r'<main[^>]*>([\s\S]*?)</main>',h)[1]
     m=m.replace('<article class="legal wrap">','<article class="legal">'); m=re.sub(r'\s*<p class="label">.*?</p>','',m,1).replace('<h1 class="h2">','<h1>')
-    m=re.sub(r'Pour ne pas rejouer l’intro à chaque page et garder le curseur en place, le site note deux informations dans la mémoire de session de votre navigateur\. Elles ne quittent jamais votre appareil et s’effacent','Pour ne pas rejouer l’entrée à chaque visite de l’accueil, le site note une information dans la mémoire de session de votre navigateur. Elle ne quitte jamais votre appareil et s’efface',m)
+    m=re.sub(r'Pour ne pas rejouer l’intro à chaque page et garder le curseur en place, le site note deux informations dans la mémoire de session de votre navigateur\. Elles ne quittent jamais votre appareil et s’effacent','Pour ne pas rejouer l’entrée quand vous changez de langue, le site note une information dans la mémoire de session de votre navigateur. Elle ne quitte jamais votre appareil et s’efface',m)
     nav=lambda b:f'<header id="haut"><a id="logo" href="{b}"><img src="{b}assets/nova-white.svg" alt="NOVA FOR VISION" width="112" height="28"></a><nav id="nav" class="court" aria-label="Menu principal"><a href="{b}projets/">Projets</a><a href="{b}contact/">Contact</a></nav></header>'
     t=tete('mentions-legales/index.html','fr','../','mentions')
     os.makedirs(S+'mentions-legales',exist_ok=True); open(S+'mentions-legales/index.html','w').write(f'<!doctype html>\n<html lang="fr">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<meta name="theme-color" content="#050505">\n{t.replace(chr(60)+"meta charset="+chr(34)+"utf-8"+chr(34)+">","")}\n<link rel="stylesheet" href="../lieu/lieu.css?v={VER}">\n</head>\n<body>\n{nav("../")}\n<main id="page">{m}</main>\n</body>\n</html>\n')

@@ -33,7 +33,7 @@ export async function accueil() {
   const cS = new Troncon(Z, q(5.2), q(6.6)); cS.clef(q(5.2), [0, 5.2, -1.6], [0, 9.6, -40]).clef(q(6.4), [por ? 0 : 2.4, 6.2, -2.6], [por ? 0 : -9.5, por ? 6.2 : 5.9, -40], 'fin'); V.arret('fin', q(6.4), .5, 9); V.tr.push(cS); V.max = q(6.4);
   V.plus = Promise.all([W.charge().then(() => prepuits(W)), Z.charge()]);
   V.maj = (t, S) => {
-    ent.maj(t, S.ouvre, S.cam.position.z); const z = doux(borne((t - (tE - 2.6)) / 2)), pa = borne((S.cam.position.z - Z1 - 5) / 9); N.US.uCS.value.set(1, .97, .92).multiplyScalar(2.3 * z); N.uLueur.value = z * 2.2; N.uAd.value = pa; N.uTl.value = .55; const pret = W.averse ? 1 : 0; N.uVoir.value = pret; V.portail = pret && t < tC && t > tE - .2 ? { S: W, dy: N.plan.etoile.O[1] - 3.7, dz: Z1 } : null;
+    ent.maj(t, S.ouvre, S.cam.position.z, S.poudre); const z = doux(borne((t - (tE - 2.6)) / 2)), pa = borne((S.cam.position.z - Z1 - 5) / 9); N.US.uCS.value.set(1, .97, .92).multiplyScalar(2.3 * z); N.uLueur.value = z * 2.2; N.uAd.value = pa; N.uTl.value = .55; const pret = W.averse ? 1 : 0; N.uVoir.value = pret; V.portail = pret && t < tC && t > tE - .2 ? { S: W, dy: N.plan.etoile.O[1] - 3.7, dz: Z1 } : null;
     puitsVit(W, t < tC ? .8 : 1); allume(doux(borne((t - tC - 1.7) / .8))); W.ecrans.mikail && (W.ecrans.mikail.eteint = W.ecrans.adem.eteint = 0); FIN.uN.value = t < q(5.2) ? Math.pow(borne((t - q(4.35)) / .8), 1.6) : Math.pow(1 - borne((t - q(5.2)) / .75), 1.6); sortieVit(Z);
     V.limite = pret ? 1e9 : tE; };
   V.proche = t => { let k = 0, d = 1e9; eN.forEach((s, i) => { const e = Math.hypot(0, (t - (T0 + DT * i)) * 9); if (e < d) { d = e; k = i; } }); return [k, d]; };
