@@ -3,12 +3,12 @@ import * as THREE from 'three';
 import { vers, doigt } from './moteur.js';
 const cache = new Map(), ch = new THREE.TextureLoader(), noir = new THREE.DataTexture(new Uint8Array([6, 6, 7, 255]), 1, 1); noir.needsUpdate = true;
 const pc = document.createElement('canvas'); pc.width = 16; pc.height = 9; const px = pc.getContext('2d', { willReadFrequently: true });
-const regle = t => { t.colorSpace = THREE.NoColorSpace; t.minFilter = THREE.LinearFilter; t.generateMipmaps = false; t.anisotropy = 8; return t; };
+const regle = t => { t.colorSpace = THREE.NoColorSpace; t.minFilter = doigt ? THREE.LinearFilter : THREE.LinearMipmapLinearFilter; t.generateMipmaps = !doigt; t.anisotropy = 8; return t; };
 export class Film {
-  constructor(img, vid) { this.img = img; this.vid = vid; this.tex = { value: noir }; this.cadre = { value: new THREE.Vector4(0, 0, 1, 1) }; this.vise = new THREE.Vector3(.04, .04, .045); this.coul = this.vise.clone(); this.pret = false; this.charge = null; this.v = null; }
+  constructor(img, vid) { this.img = img; this.vid = vid; this.tex = { value: noir }; this.cadre = { value: new THREE.Vector4(0, 0, 1, 1) }; this.vise = new THREE.Vector3(.04, .04, .045); this.coul = this.vise.clone(); this.pret = false; this.charge = null; this.v = null; this.vh = .5; this.vv = .5; }
   image() { if (this.charge) return this.charge; return this.charge = new Promise(ok => { const t = ch.load(vers(this.img), () => { t.colorSpace = THREE.NoColorSpace; t.anisotropy = 8; this.im = t.image; if (!this.pret) this.tex.value = t; this.ajuste(t.image.width, t.image.height); this.mesure(); ok(); }, undefined, ok); }); }
   // remplit un écran 16:9 sans déformer
-  ajuste(w, h, r = this.ratio || 16 / 9) { const a = w / h; if (a > r) { const k = r / a; this.cadre.value.set((1 - k) / 2, 0, k, 1); } else { const k = a / r; this.cadre.value.set(0, (1 - k) / 2, 1, k); } }
+  ajuste(w, h, r = this.ratio || 16 / 9) { const a = w / h; if (a > r) { const k = r / a; this.cadre.value.set((1 - k) * this.vh, 0, k, 1); } else { const k = a / r; this.cadre.value.set(0, (1 - k) * this.vv, 1, k); } }
   joue() { this.image(); if (!this.vid) return; if (!this.v) { const v = this.v = document.createElement('video'); Object.assign(v, { muted: true, loop: true, playsInline: true, preload: 'auto', src: vers(this.vid) }); v.setAttribute('playsinline', ''); v.setAttribute('muted', '');
       const montre = () => { if (this.pret) return; this.pret = true; const t = regle(new THREE.VideoTexture(v)); t.needsUpdate = true; this.ajuste(v.videoWidth, v.videoHeight); this.tex.value = t; }; if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(montre); else v.addEventListener('timeupdate', () => v.currentTime > .1 && montre()); }
     if (this.v.paused) this.v.play().catch(() => {}); }

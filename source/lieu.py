@@ -58,65 +58,70 @@ class Salle:
         print(s.id,W,H,'cartes',len(s.ch),'boîtes',len(s.boites),'points',sum(c['w']*c['h'] for c in s.ch),'lumières',nl)
 Zp,Xp,Yp=(0,0,1),(1,0,0),(0,1,0)
 
+# format de chaque film (largeur / hauteur) : l'écran prend la forme du film, rien n'est coupé
+RATIO=dict(ndrangetha=1698/1080,wz=1600/1080,crame=1596/1080,bellodallas=1596/1080,killcam=4/3,back=4/3,jamaiquaine=4/3,demandeashh=9/16)
 def nef():
     s=Salle('nef'); ids=['oakley','loewe','ndrangetha','beymen-ski','wz','crame']; n=len(ids); Z1=-20-17*n-3.0
-    s.salle(9.5,8.4,-.9,Z1,etf=1); k=0
+    s.salle(9.5,8.4,-.9,Z1,etf=1); k=0; L=(-.9-Z1)/2; M=(-.9+Z1)/2
     while -3-8.5*k>Z1+1.5:
         z=-3-8.5*k; k+=1
-        for q in(-1,1): s.boite((q*6.9,4.2,z),(.4,4.2,.85),sauf=(4,5))
-        s.boite((0,7.85,z),(9.5,.55,.4),sauf=(1,2,4),d=4)
-    for i,d in enumerate(ids): c=1 if i%2==0 else -1; s.ecran(d,c*2.65,-20-17*i,-c*.42,7.2,4.05)
+        for q in(-1,1):
+            s.boite((q*6.9,4.2,z),(.36,4.2,.78),sauf=(4,5)); s.boite((q*6.9,.16,z),(.50,.16,.95),sauf=(5,),d=6)              # pilier et son pied
+            s.boite((q*6.62,6.98,z),(.66,.32,.52),sauf=(4,),d=5); s.boite((q*6.46,6.60,z),(.46,.10,.44),d=5)                  # la console qui porte la poutre
+        s.boite((0,7.80,z),(9.5,.50,.36),sauf=(1,2,4),d=4)
+    for q in(-1,1):
+        s.boite((q*3.3,8.08,M),(.17,.32,L),sauf=(0,3,4),d=3.4)                                                                # poutres longues : le plafond devient un caisson
+        s.boite((q*8.98,4.62,M),(.52,.11,L),sauf=(0,3,2 if q>0 else 1),d=4); s.boite((q*9.36,.30,M),(.14,.30,L),sauf=(0,3,5,2 if q>0 else 1),d=4)   # tablette et pied de mur
+    for i,d in enumerate(ids):
+        c=1 if i%2==0 else -1; r=RATIO.get(d,16/9); h=4.05 if r>1.6 else 4.35; s.ecran(d,c*2.65,-20-17*i,-c*.42,round(h*r,3),h)
     # la voiture sous sa housse, garée devant l'étoile du fond (on ne calcule que son ombre)
-    a=.70; x,z=2.95,Z1+7.0; s.h['voiture']=[x,z,a]; s.boite((x,.52,z),(.80,.36,2.08),a,alb=.06,vu=0); s.boite((x-.10*math.sin(a),1.08,z-.10*math.cos(a)),(.62,.26,1.05),a,alb=.06,vu=0)
-    s.h['tubes']=[dict(x=-5.95,y=7.08,r=.095,z0=-1.2,z1=Z1+.6),dict(x=-5.66,y=7.13,r=.045,z0=-1.2,z1=Z1+.6),dict(x=5.86,y=7.10,w=.42,h=.07,z0=-1.2,z1=Z1+.6)]
+    a=.70; x,z=3.35,Z1+7.0; s.h['voiture']=[x,z,a]; s.boite((x,.52,z),(.80,.36,2.08),a,alb=.06,vu=0); s.boite((x-.10*math.sin(a),1.08,z-.10*math.cos(a)),(.62,.26,1.05),a,alb=.06,vu=0)
+    s.h['tubes']=[dict(x=-5.55,y=7.02,r=.095,z0=-1.2,z1=Z1+.6),dict(x=-5.28,y=7.07,r=.045,z0=-1.2,z1=Z1+.6),dict(x=5.45,y=7.05,w=.42,h=.07,z0=-1.2,z1=Z1+.6)]
     s.etoile((0,3.7,Z1),Xp,Yp,Zp,(0,-.55,1)); return s
 
 def puits():
     s=Salle('puits'); s.salle(13,24,-.9,-34,ds=8,dp=4,dm=5,etp=1)
     for i in range(8):
         z=-3.2-4.3*i
-        for q in(-1,1): s.boite((q*12.3,12,z),(.7,12,.22),sauf=(4,5),d=4)
+        for q in(-1,1): s.boite((q*12.15,12,z),(.85,12,.26),sauf=(4,5),d=4); s.boite((q*11.55,12,z),(.25,12,.12),sauf=(4,5),d=4)   # lames à deux épaisseurs
     for y in(7.2,15.2):
-        for q in(-1,1): s.boite((q*11.9,y,-17.45),(1.1,.22,16.55),sauf=(1 if q<0 else 2,),d=4)
+        for q in(-1,1): s.boite((q*11.9,y,-17.45),(1.1,.16,16.55),sauf=(1 if q<0 else 2,),d=4); s.boite((q*10.86,y+.02,-17.45),(.07,.30,16.55),sauf=(0,3),d=4)
     # l'escalier qui longe le mur de gauche jusqu'à la première coursive
     for i in range(20): s.boite((-9.9,.18*(i+1),-6.6-.62*i),(.9,.18*(i+1),.31),sauf=(3,5),d=7)
     s.boite((9.6,.5,-27),(1.5,.5,1.5),.3,sauf=(5,)); s.boite((8.2,.3,-24.2),(1.0,.3,1.0),-.2,sauf=(5,))
-    s.ecran('mikail',-6.3,-4.6,math.pi+.52-1.04,6.0,3.375); s.ecran('adem',6.3,-4.6,math.pi+.52,6.0,3.375)
-    s.etoile((0,24,-17.5),Xp,(0,0,-1),(0,-1,0),(.05,-1,.03),1.05,1.6); return s
+    s.ecran('mikail',-6.3,-4.6,math.pi+.52-1.04,round(3.5*RATIO['ndrangetha'],3),3.5); s.ecran('adem',6.3,-4.6,math.pi+.52,6.0,3.375)
+    s.h['rails']=[dict(x=q*10.86,y=y+.30,z0=-1.0,z1=-33.9) for y in(7.2,15.2) for q in(-1,1)]
+    # l'étoile du plafond se lit à l'endroit quand on monte vers elle
+    s.etoile((0,24,-17.5),Xp,(0,0,1),(0,-1,0),(.05,-1,.03),1.05,1.6); return s
 
 def atelier():
-    s=Salle('atelier'); Z1=-169.5; s.salle(8,6,-.9,Z1,ds=7,dp=4,dm=5,etf=1); z=-5.
+    s=Salle('atelier'); Z1=-127.; s.salle(8,6,-.9,Z1,ds=7,dp=4,dm=5,etf=1); z=-5.; L=(-.9-Z1)/2; M=(-.9+Z1)/2
     while z>Z1+2:
-        for q in(-1,1): s.colonne(q*5.7,z,.5,0,6)
+        for q in(-1,1): s.colonne(q*5.9,z,.46,0,5.62); s.boite((q*5.9,5.36,z),(.66,.10,.66),d=6); s.boite((q*5.9,.09,z),(.62,.09,.62),sauf=(5,),d=6)   # chapiteau et socle
         z-=8.5
     z=-3.
-    while z>Z1+1: s.boite((0,5.72,z),(8,.28,.11),sauf=(1,2,4),d=3.4); z-=2.125
-    s.ecran('campagne',2.0,-19,-.42,6.6,3.7125)
-    s.lum.append(dict(x=-2.6,y=1.75,z=-22,r=.5,w=5.2,h=2.7,id='stills'))
-    for i in range(3): s.ecran(f'still{i}',-3.9+1.35*i,-21.2-1.05*i,.62,1.5,2.6667,.42,.2,lum=1)
-    s.ecran('vfx',-2.0,-37,.42,6.6,3.7125)
-    s.lum.append(dict(x=1.6,y=2.2,z=-54.4,r=-.62,w=8.6,h=1.1,id='montage'))
-    for i in range(7): s.ecran(f'plan{i}',4.4-.98*i,-50.6-1.28*i,-.62,1.92,1.08,1.45+.0*i,.14,False,lum=3)
-    for i,(x,z,r) in enumerate([(-3.5,-73,.40),(0,-74.3,0),(3.5,-73,-.40)]): s.ecran(f'univers{i}',x,z,r,3.1,3.875,.3)
-    s.ecran('tournage',2.0,-91,-.42,6.6,3.7125)
-    # le déroulé : six écrans alignés, un par étape. Chacun reprend le canal de lumière d'un écran de l'entrée, trop loin pour se mélanger
-    et=[-111.25-8.5*i for i in range(6)]; s.h['etapes']=et; s.h['alt']=[]
-    for i,z in enumerate(et):
-        s.h['alt'].append(dict(lum=i,x=2.75,y=2.05,z=z,r=-.42,w=5.6,h=3.15,id=f'etape{i+1}'))
-        if i<5: s.ecran(f'etape{i+1}',2.75,z,-.42,5.6,3.15,.48,lum=i)
-    c,q=math.cos(-.42),math.sin(-.42)
-    for k,(a,w,h) in enumerate([(-1.41,2.76,1.5525),(.946,1.5525,1.5525),(2.36,.8733,1.5525)]): s.ecran(f'format{k}',2.75+a*c,et[5]-a*q,-.42,w,h,.85,lum=5)
+    while z>Z1+1: s.boite((0,5.74,z),(8,.26,.10),sauf=(1,2,4),d=3.4); z-=2.125
+    for q in(-1,1): s.boite((q*7.86,.24,M),(.14,.24,L),sauf=(0,3,5,2 if q>0 else 1),d=4)
+    # trois mises en scène, une travée libre pour passer à côté de chacune
+    s.ecran('campagne',3.15,-19,-.42,6.6,3.7125)
+    s.lum.append(dict(x=-3.75,y=1.72,z=-22.4,r=.56,w=5.0,h=2.2,id='stills'))
+    for i in range(3): s.ecran(f'still{i}',-5.20+1.46*i,-21.6-.92*i,.56,1.64,2.05,.62,.16,lum=1)
+    s.ecran('vfx',-2.75,-37,.42,round(4.05*RATIO['crame'],3),4.05)
+    s.ecran('autour',2.9,-55,-.42,round(4.05*RATIO['ndrangetha'],3),4.05)
+    s.h['etapes']=[-75.-6.6*i for i in range(6)]
     s.h['tubes']=[dict(x=-4.55,y=5.04,r=.27,z0=-1.2,z1=Z1+.6),dict(x=4.62,y=5.30,w=.46,h=.07,z0=-1.2,z1=Z1+.6),dict(x=4.10,y=5.32,r=.05,z0=-1.2,z1=Z1+.6)]
-    s.etoile((0,3.0,Z1),Xp,Yp,Zp,(0,-.095,1),.78); return s
+    s.etoile((0,3.0,Z1),Xp,Yp,Zp,(0,-.12,1),.78); return s
 
+ORDRE=['oakley','beymen-ski','beymen','loewe','tea-storm','wz','bellodallas','crame','ndrangetha','killcam','back','demandeashh','jamaiquaine']
 def rotonde():
     n=13; R=17.; H=9.; s=Salle('rotonde',R=R,Y=H,X=R,Z0=R,Z1=-R); a0=2*math.pi/n; dem=R*math.tan(a0/2)
     s.plan((0,1,0),H,et=1); s.plan((0,-1,0),0,.10); s.quad((-R-1,0,R+1),(2*R+2,0,0),(0,0,-2*R-2),(0,1,0),8,'sol'); s.quad((-R-1,H,R+1),(2*R+2,0,0),(0,0,-2*R-2),(0,-1,0),5,'perce','plafond')
     for i in range(n):
         a=i*a0; nx,nz=math.sin(a),-math.cos(a); s.plan((nx,0,nz),R); t=(math.cos(a),0,math.sin(a)); p=(nx*R,0,nz*R)
         s.quad(V(p,K(t,-dem)),K(t,2*dem),(0,H,0),(-nx,0,-nz),6)
-        b=a+a0/2; r2=R/math.cos(a0/2); q=r2-1.35; s.boite((math.sin(b)*q,H/2,-math.cos(b)*q),(.32,H/2,1.35),-b,sauf=(3,4,5),d=6)
-        s.ecran(f'p{i}',nx*(R-1.05),nz*(R-1.05),-a,6.4,3.6,.5,.34)
+        b=a+a0/2; r2=R/math.cos(a0/2); q=r2-1.35; s.boite((math.sin(b)*q,H/2,-math.cos(b)*q),(.32,H/2,1.35),-b,sauf=(3,4,5),d=6); q2=r2-2.95; s.boite((math.sin(b)*q2,H/2,-math.cos(b)*q2),(.15,H/2,.26),-b,sauf=(3,4,5),d=6)
+        s.boite((nx*(R-.55),5.55,nz*(R-.55)),(dem-.45,.12,.5),-a,sauf=(1,2,3),d=5)                                              # une tablette de béton au-dessus de chaque film
+        r=RATIO.get(ORDRE[i],16/9); h=3.6 if r>1.6 else 3.95 if r>1 else 4.3; s.ecran(f'p{i}',nx*(R-1.05),nz*(R-1.05),-a,round(h*r,3),h,.5,.34)
     s.etoile((0,H,0),Xp,(0,0,-1),(0,-1,0),(0,-1,0),.62,.8); s.h['n']=n; return s
 
 def galerie():
