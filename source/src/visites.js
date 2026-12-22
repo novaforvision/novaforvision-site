@@ -49,7 +49,7 @@ export async function accueil() {
   V.calme = (t, X) => { const c = (t0, l) => doux(borne(Math.abs(t - t0) / l)); return Math.min(X.ouvre < 6 ? 0 : borne((X.ouvre - 6) / 2.5), c(1.3, .8) , c(tC, .9), t > q(3.9) && t < q(5.6) ? 0 : 1, t >= q(5.6) ? doux(borne((t - q(5.9)) / .8)) : 1, t > q(3.2) && t <= q(3.9) ? 1 - doux((t - q(3.2)) / .7) : 1); };
   const blanc = new THREE.Vector3(1, .97, .92), teinte = blanc.clone(), cible = new THREE.Vector3(); let imF = 0, cour = null;
   V.maj = (t, X) => {
-    ent.F.uPx.value = vue.dpr; ent.maj(t, X.ouvre, X.cam.position.z, X.poudre); eN.forEach((s, i) => eclaireMot(N, i, pres(t, T0 + DT * i, .7, .5), .62));
+    ent.F.uPx.value = vue.dpr; ent.maj(t, X.ouvre, X.cam.position.z, X.poudre, X); eN.forEach((s, i) => eclaireMot(N, i, pres(t, T0 + DT * i, .7, .5), .62));
     // l'étoile du fond : blanche et calme pour un nom, remplie par le film quand on a les images
     const R = V.roue, dans = borne((t - tE + .5) / .4) * (1 - borne((t - tF - .35) / .5)), id = V.clients && dans > .02 ? V.clients[((Math.round(R.u) % R.n) + R.n) % R.n] : null, f = id ? boucle(id) : null, mf = N.fond.material.uniforms;
     if (f) { f.image(); if (cour !== f) { if (cour) cour.pause(); cour = f; } if (!X.fixe) f.joue(); mf.tFilm.value = f.tex.value; mf.uCadre.value.copy(f.cadre.value); const c = f.cadre.value, ra = f.ratio || 16 / 9; if (ra < 16 / 9) { const k = c.w * ra / (16 / 9); mf.uCadre.value.set(c.x, c.y + (c.w - k) * .5, c.z, k); } } else if (cour && imF < .02) { cour.pause(); cour = null; }
