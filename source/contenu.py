@@ -1,6 +1,6 @@
 # Écrit les pages (FR et EN) à partir d'un seul contenu, et src/projets.json pour le lieu 3D.
 import json,re,os,html
-V4='tetes/'; VER='15'; S='site/' if os.path.isdir('site') else '../'
+V4='tetes/'; VER='18'; S='site/' if os.path.isdir('site') else '../'
 L=lambda fr,en:dict(fr=fr,en=en)
 IA,CL=L('Campagne IA','AI campaign'),L('Clip','Music video')
 sk=lambda n:[f'media/beymen-ski/{i:02d}' for i in range(1,n+1)]

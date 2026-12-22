@@ -32,7 +32,7 @@ float rayA(vec3 p){ if(p.z<0.) return 0.; float k=-SA.z/(p.z-SA.z); vec2 q=mix(S
 // lumière qui entre par l'étoile de la salle
 float rayB(vec3 p){ float h=dot(p-uEO,uEN); if(h<0.) return 0.; float s=h/dot(uDB,uEN); vec3 q=p-uDB*s-uEO; vec2 e=vec2(dot(q,uEX),dot(q,uEY))/uEe; float w=.02+uFlou*s/uEe;
   #ifdef PLUIE
-  return mix(fuite(e,w),fuite(vec2(e.x,-e.y),w),smoothstep(1.,12.,h));
+  float k=smoothstep(1.,12.,h); if(k<=0.) return fuite(e,w); if(k>=1.) return fuite(vec2(e.x,-e.y),w); return mix(fuite(e,w),fuite(vec2(e.x,-e.y),w),k);
   #else
   return fuite(e,w);
   #endif
@@ -149,7 +149,7 @@ export const sol = (n, o) => commun(n, o) + lumieres + /* glsl */`
 uniform sampler2D tMir,tMots; uniform mat4 uMir; uniform vec4 uMot[NM]; uniform vec2 uMotR[NM]; uniform float uEau;
 // ronds dans l'eau
 vec2 ondes(vec2 p,float cel,float dens,float vit){ vec2 s=vec2(0.); vec2 id=floor(p/cel); for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){ vec2 c=id+vec2(float(x),float(y)); vec2 h=alea2(c); float ph=uT*vit+h.x*13.7+h.y*5.3; float k=floor(ph); vec2 r=alea2(c+k*17.13); if(r.x>dens) continue; vec2 o=(c+.15+.7*alea2(c+k*3.71+5.))*cel; float f=fract(ph); vec2 e=p-o; float d=length(e)+1e-4; float R=f*cel*.95; float w=(d-R)/(.018+.02*f); s+=e/d*sin(w*2.2)*exp(-w*w*.55)*(1.-f)*(1.-f); } return s; }
-uniform float uHm; uniform vec2 uMotE[NM];
+uniform float uHm; uniform vec2 uMotE[NM]; uniform sampler2D tOndes;
 void main(){ vec3 g=vec3(0.,1.,0.); vec2 u=vP.xz*vec2(1.,-1.);
   #ifdef ENTREE
   float dedans=step(vP.z,-.9);
@@ -168,9 +168,9 @@ void main(){ vec3 g=vec3(0.,1.,0.); vec2 u=vP.xz*vec2(1.,-1.);
   vec2 mn=(t.ba-.5)*2.; float k=1.5*exp(-loin*.05)*(1.-.96*fl); vec3 n=normalize(vec3(mn.x*k,1.,-mn.y*k)); n=normalize(n+vec3(sin(vP.x*1.7+uT*.6+sin(vP.z*2.1)),0.,cos(vP.z*1.9-uT*.5))*.0014*fl);
   vec2 on=vec2(0.);
   #ifdef PLUIE
-  float pm=smoothstep(-1.2,.3,large((vP.xz-uEO.xz)*vec2(1.,-1.)/uEe)*uEe); on=(ondes(vP.xz,.30,.85,1.7)+ondes(vP.xz+7.3,.19,.8,2.3)*.7)*pm*.060; on+=ondes(vP.xz*.9+3.1,.7,.12,.9)*.014;
+  float pm=smoothstep(-1.2,.3,large((vP.xz-uEO.xz)*vec2(1.,-1.)/uEe)*uEe); if(pm>.002){ on=(texture2D(tOndes,vP.xz/4.8).xy+texture2D(tOndes,vP.xz/3.04+.37).zw*.7)*pm*.060; } if(loin<34.) on+=ondes(vP.xz*.9+3.1,.7,.12,.9)*.014;
   #else
-  on=ondes(vP.xz,1.7,.07,.5)*.030*fl;
+  if(fl>.004) on=ondes(vP.xz,1.7,.07,.5)*.030*fl;
   #endif
   on*=exp(-loin*.06); n=normalize(n+vec3(on.x,0.,on.y));
   vec3 al=vec3(.060,.0585,.056)*pow(t.r/.55,2.2)*mix(.82,1.18,z.r)*mix(.88,1.12,h.x)*mix(1.,.70,mo); al=mix(al,vec3(.40,.395,.38)*(.62+.6*us),mot); al*=mix(1.,.58,fl)*(1.-.8*jo);
@@ -234,14 +234,18 @@ attribute vec3 ou,h; uniform float uH; varying vec3 vC; varying vec2 vQ; varying
 export const eclatF = `precision highp float; varying vec3 vC; varying vec2 vQ; varying float vF; void main(){ vec2 q=vec2(vQ.x,(vQ.y+1.)*.5); float r=length(vec2(q.x,q.y*1.2)); float a=exp(-pow((r-.55-.3*vF)/.16,2.))*smoothstep(0.,.2,q.y)+.6*exp(-dot(q,q)*9.); gl_FragColor=vec4(vC*a,1.); }`;
 /* ---------- l'air : rayons et brume calculés à part, à mi-définition, puis lissés ---------- */
 export const volume = (n, o) => commun(n, o) + /* glsl */`
-precision highp sampler3D; uniform sampler2D uProf; uniform sampler3D tFum; uniform mat4 uInv; uniform vec3 uOeil; uniform int uPas; uniform float uImg; varying vec2 u;
+precision highp sampler3D; uniform sampler2D uProf;
+#define BX 7.6
+#define BY 3.2
+ uniform sampler3D tFum; uniform mat4 uInv; uniform vec3 uOeil; uniform int uPas; uniform float uImg; varying vec2 u;
 // une vraie fumée : trois tailles de volutes qui glissent l'une dans l'autre
 float fumee(vec3 p){ vec3 q=p*vec3(.075,.095,.075)+vec3(uT*.006,-uT*.004,uT*.005); float a=texture(tFum,q).r, b=texture(tFum,q*2.6+vec3(.31,uT*.012,.17)).r, c=texture(tFum,q*6.7+vec3(-uT*.02,.4,.2)).r; return clamp((a*.56+b*.30+c*.14-.30)*2.6,.06,1.7); }
 void main(){ float z=texture2D(uProf,u).r; vec4 w=uInv*vec4(vec3(u,z)*2.-1.,1.); vec3 P=w.xyz/w.w, ro=uOeil, rd=P-ro; float t=length(rd); rd/=t; vec2 fc=gl_FragCoord.xy; float j=fract(ign(fc)+uImg*.618034), N=float(uPas); vec3 c=vec3(0.);
   #ifdef ENTREE
-  if(ro.z>-.5&&uOuv>0.){ float e=t; if(rd.z<0.) e=min(e,max(ro.z,0.)/-rd.z); float s=min(e,34.)/N, a=0.; for(int i=0;i<64;i++){ if(i>=uPas)break; vec3 p=ro+rd*(float(i)+j)*s; a+=rayA(p)*fumee(p); } c+=uBlanc*a*s*.0125; }
+  if(ro.z>-.5&&uOuv>0.){ float e=t; if(rd.z<0.) e=min(e,max(ro.z,0.)/-rd.z); float s=min(e,34.)/N, a=0.; for(int i=0;i<64;i++){ if(i>=uPas)break; vec3 p=ro+rd*(float(i)+j)*s; float ra=rayA(p); if(ra>.0004) a+=ra*fumee(p); } c+=uBlanc*a*s*.0125; }
   #endif
   if(uFais>0.&&uCS.x+uCS.y+uCS.z>.006){ float h0=dot(ro-uEO,uEN), dv=dot(rd,uEN), b=0., e=min(t,70.); if(abs(dv)>1e-4){ float t0=-h0/dv, t1=(uPortee-h0)/dv; b=max(b,min(t0,t1)); e=min(e,max(t0,t1)); } else if(h0>uPortee) e=-1.;
-    if(b<e){ float s=(e-b)/N, a=0.; for(int i=0;i<64;i++){ if(i>=uPas)break; float l=b+(float(i)+j)*s; vec3 p=ro+rd*l; float h=dot(p-uEO,uEN); a+=rayB(p)*fumee(p)*(1.-smoothstep(uPortee*.25,uPortee,h))*(1.-uBras*smoothstep(1.6,4.6,abs(dot(p-uEO,uEX))/uEe))*smoothstep(.4,3.4,l); } c+=uCS*a*s*uFais; } }
+    { float cd=1./dot(uDB,uEN); vec3 o=ro-uEO; vec2 a0=vec2(dot(o,uEX)-dot(uDB,uEX)*h0*cd,dot(o,uEY)-dot(uDB,uEY)*h0*cd)/uEe, a1=vec2(dot(rd,uEX)-dot(uDB,uEX)*dv*cd,dot(rd,uEY)-dot(uDB,uEY)*dv*cd)/uEe; a1+=vec2(lessThan(abs(a1),vec2(1e-5)))*2e-5; vec2 m1=(-vec2(BX,BY)-a0)/a1, m2=(vec2(BX,BY)-a0)/a1, lo=min(m1,m2), hi=max(m1,m2); b=max(b,max(lo.x,lo.y)); e=min(e,min(hi.x,hi.y)); }
+    if(b<e){ float M=clamp(ceil((e-b)/.8)+5.,6.,N*.7), s=(e-b)/M, a=0.; int nb=int(M); for(int i=0;i<64;i++){ if(i>=nb)break; float l=b+(float(i)+j)*s; vec3 p=ro+rd*l; float ra=rayB(p); if(ra<.004) continue; float h=dot(p-uEO,uEN); a+=ra*fumee(p)*(1.-smoothstep(uPortee*.25,uPortee,h))*(1.-uBras*smoothstep(1.6,4.6,abs(dot(p-uEO,uEX))/uEe))*smoothstep(.4,3.4,l); } c+=uCS*a*s*uFais; } }
   for(int k=0;k<NSP;k++){ if(uSpots[k].w<.002) continue; vec3 q=ro-uSpots[k].xyz; float a=dot(rd.xz,rd.xz), b=dot(q.xz,rd.xz), h=sqrt(max(dot(q.xz,q.xz)-b*b/max(a,1e-4),0.)); if(h>3.) continue; float m=-b/max(a,1e-4), W=3./sqrt(max(a,1e-4)), e=max(m-W,0.), f=min(m+W,t); if(f<=e) continue; float s=(f-e)/14., r=0.; for(int i=0;i<14;i++){ vec3 p=ro+rd*(e+(float(i)+j)*s); vec3 S=uSpots[k].xyz-p; float d=length(S); r+=smoothstep(.885,.955,S.y/d)*fumee(p)/(1.2+d*d*.22); } c+=vec3(1.,.95,.87)*r*s*uSpots[k].w*.026; }
   gl_FragColor=vec4(c,t); }`;
