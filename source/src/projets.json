@@ -1,0 +1,275 @@
+{
+"oakley": {
+"t": "Oakley × Meta",
+"mot": "OAKLEY",
+"cat": 1,
+"meta": {
+"fr": "Campagne IA",
+"en": "AI campaign"
+},
+"artiste": null,
+"film": "media/oakley/film.mp4",
+"aff": "media/oakley/film.jpg",
+"dur": 28.75,
+"boucle": "media/boucles/oakley.mp4",
+"pause": "media/boucles/oakley.jpg",
+"im": [
+"media/oakley/400mm-subject.jpg",
+"media/oakley/macro-prizm-led.jpg",
+"media/oakley/rain-world-onevision.jpg",
+"media/oakley/unettes-sable-logo.jpg",
+"media/oakley/end-oakley-meta.jpg"
+],
+"paires": []
+},
+"beymen-ski": {
+"t": "Beymen Ski",
+"mot": "BEYMEN SKI",
+"cat": 1,
+"meta": {
+"fr": "Campagne",
+"en": "Campaign"
+},
+"artiste": null,
+"film": "media/beymen-ski/film.mp4",
+"aff": "media/beymen-ski/film.jpg",
+"dur": 48.38,
+"boucle": "media/boucles/beymen-ski.mp4",
+"pause": "media/boucles/beymen-ski.jpg",
+"im": [
+"media/beymen-ski/03-1920.jpg",
+"media/beymen-ski/01-1920.jpg",
+"media/beymen-ski/05-1920.jpg",
+"media/beymen-ski/04-1920.jpg",
+"media/beymen-ski/07-1920.jpg",
+"media/beymen-ski/02-1920.jpg",
+"media/beymen-ski/06-1920.jpg",
+"media/beymen-ski/08-1920.jpg",
+"media/beymen-ski/10-1920.jpg",
+"media/beymen-ski/09-1920.jpg",
+"media/beymen-ski/11-1920.jpg"
+],
+"paires": []
+},
+"beymen": {
+"t": "Beymen Home & Decor",
+"mot": "BEYMEN HOME",
+"cat": 1,
+"meta": {
+"fr": "Campagne",
+"en": "Campaign"
+},
+"artiste": null,
+"film": "media/beymen/film.mp4",
+"aff": "media/beymen/film.jpg",
+"dur": 27.75,
+"boucle": "media/boucles/beymen.mp4",
+"pause": "media/boucles/beymen.jpg",
+"im": [
+"media/beymen/01-1920.jpg",
+"media/beymen/02-1920.jpg",
+"media/beymen/03-1920.jpg",
+"media/beymen/04-1920.jpg",
+"media/beymen/05-1920.jpg",
+"media/beymen/06-1920.jpg",
+"media/beymen/07-1920.jpg",
+"media/beymen/08-1920.jpg",
+"media/beymen/09-1920.jpg",
+"media/beymen/10-1920.jpg",
+"media/beymen/11-1920.jpg",
+"media/beymen/12-1920.jpg"
+],
+"paires": []
+},
+"loewe": {
+"t": "LOEWE",
+"mot": "LOEWE",
+"cat": 1,
+"meta": {
+"fr": "Campagne IA",
+"en": "AI campaign"
+},
+"artiste": null,
+"film": "media/loewe/film.mp4",
+"aff": "media/loewe/film.jpg",
+"dur": 5.05,
+"boucle": "media/boucles/loewe.mp4",
+"pause": "media/boucles/loewe.jpg",
+"im": [
+"media/loewe/01-1920.jpg",
+"media/loewe/02-1920.jpg",
+"media/loewe/03-1920.jpg",
+"media/loewe/04-1920.jpg",
+"media/loewe/05-1920.jpg"
+],
+"paires": []
+},
+"tea-storm": {
+"t": "Tea Storm",
+"mot": "TEA STORM",
+"cat": 1,
+"meta": {
+"fr": "Campagne IA",
+"en": "AI campaign"
+},
+"artiste": null,
+"film": null,
+"aff": "assets/teastorm/03-1600.jpg",
+"dur": null,
+"boucle": "media/boucles/tea-storm.mp4",
+"pause": "media/boucles/tea-storm.jpg",
+"im": [
+"assets/teastorm/00-2400.jpg",
+"assets/teastorm/01-1600.jpg",
+"assets/teastorm/02-1600.jpg",
+"assets/teastorm/03-1600.jpg",
+"assets/teastorm/04-1600.jpg",
+"assets/teastorm/05-1600.jpg",
+"assets/teastorm/06-1600.jpg",
+"assets/teastorm/07-1600.jpg",
+"assets/teastorm/08-1600.jpg",
+"assets/teastorm/09-1600.jpg"
+],
+"paires": []
+},
+"wz": {
+"t": "#2",
+"mot": "#2",
+"cat": 0,
+"meta": {
+"fr": "Teaser IA",
+"en": "AI teaser"
+},
+"artiste": "WZ",
+"film": "media/full/wz.mp4",
+"aff": "media/poster/wz.jpg",
+"dur": 26.3,
+"boucle": "media/boucles/wz.mp4",
+"pause": "media/boucles/wz.jpg",
+"im": [],
+"paires": []
+},
+"bellodallas": {
+"t": "ZORO",
+"mot": "ZORO",
+"cat": 0,
+"meta": {
+"fr": "Clip",
+"en": "Music video"
+},
+"artiste": "Bello & Dallas",
+"film": "media/full/bellodallas.mp4",
+"aff": "media/poster/bellodallas.jpg",
+"dur": 13.44,
+"boucle": "media/boucles/bellodallas.mp4",
+"pause": "media/boucles/bellodallas.jpg",
+"im": [],
+"paires": []
+},
+"crame": {
+"t": "CRAMÉ",
+"mot": "CRAMÉ",
+"cat": 0,
+"meta": {
+"fr": "Clip",
+"en": "Music video"
+},
+"artiste": "RR",
+"film": "media/full/crame.mp4",
+"aff": "media/poster/crame.jpg",
+"dur": 38.08,
+"boucle": "media/boucles/crame.mp4",
+"pause": "media/boucles/crame.jpg",
+"im": [],
+"paires": [
+"feu",
+"police",
+"pont"
+]
+},
+"ndrangetha": {
+"t": "NDRANGETHA",
+"mot": "THABITI",
+"cat": 0,
+"meta": {
+"fr": "Clip",
+"en": "Music video"
+},
+"artiste": "Thabiti",
+"film": "media/full/ndrangetha.mp4",
+"aff": "media/poster/ndrangetha.jpg",
+"dur": 35.0,
+"boucle": "media/boucles/ndrangetha.mp4",
+"pause": "media/boucles/ndrangetha.jpg",
+"im": [],
+"paires": []
+},
+"killcam": {
+"t": "KILLCAM",
+"mot": "KILLCAM",
+"cat": 0,
+"meta": {
+"fr": "Clip",
+"en": "Music video"
+},
+"artiste": "King Kifla",
+"film": "media/full/killcam.mp4",
+"aff": "media/poster/killcam.jpg",
+"dur": 29.8,
+"boucle": "media/boucles/killcam.mp4",
+"pause": "media/boucles/killcam.jpg",
+"im": [],
+"paires": []
+},
+"back": {
+"t": "BACK",
+"mot": "BACK",
+"cat": 0,
+"meta": {
+"fr": "Clip",
+"en": "Music video"
+},
+"artiste": "LP2.0",
+"film": "media/full/back.mp4",
+"aff": "media/poster/back.jpg",
+"dur": 22.95,
+"boucle": "media/boucles/back.mp4",
+"pause": "media/boucles/back.jpg",
+"im": [],
+"paires": []
+},
+"demandeashh": {
+"t": "DEMANDEASHH",
+"mot": "SHEU",
+"cat": 0,
+"meta": {
+"fr": "Teaser IA",
+"en": "AI teaser"
+},
+"artiste": "Sheu",
+"film": "media/full/demandeashh.mp4",
+"aff": "media/poster/demandeashh.jpg",
+"dur": 33.28,
+"boucle": "media/boucles/demandeashh.mp4",
+"pause": "media/boucles/demandeashh.jpg",
+"im": [],
+"paires": []
+},
+"jamaiquaine": {
+"t": "JAMAÏQUAINE IS DEAD",
+"mot": "LP KILLER",
+"cat": 0,
+"meta": {
+"fr": "Clip",
+"en": "Music video"
+},
+"artiste": "LP Killer",
+"film": "media/full/jamaiquaine.mp4",
+"aff": "media/poster/jamaiquaine.jpg",
+"dur": 33.69,
+"boucle": "media/boucles/jamaiquaine.mp4",
+"pause": "media/boucles/jamaiquaine.jpg",
+"im": [],
+"paires": []
+}
+}
