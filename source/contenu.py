@@ -1,6 +1,6 @@
 # Écrit les pages (FR et EN) à partir d'un seul contenu, et src/projets.json pour le lieu 3D.
 import json,re,os,html
-V4='tetes/'; VER='18'; S='site/' if os.path.isdir('site') else '../'
+V4='tetes/'; VER='19'; S='site/' if os.path.isdir('site') else '../'
 L=lambda fr,en:dict(fr=fr,en=en)
 IA,CL=L('Campagne IA','AI campaign'),L('Clip','Music video')
 sk=lambda n:[f'media/beymen-ski/{i:02d}' for i in range(1,n+1)]
@@ -11,7 +11,10 @@ P=[
  dict(id='beymen',t='Beymen Home & Decor',mot='BEYMEN HOME',cat=1,court=L('Campagne','Campaign'),type=L('Campagne · Film IA et stills','Campaign · AI film and stills'),client='Beymen.com',role=L('Création IA, blocking 3D, montage et motion design du logo','AI creation, 3D blocking, editing and logo motion design'),liv=L('Film long et 3 films courts en 16:9, 1:1 et 9:16, 12 stills','Long film and 3 short films in 16:9, 1:1 and 9:16, 12 stills'),dur=27.75,film='media/beymen/film.mp4',aff='media/beymen/film.jpg',im=[f'media/beymen/{i:02d}-1920.jpg' for i in range(1,13)]),
  dict(id='loewe',t='LOEWE',mot='LOEWE',cat=1,court=IA,type=L('Spec ad · Stills et film IA','Spec ad · AI stills and film'),role=L('Création IA, stills et film','AI creation, stills and film'),liv=L('5 stills 16:9, film 16:9','5 stills 16:9, 16:9 film'),dur=5.05,film='media/loewe/film.mp4',aff='media/loewe/film.jpg',im=[f'media/loewe/{i:02d}-1920.jpg' for i in range(1,6)]),
  dict(id='tea-storm',t='Tea Storm',mot='TEA STORM',cat=1,court=IA,type=L('Spec ad · Stills IA','Spec ad · AI stills'),marque='Louis Vuitton',role=L('Stills IA','AI stills'),liv=L('10 stills 16:9','10 stills, 16:9'),aff='assets/teastorm/03-1600.jpg',im=['assets/teastorm/00-2400.jpg']+[f'assets/teastorm/{i:02d}-1600.jpg' for i in range(1,10)]),
- dict(id='wz',t='#2',mot='#2',cat=0,artiste='WZ',court=L('Teaser IA','AI teaser'),type=L('Teaser IA','AI teaser'),role=L('Teaser IA','AI teaser'),real='Lyra Film × NOVA',dur=26.3,film='media/full/wz.mp4',aff='media/poster/wz.jpg'),
+ dict(id='nounou',t='NOUNOU',mot='NOUNOU',cat=0,artiste='Gambino La MG',court=CL,type=CL,role=L('VFX, IA et SFX','VFX, AI and SFX'),real='Lyra Film',dur=25.28,film='media/full/nounou.mp4',aff='media/poster/nounou.jpg',ig='https://www.instagram.com/reel/DhGYZl0MMhh/'),
+ # le clip a pris la place du teaser le 22/12/2026 (fichiers du teaser : media/full/wz.mp4, media/poster/wz.jpg). fic : nom des fichiers quand il n'est pas celui de l'adresse
+ dict(id='wz',fic='lvev2',t='LVEV #2',mot='LVEV #2',cat=0,artiste='WZ',court=CL,type=CL,role=L('Montage, VFX, IA et SFX','Editing, VFX, AI and SFX'),real='Lyra Film',dur=36.17,film='media/full/lvev2.mp4',aff='media/poster/lvev2.jpg',ig='https://www.instagram.com/reel/DgiN67sN5GN/'),
+ dict(id='deuss',t='9QUATRO',mot='9QUATRO',cat=0,artiste='Deuss',court=CL,type=CL,role=L('VFX','VFX'),real='Flux Recorder',dur=40.28,film='media/full/deuss.mp4',aff='media/poster/deuss.jpg',ig='https://www.instagram.com/reel/DgxqJkaNMWh/'),
  dict(id='bellodallas',t='ZORO',mot='ZORO',cat=0,artiste='Bello & Dallas',court=CL,type=CL,role=L('VFX','VFX'),real='Kespey',dur=13.44,film='media/full/bellodallas.mp4',aff='media/poster/bellodallas.jpg'),
  dict(id='crame',t='CRAMÉ',mot='CRAMÉ',cat=0,artiste='RR',court=CL,type=CL,role=L('Montage, VFX, IA et SFX','Editing, VFX, AI and SFX'),real='Lyra Film',dur=38.08,film='media/full/crame.mp4',aff='media/poster/crame.jpg',paires=['feu','police','pont']),
  dict(id='ndrangetha',t='NDRANGETHA',mot='THABITI',cat=0,artiste='Thabiti',court=CL,type=CL,role=L('Montage, VFX, IA et SFX','Editing, VFX, AI and SFX'),real='Lyra Film',dur=35.0,film='media/full/ndrangetha.mp4',aff='media/poster/ndrangetha.jpg',ig='https://www.instagram.com/reel/Dcyn_7qtQiD/'),
@@ -21,7 +24,7 @@ P=[
  dict(id='jamaiquaine',t='JAMAÏQUAINE IS DEAD',mot='LP KILLER',cat=0,artiste='LP Killer',court=CL,type=CL,role=L('VFX','VFX'),real='Lyra Film',dur=33.69,film='media/full/jamaiquaine.mp4',aff='media/poster/jamaiquaine.jpg',ig='https://www.instagram.com/reel/DTZaV9mDPdE/'),
 ]
 BP={p['id']:p for p in P}
-CLIENTS=[('Beymen.com','beymen-ski'),('Boub’Z',0),('Bello & Dallas','bellodallas'),('Mauvais Djo',0),('La Fouine',0),('Cheu-B',0),('Oboy',0),('Ghostkillertrack',0),('Sky',0),('Miami Yacine',0),('Thabiti','ndrangetha'),('Sheu','demandeashh'),('WZ','wz'),('LP2.0','back')]
+CLIENTS=[('Beymen.com','beymen-ski'),('Boub’Z',0),('Bello & Dallas','bellodallas'),('Mauvais Djo',0),('La Fouine',0),('Cheu-B',0),('Oboy',0),('Ghostkillertrack',0),('Sky',0),('Miami Yacine',0),('Gambino La MG','nounou'),('Thabiti','ndrangetha'),('Sheu','demandeashh'),('WZ','wz'),('Deuss','deuss'),('LP2.0','back')]
 e=html.escape
 U=dict(fr=dict(accueil='',projets='projets/',services='services/',studio='studio/',contact='contact/',mentions='mentions-legales/'),en=dict(accueil='en/',projets='en/projects/',services='en/services/',studio='en/studio/',contact='en/contact/',mentions='mentions-legales/'))
 T=dict(
@@ -49,7 +52,7 @@ def main(la):
     out[pg]='\n'.join(s)
     # ---------------- projets
     pg='projets'; s=[]
-    A('intro',f'''<h1>{x("Projets","Projects")}</h1><p class="intro">{x("Cinq campagnes et huit clips ou teasers, avec les films en entier","Five campaigns and eight music videos or teasers, with the full films")}</p><p class="indice" aria-hidden="true">{x("Défilez pour tourner","Scroll to turn")}</p>''')
+    A('intro',f'''<h1>{x("Projets","Projects")}</h1><p class="intro">{x("Cinq campagnes et dix clips ou teasers, avec les films en entier","Five campaigns and ten music videos or teasers, with the full films")}</p><p class="indice" aria-hidden="true">{x("Défilez pour tourner","Scroll to turn")}</p>''')
     for p in P:
         d=[(T['client'],p.get('client')),(T['marque'],p.get('marque')),(T['artiste'],p.get('artiste')),(T['real'],p.get('real')),(T['role'],t(p['role'])),(T['liv'],t(p['liv']) if p.get('liv') else None)]
         if p.get('dur'): d.append((T['dur'],f'{round(p["dur"])} s'))
@@ -148,16 +151,17 @@ def ecrit():
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#000000">
+<script>{langue(la,b+U[au][page])}</script>
 {tete(SRC[la][page],la,b,page).replace('<meta charset="utf-8">','')}
 <link rel="preload" href="{b}polices/nova-titre.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{b}lieu/lieu.css?v={VER}">
-<script>(function(){{var d=document.documentElement,n=false;try{{n=localStorage.getItem('nova-3d')==='non'}}catch(e){{}}if(!n&&window.WebGL2RenderingContext)d.classList.add('monde');{ACC if page=="accueil" else ""}}})()</script>
+<script>(function(){{var d=document.documentElement,n=false;try{{n=localStorage.getItem('nova-3d')==='non'}}catch(e){{}}if(!n&&window.WebGL2RenderingContext)d.classList.add('monde');{(ACC if f else ACC.replace("projets/'","projects/'").replace('projets/#','projects/#')) if page=="accueil" else ""}}})()</script>
 <script defer src="{b}lieu/lieu.js?v={VER}"></script>
 </head>
 <body>
 <a class="saut" href="#page">{x("Aller au contenu","Skip to content")}</a>
 <canvas id="c" aria-hidden="true"></canvas>
-<header id="haut"><a id="logo" href="{b}{U[la]["accueil"]}" data-p="accueil"><img src="{b}assets/nova-white.svg" alt="NOVA FOR VISION" width="112" height="28"></a><nav id="nav" aria-label="{x("Menu principal","Main menu")}">{nav}<a class="langue" href="{b}{U[au][page]}" hreflang="{au}" lang="{au}">{au.upper()}</a></nav><button id="son" type="button" class="nu" data-on="{x("Couper le son","Sound off")}" data-off="{x("Mettre le son","Sound on")}">{x("Mettre le son","Sound on")}</button><button id="menu" type="button" class="nu" aria-expanded="false" aria-controls="nav" data-on="{x("Fermer","Close")}" data-off="Menu">Menu</button></header>
+<header id="haut"><a id="logo" href="{b}{U[la]["accueil"]}" data-p="accueil"><img src="{b}assets/nova-white.svg" alt="NOVA FOR VISION" width="112" height="28"></a><nav id="nav" aria-label="{x("Menu principal","Main menu")}">{nav}</nav><button id="son" type="button" class="nu" data-on="{x("Couper le son","Sound off")}" data-off="{x("Mettre le son","Sound on")}">{x("Mettre le son","Sound on")}</button><button id="menu" type="button" class="nu" aria-expanded="false" aria-controls="nav" data-on="{x("Fermer","Close")}" data-off="Menu">Menu</button></header>
 <main id="page" tabindex="-1" data-page="{page}">
 {corps}
 </main>
@@ -169,16 +173,18 @@ def ecrit():
 </html>
 '''
             os.makedirs(S+''+u,exist_ok=True); open(S+''+u+'index.html','w').write(doc)
-ACC="var m={contact:'contact/',studio:'studio/',campagnes:'projets/#oakley',projets:'projets/','clips-open':'projets/#wz','avant-apres':'projets/#images-crame',generique:'projets/'},h=location.hash.slice(1);if(m[h])location.replace(m[h]);"
+ACC="var m={contact:'contact/',studio:'studio/',campagnes:'projets/#oakley',projets:'projets/','clips-open':'projets/#wz','avant-apres':'projets/#images-crame',generique:'projets/'},h=location.hash.slice(1);if(m[h]&&!window.autre)location.replace(m[h]);"
+# la langue suit le navigateur : le premier choix entre français et anglais, l'anglais pour tous les autres. ?lang=fr ou ?lang=en force une version. Les robots (Google) lisent chaque page telle quelle
+def langue(la,vers): return "(function(){var n=navigator,l=n.languages&&n.languages.length?n.languages:[n.language||''],v=(/[?&]lang=(fr|en)\\b/.exec(location.search)||[])[1],i;if(/bot|crawl|spider|slurp|google|bing|lighthouse|inspection|facebookexternalhit/i.test(n.userAgent))return;for(i=0;!v&&i<l.length;i++)if(/^(fr|en)\\b/i.test(l[i]))v=l[i].slice(0,2).toLowerCase();if((v||'en')!=='"+la+"'){window.autre=1;location.replace('"+vers+"'+location.search+location.hash)}})()"
 def simples():
     h=open(V4+'mentions-legales/index.html').read(); m=re.search(r'<main[^>]*>([\s\S]*?)</main>',h)[1]
     m=m.replace('<article class="legal wrap">','<article class="legal">'); m=re.sub(r'\s*<p class="label">.*?</p>','',m,1).replace('<h1 class="h2">','<h1>')
-    m=re.sub(r'Pour ne pas rejouer l’intro à chaque page et garder le curseur en place, le site note deux informations dans la mémoire de session de votre navigateur\. Elles ne quittent jamais votre appareil et s’effacent','Pour ne pas rejouer l’entrée quand vous changez de langue, le site note une information dans la mémoire de session de votre navigateur. Elle ne quitte jamais votre appareil et s’efface',m)
+    m=re.sub(r'Pour ne pas rejouer l’intro à chaque page et garder le curseur en place, le site note deux informations dans la mémoire de session de votre navigateur\. Elles ne quittent jamais votre appareil et s’effacent','Pour ne pas rejouer l’entrée quand vous revenez de cette page, le site note une information dans la mémoire de session de votre navigateur. Elle ne quitte jamais votre appareil et s’efface',m)
     nav=lambda b:f'<header id="haut"><a id="logo" href="{b}"><img src="{b}assets/nova-white.svg" alt="NOVA FOR VISION" width="112" height="28"></a><nav id="nav" class="court" aria-label="Menu principal"><a href="{b}projets/">Projets</a><a href="{b}contact/">Contact</a></nav></header>'
     t=tete('mentions-legales/index.html','fr','../','mentions')
     os.makedirs(S+'mentions-legales',exist_ok=True); open(S+'mentions-legales/index.html','w').write(f'<!doctype html>\n<html lang="fr">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<meta name="theme-color" content="#050505">\n{t.replace(chr(60)+"meta charset="+chr(34)+"utf-8"+chr(34)+">","")}\n<link rel="stylesheet" href="../lieu/lieu.css?v={VER}">\n</head>\n<body>\n{nav("../")}\n<main id="page">{m}</main>\n</body>\n</html>\n')
     open(S+'404.html','w').write(f'<!doctype html>\n<html lang="fr">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<meta name="theme-color" content="#050505">\n<meta name="robots" content="noindex">\n<title>Page introuvable · NOVA FOR VISION</title>\n<link rel="icon" href="/favicon.ico">\n<link rel="stylesheet" href="/lieu/lieu.css?v={VER}">\n</head>\n<body>\n{nav("/")}\n<main id="page"><section class="a"><h1>Page introuvable</h1><p class="texte">La page demandée n’existe pas ou a changé d’adresse <span lang="en">(this page does not exist or has moved)</span></p><p class="acts"><a class="b" href="/">Revenir au site</a><a class="l" href="/en/" lang="en">English version</a></p></section></main>\n</body>\n</html>\n')
 if __name__=='__main__':
-    boucle=lambda i:f'media/entiers/{i}.mp4'
-    json.dump({p['id']:dict(t=p['t'],mot=p['mot'],cat=p['cat'],meta=p['court'],artiste=p.get('artiste'),film=p.get('film'),aff=p['aff'],dur=p.get('dur'),boucle=p['film'] if p['cat'] and p.get('film') else boucle(p['id']),pause=f'media/entiers/{p["id"]}.jpg',im=p.get('im',[]),paires=p.get('paires',[])) for p in P},open('src/projets.json','w'),ensure_ascii=False,indent=0)
+    boucle=lambda i:f'media/entiers/{i}.mp4'; fic=lambda p:p.get('fic',p['id'])
+    json.dump({p['id']:dict(t=p['t'],mot=p['mot'],cat=p['cat'],meta=p['court'],artiste=p.get('artiste'),film=p.get('film'),aff=p['aff'],dur=p.get('dur'),boucle=p['film'] if p['cat'] and p.get('film') else boucle(fic(p)),pause=f'media/entiers/{fic(p)}.jpg',im=p.get('im',[]),paires=p.get('paires',[])) for p in P},open('src/projets.json','w'),ensure_ascii=False,indent=0)
     ecrit(); simples(); print('pages écrites')

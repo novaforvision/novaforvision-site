@@ -132,20 +132,54 @@
 ],
 "paires": []
 },
-"wz": {
-"t": "#2",
-"mot": "#2",
+"nounou": {
+"t": "NOUNOU",
+"mot": "NOUNOU",
 "cat": 0,
 "meta": {
-"fr": "Teaser IA",
-"en": "AI teaser"
+"fr": "Clip",
+"en": "Music video"
+},
+"artiste": "Gambino La MG",
+"film": "media/full/nounou.mp4",
+"aff": "media/poster/nounou.jpg",
+"dur": 25.28,
+"boucle": "media/entiers/nounou.mp4",
+"pause": "media/entiers/nounou.jpg",
+"im": [],
+"paires": []
+},
+"wz": {
+"t": "LVEV #2",
+"mot": "LVEV #2",
+"cat": 0,
+"meta": {
+"fr": "Clip",
+"en": "Music video"
 },
 "artiste": "WZ",
-"film": "media/full/wz.mp4",
-"aff": "media/poster/wz.jpg",
-"dur": 26.3,
-"boucle": "media/entiers/wz.mp4",
-"pause": "media/entiers/wz.jpg",
+"film": "media/full/lvev2.mp4",
+"aff": "media/poster/lvev2.jpg",
+"dur": 36.17,
+"boucle": "media/entiers/lvev2.mp4",
+"pause": "media/entiers/lvev2.jpg",
+"im": [],
+"paires": []
+},
+"deuss": {
+"t": "9QUATRO",
+"mot": "9QUATRO",
+"cat": 0,
+"meta": {
+"fr": "Clip",
+"en": "Music video"
+},
+"artiste": "Deuss",
+"film": "media/full/deuss.mp4",
+"aff": "media/poster/deuss.jpg",
+"dur": 40.28,
+"boucle": "media/entiers/deuss.mp4",
+"pause": "media/entiers/deuss.jpg",
 "im": [],
 "paires": []
 },

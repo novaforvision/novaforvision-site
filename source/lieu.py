@@ -59,7 +59,7 @@ class Salle:
 Zp,Xp,Yp=(0,0,1),(1,0,0),(0,1,0)
 
 # format de chaque film (largeur / hauteur) : l'écran prend la forme du film, rien n'est coupé
-RATIO=dict(ndrangetha=1698/1080,wz=1600/1080,crame=1596/1080,bellodallas=1596/1080,killcam=4/3,back=4/3,jamaiquaine=4/3,demandeashh=9/16)
+RATIO=dict(ndrangetha=1698/1080,wz=1600/1080,crame=1596/1080,bellodallas=1596/1080,killcam=4/3,back=4/3,jamaiquaine=4/3,demandeashh=9/16,nounou=1600/1080,deuss=1600/1080)
 def nef():
     s=Salle('nef'); ids=['oakley','loewe','ndrangetha','beymen-ski','wz','crame']; n=len(ids); Z1=-20-17*n-3.0
     s.salle(9.5,8.4,-.9,Z1,etf=1); k=0; L=(-.9-Z1)/2; M=(-.9+Z1)/2
@@ -112,9 +112,10 @@ def atelier():
     s.h['tubes']=[dict(x=-4.55,y=5.04,r=.27,z0=-1.2,z1=Z1+.6),dict(x=4.62,y=5.30,w=.46,h=.07,z0=-1.2,z1=Z1+.6),dict(x=4.10,y=5.32,r=.05,z0=-1.2,z1=Z1+.6)]
     s.etoile((0,3.0,Z1),Xp,Yp,Zp,(0,-.12,1),.78); return s
 
-ORDRE=['oakley','beymen-ski','beymen','loewe','tea-storm','wz','bellodallas','crame','ndrangetha','killcam','back','demandeashh','jamaiquaine']
+ORDRE=['oakley','beymen-ski','beymen','loewe','tea-storm','nounou','wz','deuss','bellodallas','crame','ndrangetha','killcam','back','demandeashh','jamaiquaine']
 def rotonde():
-    n=13; R=17.; H=9.; s=Salle('rotonde',R=R,Y=H,X=R,Z0=R,Z1=-R); a0=2*math.pi/n; dem=R*math.tan(a0/2)
+    n=len(ORDRE); R=round(4.19/math.tan(math.pi/n),2); H=9.;   # chaque pan garde la même largeur quand on ajoute un film
+    s=Salle('rotonde',R=R,Y=H,X=R,Z0=R,Z1=-R); a0=2*math.pi/n; dem=R*math.tan(a0/2)
     s.plan((0,1,0),H,et=1); s.plan((0,-1,0),0,.10); s.quad((-R-1,0,R+1),(2*R+2,0,0),(0,0,-2*R-2),(0,1,0),8,'sol'); s.quad((-R-1,H,R+1),(2*R+2,0,0),(0,0,-2*R-2),(0,-1,0),5,'perce','plafond')
     for i in range(n):
         a=i*a0; nx,nz=math.sin(a),-math.cos(a); s.plan((nx,0,nz),R); t=(math.cos(a),0,math.sin(a)); p=(nx*R,0,nz*R)

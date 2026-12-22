@@ -104,12 +104,30 @@
       <video:family_friendly>yes</video:family_friendly>
     </video:video>
     <video:video>
-      <video:thumbnail_loc>https://novaforvision.com/media/poster/wz.jpg</video:thumbnail_loc>
-      <video:title>#2, WZ</video:title>
-      <video:description>Teaser IA #2 de WZ. Création IA et montage : NOVA FOR VISION. Réalisation : Lyra Film et NOVA FOR VISION.</video:description>
-      <video:content_loc>https://novaforvision.com/media/full/wz.mp4</video:content_loc>
-      <video:publication_date>2026-12-08</video:publication_date>
-      <video:duration>26</video:duration>
+      <video:thumbnail_loc>https://novaforvision.com/media/poster/nounou.jpg</video:thumbnail_loc>
+      <video:title>NOUNOU, Gambino La MG</video:title>
+      <video:description>Clip NOUNOU de Gambino La MG. VFX, IA et SFX : NOVA FOR VISION. Réalisation : Lyra Film.</video:description>
+      <video:content_loc>https://novaforvision.com/media/full/nounou.mp4</video:content_loc>
+      <video:publication_date>2026-12-18</video:publication_date>
+      <video:duration>25</video:duration>
+      <video:family_friendly>yes</video:family_friendly>
+    </video:video>
+    <video:video>
+      <video:thumbnail_loc>https://novaforvision.com/media/poster/lvev2.jpg</video:thumbnail_loc>
+      <video:title>LVEV #2, WZ</video:title>
+      <video:description>Clip LVEV #2 (La vie en vrai #2) de WZ. Montage, VFX, IA et SFX : NOVA FOR VISION. Réalisation : Lyra Film.</video:description>
+      <video:content_loc>https://novaforvision.com/media/full/lvev2.mp4</video:content_loc>
+      <video:publication_date>2026-12-04</video:publication_date>
+      <video:duration>36</video:duration>
+      <video:family_friendly>yes</video:family_friendly>
+    </video:video>
+    <video:video>
+      <video:thumbnail_loc>https://novaforvision.com/media/poster/deuss.jpg</video:thumbnail_loc>
+      <video:title>9QUATRO, Deuss</video:title>
+      <video:description>Clip 9QUATRO de Deuss. VFX : NOVA FOR VISION. Réalisation : Flux Recorder.</video:description>
+      <video:content_loc>https://novaforvision.com/media/full/deuss.mp4</video:content_loc>
+      <video:publication_date>2026-12-10</video:publication_date>
+      <video:duration>40</video:duration>
       <video:family_friendly>yes</video:family_friendly>
     </video:video>
     <video:video>

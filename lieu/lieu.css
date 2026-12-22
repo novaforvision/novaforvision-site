@@ -30,7 +30,7 @@ dd a:hover{text-decoration:underline;text-underline-offset:4px}
 #haut{position:fixed;inset:0 0 auto 0;z-index:30;display:flex;align-items:center;gap:clamp(18px,2vw,34px);padding:clamp(10px,1.5vw,22px) var(--m);pointer-events:none}
 #haut::before{content:"";position:absolute;inset:0 0 -40px 0;z-index:-1;pointer-events:none!important;background:linear-gradient(rgba(4,4,4,.5),transparent)}html:not(.monde) #haut::before{display:none}#haut>*{pointer-events:auto}#logo{margin-right:auto;display:flex;align-items:center;min-height:44px}#logo img{height:clamp(21px,1.75vw,28px);width:auto}
 #nav{display:flex;gap:clamp(16px,1.9vw,32px);align-items:center}#nav a{min-height:44px;display:inline-flex;align-items:center;background:linear-gradient(currentColor,currentColor) 0 calc(50% + .72em)/0 1px no-repeat;transition:background-size .35s var(--co)}#nav a:hover,#nav a[aria-current]{background-size:100% 1px}
-.langue{color:var(--doux)}#menu{display:none}
+#menu{display:none}
 html:not(.monde) #son,html:not(.monde) #c,html:not(.monde) #fil,html:not(.monde) #porte{display:none}
 
 /* sans la 3D : une page qui se lit de haut en bas */
@@ -152,7 +152,7 @@ html:not(.monde) .roue{display:grid;gap:4px;font-size:clamp(26px,4vw,52px);line-
 }
 @media (max-width:760px),(max-aspect-ratio:1/1){
  #menu{display:inline-flex}#nav{position:fixed;inset:0;z-index:-1;flex-direction:column;justify-content:center;align-items:flex-start;gap:4px;padding:var(--m);background:rgba(4,4,4,.93);opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}
- .ouvert #nav{opacity:1;visibility:visible}#nav a{font-family:var(--titre);font-size:clamp(36px,10.6vw,58px);font-weight:600;letter-spacing:-.035em;line-height:1.1;min-height:60px;background-position:0 88%}#nav .langue{font-family:inherit;font-size:18px;letter-spacing:0;margin-top:22px;font-weight:400}
+ .ouvert #nav{opacity:1;visibility:visible}#nav a{font-family:var(--titre);font-size:clamp(36px,10.6vw,58px);font-weight:600;letter-spacing:-.035em;line-height:1.1;min-height:60px;background-position:0 88%}
  html:not(.monde) #nav{background:#050505}#logo img{height:22px}
  .monde .a,.monde #page .a[data-a]{width:calc(100vw - 2*var(--m));gap:10px}.monde #page .a[data-a=clients]{width:auto}.monde .roue li{font-size:13.2vw}.monde .a[data-a=garder] .dit{font-size:clamp(28px,8vw,48px)}.tour{font-size:clamp(38px,11vw,62px)}.monde .fiche{width:calc(100vw - 2*var(--m))!important}
  .monde #page::before{height:78vh;background:linear-gradient(to top,rgba(4,4,4,.86),rgba(4,4,4,.62) 44%,transparent)}
