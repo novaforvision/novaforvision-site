@@ -74,8 +74,9 @@ def nef():
         s.boite((q*8.98,4.62,M),(.52,.11,L),sauf=(0,3,2 if q>0 else 1),d=4); s.boite((q*9.36,.30,M),(.14,.30,L),sauf=(0,3,5,2 if q>0 else 1),d=4)   # tablette et pied de mur
     for i,d in enumerate(ids):
         c=1 if i%2==0 else -1; r=RATIO.get(d,16/9); h=4.05 if r>1.6 else 4.35; s.ecran(d,c*2.65,-20-17*i,-c*.42,round(h*r,3),h)
-    # la voiture sous sa housse, garée devant l'étoile du fond (on ne calcule que son ombre)
-    a=.70; x,z=3.35,Z1+7.0; s.h['voiture']=[x,z,a]; s.boite((x,.52,z),(.80,.36,2.08),a,alb=.06,vu=0); s.boite((x-.10*math.sin(a),1.08,z-.10*math.cos(a)),(.62,.26,1.05),a,alb=.06,vu=0)
+    # le poste de travail devant l'étoile du fond, discret, là où était la voiture : le bureau, le tabouret et celui qui monte (on ne calcule que leur ombre)
+    a,k=.46,1.85; x,z=3.35,Z1+7.0; s.h['poste']=[x,z,a,k]; ca,sa=k*math.cos(a),k*math.sin(a)   # k : agrandi sur place, pour tenir la place qu'avait la voiture
+    for (lx,y,lz),d in [((0,.714,-.515),(.81,.013,.38)),((-.54,.36,-.515),(.040,.34,.028)),((.54,.36,-.515),(.040,.34,.028)),((-.54,.018,-.515),(.039,.014,.33)),((.54,.018,-.515),(.039,.014,.33)),((-.055,.85,-.53),(.178,.115,.03)),((0,.80,.06),(.19,.32,.12)),((-.23,.88,-.02),(.06,.13,.12)),((.23,.88,-.02),(.06,.13,.12)),((0,1.21,-.06),(.095,.13,.10)),((0,.54,-.08),(.19,.07,.25)),((-.14,.27,-.265),(.055,.25,.085)),((.14,.27,-.265),(.055,.25,.085)),((-.14,.05,-.27),(.05,.05,.15)),((.14,.05,-.27),(.05,.05,.15)),((0,.43,.042),(.165,.034,.165)),((0,.09,.042),(.025,.09,.025))]: s.boite((x+lx*ca+lz*sa,k*y,z-lx*sa+lz*ca),tuple(k*q for q in d),a,alb=.05,vu=0)
     s.h['tubes']=[dict(x=-5.55,y=7.02,r=.095,z0=-1.2,z1=Z1+.6),dict(x=-5.28,y=7.07,r=.045,z0=-1.2,z1=Z1+.6),dict(x=5.45,y=7.05,w=.42,h=.07,z0=-1.2,z1=Z1+.6)]
     s.etoile((0,3.7,Z1),Xp,Yp,Zp,(0,-.55,1)); return s
 
