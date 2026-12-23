@@ -47,7 +47,7 @@ export async function accueil() {
   V.plus = Promise.all([W.charge().then(() => prepuits(W)), Z.charge()]).then(() => N.installe()).then(() => film(P.nounou.pause, P.nounou.boucle).image());
   // la souris ne décentre pas l'image pendant l'intro et les trois traversées
   V.calme = (t, X) => { const c = (t0, l) => doux(borne(Math.abs(t - t0) / l)); return Math.min(X.ouvre < 6 ? 0 : borne((X.ouvre - 6) / 2.5), c(1.3, .8) , c(tC, .9), t > q(3.9) && t < q(5.6) ? 0 : 1, t >= q(5.6) ? doux(borne((t - q(5.9)) / .8)) : 1, t > q(3.2) && t <= q(3.9) ? 1 - doux((t - q(3.2)) / .7) : 1); };
-  const blanc = new THREE.Vector3(1, .97, .92), teinte = blanc.clone(), cible = new THREE.Vector3(); let imF = 0, cour = null, mac = 0;
+  const blanc = new THREE.Vector3(1, .97, .92), teinte = blanc.clone(), cible = new THREE.Vector3(); let imF = 0, cour = null, mac = 0, ouie = false; const oreille = new THREE.Vector3();
   V.maj = (t, X) => {
     ent.F.uPx.value = vue.dpr; ent.maj(t, X.ouvre, X.cam.position.z, X.poudre, X); eN.forEach((s, i) => eclaireMot(N, i, pres(t, T0 + DT * i, .7, .5), .62));
     // l'étoile du fond : blanche et calme pour un nom, remplie par le film quand on a les images
@@ -58,7 +58,10 @@ export async function accueil() {
     // le portable, au fond de la salle : le clip en cours de montage, sa lumière, la tête de lecture. Sur téléphone il est trop petit pour charger la vidéo : une image suffit
     const Q = N.poste; if (Q) { const m = film(P.nounou.pause, P.nounou.boucle), vu = t > tE - 2.6 && t < tF + .3, e = Q.E; if (vu) { m.image(); if (!doigt) { m.vuA = performance.now(); if (!X.fixe) m.joue(); } mac = 1; } else if (mac) { mac = 0; if (f !== m) m.pause(); }
       const v = m.pret && m.v, L = v ? v.videoWidth : m.im ? m.im.width : 0, H = v ? v.videoHeight : m.im ? m.im.height : 1, k = L ? L / H / 1.531 : 1; k < 1 ? e.uCadre.value.set(0, (1 - k) / 2, 1, k) : e.uCadre.value.set((1 - 1 / k) / 2, 0, 1 / k, 1); e.tFilm.value = m.tex.value; const al = vu ? doux(borne((t - tE + 2.5) / .5)) : 0; e.uAllu.value = al * 1.05; e.uTete.value = v && v.duration ? v.currentTime / v.duration : (X.now / 25 + .31) % 1;
-      Q.U.uMC.value.copy(m.coul).multiplyScalar(.8).addScalar(.18).multiplyScalar(al); Q.U.uFond.value = .05; Q.vie(X.now); }
+      Q.U.uMC.value.copy(m.coul).multiplyScalar(.8).addScalar(.18).multiplyScalar(al); Q.U.uFond.value = .05; 
+      // ses bruits : plus forts et plus clairs quand on approche, du côté où on le voit, en retrait sous les noms
+      { const c = X.cam, d = c.position.distanceTo(Q.lieu), k = t > tE - 2.6 && t < tF + .3 ? borne((t - tE + 2.6) / .7) * borne((tF + .3 - t) / .4) * Math.min(1, Math.pow(9.5 / d, 1.15)) * mix(1, .4, dans) : 0; if (k > 0 || ouie) son.poste(k, borne(oreille.copy(Q.lieu).applyMatrix4(c.matrixWorldInverse).x / d * 1.25, -.8, .8), mix(5800, 2200, borne((d - 9) / 20))); ouie = k > 0; }
+      Q.vie(X.now, ouie && !X.fixe ? son.geste : null); }
     FIN.uSo.value = doux(dans); puitsVit(W, t < tC ? .8 : 1); allume(doux(borne((t - tC - 1.75) / .8)) + doux(borne((t - tC - 2.4) / .45))); W.ecrans.mikail && (W.ecrans.mikail.eteint = W.ecrans.adem.eteint = 0); FIN.uN.value = 0; sortieVit(Z, X);
     // l'étoile du plafond s'éteint quand on arrive dessus, on passe dans le noir, puis celle de l'escalier s'allume et son faisceau descend
     if (t > q(3.9) && t < q(5.6) && W.US) { const s = doux(borne((t - q(4.35)) / .85)); W.US.uCS.value.multiplyScalar(1 - s); W.uAd.value = 1 - doux(borne((t - q(4.3)) / .95)); W.uLueur.value *= 1 - .35 * s; }
