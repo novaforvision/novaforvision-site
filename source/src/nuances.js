@@ -248,7 +248,7 @@ void main(){ float z=texture2D(uProf,u).r; vec4 w=uInv*vec4(vec3(u,z)*2.-1.,1.);
 export const posteV = /* glsl */`
 attribute vec2 uv2; attribute vec4 bo; varying vec4 vBo; varying vec3 vP; varying vec3 vG; varying vec2 vL; varying vec2 vUv; varying vec3 vQ; varying vec3 vNl; uniform float uT; invariant gl_Position;
 #ifdef VIVANT
-uniform vec4 uCorps,uBassin,uJambes,uPieds; uniform vec3 uGeste; // tête (hoche, tourne, penche) ; bassin (côté, haut, tourne, penche) ; jambes (talon g, d, genou g, d) ; pieds (glisse g, d, lève g, d)
+uniform vec4 uCorps,uBassin,uJambes,uPieds,uDoigts; uniform vec2 uMain; uniform vec3 uGeste; // tête (hoche, tourne, penche) ; bassin (côté, haut, tourne, penche) ; jambes (talon g, d, genou g, d) ; pieds (glisse g, d, lève g, d)
 mat2 tour(float a){ float c=cos(a), s=sin(a); return mat2(c,s,-s,c); }
 #endif
 void main(){ vec3 q=position, n=normal; vQ=position; vNl=normal;
@@ -263,8 +263,8 @@ void main(){ vec3 q=position, n=normal; vQ=position; vNl=normal;
   { float k=smoothstep(.40,.50,q.y)*mix(smoothstep(-.28,.0,q.z),1.,smoothstep(.60,.68,q.y))*(1.-bras); vec3 c=vec3(0.,.50,.06), d=q-c; mat2 A=tour(uBassin.w*k), B=tour(uBassin.z*k); d.yz=A*d.yz; n.yz=A*n.yz; d.xz=B*d.xz; n.xz=B*n.xz; q=c+d+vec3(uBassin.xy,0.)*k; }
   // il tourne la tête
   { float te=smoothstep(uCorps.x-.05,uCorps.x+.11,position.y); vec3 c=vec3(0.,uCorps.x,uCorps.y)+vec3(uBassin.xy,0.), d=q-c; mat2 A=tour(uGeste.x*te), B=tour(uGeste.y*te), C=tour(uGeste.z*te); d.xy=C*d.xy; n.xy=C*n.xy; d.yz=A*d.yz; n.yz=A*n.yz; d.xz=B*d.xz; n.xz=B*n.xz; q=c+d; }
-  // la main droite bouge sur le pavé, la gauche tape
-  float ma=smoothstep(uCorps.w+.16,uCorps.w,q.z)*bras; if(q.x>0.) q.xz+=vec2(sin(uT*.83)+.5*sin(uT*2.1+1.),cos(uT*.61)+.4*sin(uT*1.7))*.0052*ma; else q.y+=(max(0.,sin(uT*5.3+q.x*90.))*smoothstep(-.3,.6,sin(uT*.47)))*.0045*smoothstep(uCorps.w+.075,uCorps.w,q.z)*bras;
+  // les mains : la droite glisse sur le pavé et clique, les doigts se lèvent puis frappent
+  { float ma=smoothstep(uCorps.w+.16,uCorps.w,position.z)*bras, bout=smoothstep(uCorps.w+.075,uCorps.w,position.z)*bras; if(position.x>0.){ q.xz+=uMain*ma; q.y+=(uDoigts.z*.016-uDoigts.w*.004)*bout; } else q.y+=(position.x<-.10?uDoigts.x:uDoigts.y)*.016*bout; }
   #endif
   vec4 w=modelMatrix*vec4(q,1.); vP=w.xyz; vG=normalize(mat3(modelMatrix)*n); vL=uv2; vUv=uv; vBo=bo; gl_Position=projectionMatrix*viewMatrix*w; }`;
 const poste = /* glsl */`

@@ -64,23 +64,45 @@ export async function poste(S, x, z, r, k = 1, C = COTES) {
   // le mobilier et le portable, en un seul objet
   const g = new THREE.BufferGeometry(), a = meuble(C), c = P.corps, nb = a.attributes.position.count; for (const n of ['position', 'normal', 'bo', 'uv2', 'uv']) { const A = a.attributes[n], B = c.attributes[n], t = new Float32Array(A.array.length + B.array.length); t.set(A.array); t.set(B.array, A.array.length); g.setAttribute(n, new THREE.BufferAttribute(t, A.itemSize)); } g.setIndex([...a.index.array, ...[...c.index.array].map(i => i + nb)]); pose(g, G.objet(S.n, S.o));
   const E = { uAllu: { value: 0 }, uTete: { value: .3 }, tFilm: { value: null }, uCadre: { value: new THREE.Vector4(0, 0, 1, 1) } }; pose(P.ecran, G.moniteur(S.n, S.o), E);
-  const V4 = () => ({ value: new THREE.Vector4() }), A = { uGeste: { value: new THREE.Vector3() }, uBassin: V4(), uJambes: V4(), uPieds: V4() }; pose(assis(b), G.tissu(S.n, S.o), { tPeau: { value: tp }, tLogo: { value: tl }, uLogo: { value: new THREE.Vector4(...C.logo) }, uEncre: { value: 1 }, uCorps: { value: new THREE.Vector4(...C.corps) }, ...A }, { vit: 1, side: THREE.DoubleSide });
-  vie(A, 0); return S.poste = { U, E, vie: n => vie(A, n) };
+  const V4 = () => ({ value: new THREE.Vector4() }), A = { uGeste: { value: new THREE.Vector3() }, uBassin: V4(), uJambes: V4(), uPieds: V4(), uDoigts: V4(), uMain: { value: new THREE.Vector2() } }; pose(assis(b), G.tissu(S.n, S.o), { tPeau: { value: tp }, tLogo: { value: tl }, uLogo: { value: new THREE.Vector4(...C.logo) }, uEncre: { value: 1 }, uCorps: { value: new THREE.Vector4(...C.corps) }, ...A }, { vit: 1, side: THREE.DoubleSide });
+  vie(A, 0); return S.poste = { U, E, lieu: new THREE.Vector3(x, 1.1 * k, z), vie: (n, joue) => vie(A, n, joue) };
 }
-// ses gestes. tient : une position tenue, puis on passe à la suivante en d secondes. fois : un geste court qui revient toutes les n secondes. Les durées ne tombent pas ensemble, la suite ne se répète pas
-const lisse = x => x * x * x * (x * (x * 6 - 15) + 10), b01 = x => x < 0 ? 0 : x > 1 ? 1 : x;
+// Ses gestes. Une seule partition d'une minute et demie, qui boucle : elle dit quand un doigt frappe, quand la main glisse, quand le talon tombe. L'image et le son la lisent tous les deux, ils ne peuvent pas se décaler
+const lisse = x => x * x * x * (x * (x * 6 - 15) + 10), b01 = x => x < 0 ? 0 : x > 1 ? 1 : x, TOUR = 96, TEMPS = .536; // TEMPS : il bat la mesure à 112 à la minute
 const tient = (n, per, dec, d, L) => { const q = (n + dec) / per, i = Math.floor(q), f = lisse(b01((q - i) * per / d)), m = L.length, a = L[((i - 1) % m + m) % m], b = L[(i % m + m) % m]; return a + (b - a) * f; };
 const fois = (n, per, dec, d) => { const u = (n + dec) % per; return u < d ? Math.sin(Math.PI * u / d) ** 2 : 0; };
-function vie(A, n) {
-  if (calme) return;
+const PART = (() => {
+  let g = 90210; const r = () => (g = g * 16807 % 2147483647) / 2147483647, T = [], M = [], TG = [], TD = [], S = [], dit = (t, q, f = 1) => S.push({ t: (t + TOUR) % TOUR, q, f });
+  const touche = (t, z, f) => { T.push({ t, z }); dit(t, 'touche', f); };
+  // il monte : des raccourcis à la main gauche, un passage sur le pavé puis un clic, une phrase tapée, et des silences où il regarde
+  for (let n = 1.2; n < TOUR - 7;) { const u = r();
+    if (u < .38) for (let k = 1 + (r() * 3 | 0); k--;) { touche(n, r() < .5 ? 0 : 1, .8 + .4 * r()); n += .15 + r() * .24; }
+    else if (u < .70) { const d = .45 + r() * .5; M.push({ t: n, d, x: (r() - .5) * .05, z: (r() - .4) * .04 }); dit(n + .04, 'glisse', .7 + .5 * r()); n += d + .07 + r() * .14; T.push({ t: n, z: 3 }); dit(n, 'clic', .85 + .3 * r()); if (r() < .22) { n += .42; T.push({ t: n, z: 3 }); dit(n, 'clic', .8); } n += .25; }
+    else if (u < .92) { M.push({ t: n - .28, d: .26, x: -.012, z: -.055 }); for (let k = 4 + (r() * 7 | 0); k--;) { touche(n, r() * 3 | 0, .7 + .5 * r()); n += .09 + r() * .13 + (r() < .16 ? .17 : 0); } }
+    n += .45 + r() * r() * 2.8; }
+  // le pied : il bat la mesure, puis il s'arrête, et il change de place entre deux
+  const bat = (L, t, k) => { for (let i = 0; i < k; i++) { const q = t + i * TEMPS + (r() - .5) * .022; L.push(q); dit(q, 'talon', (.72 + .28 * r()) * (i % 2 ? .8 : 1)); } };
+  [[5.7, 9], [29.7, 6], [41.7, 12], [65.7, 7], [77.7, 10]].forEach(([t, k]) => bat(TG, t, k)); [[16.5, 5], [52.4, 7], [84.6, 5]].forEach(([t, k]) => bat(TD, t, k));
+  for (let t = 4; t < TOUR; t += 12) { dit(t + .16, 'frotte', .9); dit(t + .67, 'pose'); } for (let t = 10; t < TOUR; t += 16) { dit(t + .16, 'frotte'); dit(t + .67, 'pose', .9); }
+  for (let t = 6.2; t < TOUR; t += 9.6) { dit(t + .08, 'tissu'); dit(t + .42, 'siege'); } for (let t = 5.3; t < TOUR; t += 6.4) dit(t + .10, 'jean', .7); for (let t = 3.4; t < TOUR; t += 8) dit(t + .10, 'jean', .6);
+  M.sort((a, b) => a.t - b.t); return { T, M, TG, TD, S: S.sort((a, b) => a.t - b.t) };
+})();
+// le doigt se lève juste avant de frapper, le talon monte puis tombe pile au moment du son
+const monte = (m, L, av, h, t = q => q) => { for (const e of L) { const d = t(e) - m; if (d >= 0 && d < av) { const p = 1 - d / av; return h * lisse(b01(p / .58)) * (1 - lisse(b01((p - .72) / .28))); } } return 0; };
+let avant = -1;
+function vie(A, n, joue) {
+  if (calme) return; const m = n % TOUR;
+  if (joue && avant >= 0 && n > avant && n - avant < .4) { const a = avant % TOUR; for (const e of PART.S) if (a < m ? e.t > a && e.t <= m : e.t > a || e.t <= m) joue(e.q, e.f); } avant = n;
   // la tête : l'écran, le clavier, un coup d'œil sur le côté
   A.uGeste.value.set(tient(n, 3.7, 1.2, .7, [0, .09, -.05, .02, .13, -.07, .04]) + .012 * Math.sin(n * 1.13), tient(n, 4.3, .4, .85, [.02, .30, .05, -.26, 0, .12, -.10, .40, -.04]) + .018 * Math.sin(n * .71), tient(n, 5.9, 2.2, 1.1, [0, .07, -.05, .02, -.08]));
   // il se recale sur le tabouret : il se soulève à peine, glisse, se redresse ou s'avance
-  const r = fois(n, 9.7, 3.4, 1.25); A.uBassin.value.set(tient(n, 9.7, 3.4, 1.2, [0, .020, -.014, .008, -.022]), .017 * r, tient(n, 9.7, 3.4, 1.3, [0, -.085, .05, .10, -.03]), tient(n, 9.7, 3.4, 1.35, [0, .055, -.045, .03, -.06, .015]) + .010 * Math.sin(n * .37));
-  // les jambes : la gauche bat du talon par moments, un pied change de place, un genou s'ouvre
-  const bat = lisse(b01(((n + 2) % 8.3) / .5)) * (1 - lisse(b01(((n + 2) % 8.3 - 3.4) / .6))), ba2 = lisse(b01(((n + 6.5) % 14.9) / .4)) * (1 - lisse(b01(((n + 6.5) % 14.9 - 2.1) / .5)));
-  A.uJambes.value.set(bat * .024 * (.55 + .45 * Math.sin(n * 25)), ba2 * .020 * (.55 + .45 * Math.sin(n * 21)), tient(n, 6.7, 1.1, .9, [0, .035, .010, -.020, .045]), tient(n, 7.9, 4.6, .9, [0, -.018, .040, .012]));
-  A.uPieds.value.set(tient(n, 11.3, 8.1, .75, [0, .060, -.010, .085]), tient(n, 12.7, 2.9, .75, [0, .075, .020, -.015]), .022 * fois(n, 11.3, 8.1, .75), .022 * fois(n, 12.7, 2.9, .75));
+  const r = fois(n, 9.6, 3.4, 1.25); A.uBassin.value.set(tient(n, 9.6, 3.4, 1.2, [0, .020, -.014, .008, -.022]), .017 * r, tient(n, 9.6, 3.4, 1.3, [0, -.085, .05, .10, -.03]), tient(n, 9.6, 3.4, 1.35, [0, .055, -.045, .03, -.06, .015]) + .010 * Math.sin(n * .37));
+  // les jambes : le talon bat la mesure, un genou s'ouvre, un pied change de place
+  A.uJambes.value.set(monte(m, PART.TG, .44, .034), monte(m, PART.TD, .44, .030), tient(n, 6.4, 1.1, .9, [0, .035, .010, -.020, .045]), tient(n, 8, 4.6, .9, [0, -.018, .040, .012]));
+  A.uPieds.value.set(tient(n, 12, 8, .75, [0, .060, -.010, .085]), tient(n, 16, 6, .75, [0, .075, .020, -.015]), .022 * fois(n, 12, 8, .75), .022 * fois(n, 16, 6, .75));
+  // les doigts : deux à gauche, un à droite, et l'appui sur le pavé
+  const z = k => monte(m, PART.T.filter(e => e.z === k), .12, 1, e => e.t), cl = PART.T.some(e => e.z === 3 && m >= e.t && m - e.t < .16); A.uDoigts.value.set(z(0), z(1), z(2), cl ? 1 : 0);
+  let x = 0, y = 0; for (const e of PART.M) { if (e.t > m) break; const f = lisse(b01((m - e.t) / e.d)); x += (e.x - x) * f; y += (e.z - y) * f; } A.uMain.value.set(x, y);
 }
 // le fichier du personnage : places, matière, triangles, normales et part de peau, ombre propre
 function assis(b) {
