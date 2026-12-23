@@ -198,12 +198,6 @@ export const metal = (n, o) => commun(n, o) + lumieres + /* glsl */`
 uniform float uPlat; void main(){ vec3 n=normalize(vG), v=cameraPosition-vP; float loin=length(v); v/=loin; lit(vL,gl_FragCoord.xy); float us=texture2D(tTaches,vec2(vP.z/3.1,vP.x+vP.y)).a, sa=texture2D(tTaches,vec2(vP.z/11.,vP.y*.3)).r; vec3 al=mix(vec3(.072,.071,.069),vec3(.105,.103,.10),sa)*(.75+.5*us); float ru=.30+.30*us;
   if(uPlat>.5&&n.y<-.5){ float pz=fwidth(vP.z)*1.2, z=abs(fract(vP.z/.16)-.5)*.16, x=abs(fract((vUv.x*uPlat)/.09)-.5)*.09; al*=1.-.85*(1.-smoothstep(.045,.047+pz,z))*(1.-smoothstep(.016,.018+pz,x))*min(1.,.05/(pz+.01)); }
   vec3 c=al*(diffuse(vP,vec3(0.,-1.,0.),n)*1.25+lampe(vP,n)); float f=pow(1.-max(dot(n,v),0.),5.); c+=reflets(vP,n,v,ru)*(.10+.6*f)*(1.1-ru); gl_FragColor=vec4(sort(air(c,vP)),HAUT); }`;
-// la housse : satin noir, plis, bord éclairé
-export const housse = (n, o) => commun(n, o) + /* glsl */`
-uniform sampler2D tHousse; varying vec3 vP; varying vec3 vG; varying vec2 vUv; varying vec2 vL; void main(){ vec3 g=normalize(vG), v=cameraPosition-vP; float loin=length(v); v/=loin; vec4 t=texture2D(tHousse,vUv); vec3 px=dFdx(vP),py=dFdy(vP); vec2 ux=dFdx(vUv),uy=dFdy(vUv); float de=ux.x*uy.y-uy.x*ux.y; vec3 T=normalize((px*uy.y-py*ux.y)*sign(de)+1e-6), B=normalize((py*ux.x-px*uy.x)*sign(de)+1e-6); vec2 m=(t.ba-.5)*2.; vec3 n=normalize(T*m.x*1.25+B*m.y*1.25+g); if(vL.x>.5) n=g;
-  float ao=smoothstep(-.02,.42,vP.y)*(.45+.55*smoothstep(.2,1.,t.g)); vec3 al=mix(vec3(.105,.104,.106),vec3(.016),vL.x)*(.6+.8*t.r); vec3 c=al*(directs(vP,n)*ao+uCS*rayB(vP)*max(dot(n,-uDB),0.)*uSoleil*.8+lampe(vP,n));
-  vec3 R=reflect(-v,n); float f=pow(1.-max(dot(n,v),0.),3.), ru=mix(.38,.6,vL.x); vec3 s=refletE(vP,R,ru); for(int i=0;i<NS;i++){ float fr=dot(R,uN[i]); if(fr>-.02) continue; float k=dot(uS[i]-vP,uN[i])/fr; if(k<=0.) continue; vec3 q=vP+R*k-uS[i]; vec2 d=max(vec2(abs(dot(q,uU[i])),abs(q.y))-uW[i],0.); float w=.12+k*ru; s+=uC[i]*exp(-dot(d,d)/(w*w))*min(1.,6./(w*w*3.+1.)); }
-  c+=s*(.085+1.55*f)*ao*(1.-.6*vL.x); gl_FragColor=vec4(sort(air(c,vP)),HAUT); }`;
 export const film = (n, o) => commun(n, o) + /* glsl */`
 uniform sampler2D tFilm,tFilm2; uniform float uForce,uCoupe,uPlein; uniform vec2 uDim; uniform vec4 uCadre,uCadre2; varying vec3 vP; varying vec3 vG; varying vec2 vUv;
 void main(){ vec3 c=lin(texture2D(tFilm,uCadre.xy+vUv*uCadre.zw).rgb); vec3 v=normalize(cameraPosition-vP);
@@ -249,3 +243,80 @@ void main(){ float z=texture2D(uProf,u).r; vec4 w=uInv*vec4(vec3(u,z)*2.-1.,1.);
     if(b<e){ float M=clamp(ceil((e-b)/.8)+5.,6.,N*.7), s=(e-b)/M, a=0.; int nb=int(M); for(int i=0;i<64;i++){ if(i>=nb)break; float l=b+(float(i)+j)*s; vec3 p=ro+rd*l; float ra=rayB(p); if(ra<.004) continue; float h=dot(p-uEO,uEN); a+=ra*fumee(p)*(1.-smoothstep(uPortee*.25,uPortee,h))*(1.-uBras*smoothstep(1.6,4.6,abs(dot(p-uEO,uEX))/uEe))*smoothstep(.4,3.4,l); } c+=uCS*a*s*uFais; } }
   for(int k=0;k<NSP;k++){ if(uSpots[k].w<.002) continue; vec3 q=ro-uSpots[k].xyz; float a=dot(rd.xz,rd.xz), b=dot(q.xz,rd.xz), h=sqrt(max(dot(q.xz,q.xz)-b*b/max(a,1e-4),0.)); if(h>3.) continue; float m=-b/max(a,1e-4), W=3./sqrt(max(a,1e-4)), e=max(m-W,0.), f=min(m+W,t); if(f<=e) continue; float s=(f-e)/14., r=0.; for(int i=0;i<14;i++){ vec3 p=ro+rd*(e+(float(i)+j)*s); vec3 S=uSpots[k].xyz-p; float d=length(S); r+=smoothstep(.885,.955,S.y/d)*fumee(p)/(1.2+d*d*.22); } c+=vec3(1.,.95,.87)*r*s*uSpots[k].w*.026; }
   gl_FragColor=vec4(c,t); }`;
+
+/* ---------- le poste de travail : bureau, portable, et celui qui monte ---------- */
+export const posteV = /* glsl */`
+attribute vec2 uv2; attribute vec4 bo; varying vec4 vBo; varying vec3 vP; varying vec3 vG; varying vec2 vL; varying vec2 vUv; varying vec3 vQ; varying vec3 vNl; uniform float uT; invariant gl_Position;
+#ifdef VIVANT
+uniform vec4 uCorps,uBassin,uJambes,uPieds; uniform vec3 uGeste; // tête (hoche, tourne, penche) ; bassin (côté, haut, tourne, penche) ; jambes (talon g, d, genou g, d) ; pieds (glisse g, d, lève g, d)
+mat2 tour(float a){ float c=cos(a), s=sin(a); return mat2(c,s,-s,c); }
+#endif
+void main(){ vec3 q=position, n=normal; vQ=position; vNl=normal;
+  #ifdef VIVANT
+  float bras=smoothstep(.16,.36,-q.z)*(1.-smoothstep(uCorps.x-.10,uCorps.x+.02,q.y))*smoothstep(.62,.69,q.y);
+  // les jambes : le talon bat, le genou s'ouvre, le pied change de place. La hanche ne bouge pas
+  { bool g=q.x<0.; float sous=1.-smoothstep(.59,.66,q.y), m=mix(smoothstep(.03,-.26,q.z)*smoothstep(0.,.06,abs(q.x)),1.,1.-smoothstep(.34,.50,q.y))*sous, bas=1.-smoothstep(.12,.52,q.y), ta=g?uJambes.x:uJambes.y, ge=g?uJambes.z:uJambes.w; vec2 pi=g?uPieds.xz:uPieds.yw;
+    q.y+=m*(ta*mix(clamp((q.z+.38)/.20,0.,1.),.72,smoothstep(.06,.22,q.y))+pi.y*mix(1.,.7,smoothstep(.10,.50,q.y))); q.x+=(g?-1.:1.)*ge*smoothstep(.03,.50,q.y)*m; q.z+=pi.x*bas*m; }
+  // il respire
+  float b=sin(uT*1.45)+.25*sin(uT*2.9+.6), to=smoothstep(uCorps.z,uCorps.x-.16,q.y)*(1.-bras); q+=n*b*.0022*to*(1.-.7*smoothstep(uCorps.x-.02,uCorps.x+.08,q.y)); q.y+=b*.0030*to; q.z+=b*.0016*to;
+  // il se recale : le bassin et le dos bougent, les mains restent sur le clavier et les genoux suivent à peine
+  { float k=smoothstep(.40,.50,q.y)*mix(smoothstep(-.28,.0,q.z),1.,smoothstep(.60,.68,q.y))*(1.-bras); vec3 c=vec3(0.,.50,.06), d=q-c; mat2 A=tour(uBassin.w*k), B=tour(uBassin.z*k); d.yz=A*d.yz; n.yz=A*n.yz; d.xz=B*d.xz; n.xz=B*n.xz; q=c+d+vec3(uBassin.xy,0.)*k; }
+  // il tourne la tête
+  { float te=smoothstep(uCorps.x-.05,uCorps.x+.11,position.y); vec3 c=vec3(0.,uCorps.x,uCorps.y)+vec3(uBassin.xy,0.), d=q-c; mat2 A=tour(uGeste.x*te), B=tour(uGeste.y*te), C=tour(uGeste.z*te); d.xy=C*d.xy; n.xy=C*n.xy; d.yz=A*d.yz; n.yz=A*n.yz; d.xz=B*d.xz; n.xz=B*n.xz; q=c+d; }
+  // la main droite bouge sur le pavé, la gauche tape
+  float ma=smoothstep(uCorps.w+.16,uCorps.w,q.z)*bras; if(q.x>0.) q.xz+=vec2(sin(uT*.83)+.5*sin(uT*2.1+1.),cos(uT*.61)+.4*sin(uT*1.7))*.0052*ma; else q.y+=(max(0.,sin(uT*5.3+q.x*90.))*smoothstep(-.3,.6,sin(uT*.47)))*.0045*smoothstep(uCorps.w+.075,uCorps.w,q.z)*bras;
+  #endif
+  vec4 w=modelMatrix*vec4(q,1.); vP=w.xyz; vG=normalize(mat3(modelMatrix)*n); vL=uv2; vUv=uv; vBo=bo; gl_Position=projectionMatrix*viewMatrix*w; }`;
+const poste = /* glsl */`
+varying vec3 vP; varying vec3 vG; varying vec2 vL; varying vec2 vUv; varying vec4 vBo; varying vec3 vQ; varying vec3 vNl;
+uniform mat4 uPos; uniform vec3 uMO,uMX,uMY,uMN,uMC; uniform vec2 uMW; uniform vec4 uBu; uniform float uBh,uFond;
+vec3 loc(vec3 p){ return (uPos*vec4(p,1.)).xyz; } vec3 locd(vec3 d){ return normalize(mat3(uPos)*d); }
+// ce que le plateau et l'écran ouvert cachent (repère du poste)
+float plateau(vec3 p,vec3 d,float mou){ if(p.y>uBh-.012||d.y<.01) return 1.; float t=(uBh-.013-p.y)/d.y; vec2 e=uBu.zw-abs(p.xz+d.xz*t-uBu.xy); float w=.006+t*mou; return 1.-smoothstep(-w,w,min(e.x,e.y)); }
+float capot(vec3 p,vec3 d,float mou){ float f=dot(d,uMN); if(abs(f)<.02) return 1.; float t=dot(uMO-p,uMN)/f; if(t<.004) return 1.; vec3 q=p+d*t-uMO; vec2 e=uMW+.006-abs(vec2(dot(q,uMX),dot(q,uMY))); float w=.004+t*mou; return 1.-smoothstep(-w,w,min(e.x,e.y)); }
+// l'écran du portable éclaire ce qu'il a devant lui
+vec3 ecranL(vec3 p,vec3 n){ vec3 L=uMO-p; float d=dot(L,L), A=4.*uMW.x*uMW.y; L*=inversesqrt(d); return uMC*pow(max(dot(uMN,-L),0.),1.2)*max(dot(n,L)*.85+.15,0.)*A/(3.1416*d+A)*plateau(p,L,.12); }
+vec3 ecranR(vec3 p,vec3 R,float ru){ float f=dot(R,uMN); if(f>-.01) return vec3(0.); float t=dot(uMO-p,uMN)/f; if(t<=0.) return vec3(0.); vec3 q=p+R*t-uMO; vec2 d=abs(vec2(dot(q,uMX),dot(q,uMY)))-uMW; float w=.006+t*ru; return uMC*(1.-smoothstep(-w,w,max(d.x,d.y)))*min(1.,.12/(w+.05)); }
+// la lumière de la salle sur le poste : l'étoile devant lui, les films, et ce que les murs renvoient dans son dos
+vec3 salle(vec3 p,vec3 n,vec3 q,float ao){ vec3 s=vec3(0.); for(int i=0;i<NS;i++){ if(uC[i].x+uC[i].y+uC[i].z<.002) continue; vec3 L=uS[i]-p; float d=dot(L,L), A=4.*uW[i].x*uW[i].y; L*=inversesqrt(d); s+=uC[i]*max(dot(uN[i],-L),0.)*max(dot(n,L)*.9+.1,0.)*A/(3.1416*d+A); }
+  for(int i=0;i<3;i++){ vec3 L=uEO+uEX*(float(i)-1.)*3.8*uEe-p; float d=dot(L,L), A=(i==1?6.:2.)*uEe*uEe; L*=inversesqrt(d); vec3 l=locd(L); s+=uCS*1.5*max(dot(uEN,-L),0.)*max(dot(n,L)*.94+.06,0.)*A/(3.1416*d+A)*plateau(q,l,.35)*capot(q,l,.30); }
+  vec3 m=uCS*uFond*(.20+.42*max(n.y,0.)+1.45*pow(max(dot(n,normalize(vec3(-.62,.50,.60))),0.),1.5)+.30*max(dot(n,normalize(vec3(.8,.2,.55))),0.)); return (s*1.9+m)*ao; }
+`;
+// le mobilier et le portable : couleur, rugosité et métal sont portés par les sommets
+export const objet = (n, o) => commun(n, o) + poste + /* glsl */`
+uniform sampler2D tMontage; uniform float uClavier; uniform vec4 uCap[4]; uniform vec4 uCap2[4];
+float corps(vec3 p,vec3 n){ float a=1.; for(int i=0;i<4;i++){ vec3 A=uCap[i].xyz, B=uCap2[i].xyz-A; float r=uCap[i].w; if(r<=0.) continue; vec3 d=A+B*clamp(dot(p-A,B)/dot(B,B),0.,1.)-p; float l=max(length(d),r*.7); a*=1.-clamp(dot(n,d)/l*.6+.4,0.,1.)*r*r/(l*l)*.95; } return max(a,.04); }
+void main(){ vec3 n=normalize(vG), v=cameraPosition-vP; float loin=length(v); v/=loin; vec3 q=vQ, nl=normalize(vNl); vec3 al=vBo.rgb; float ru=vBo.a, me=vL.x, mo=vL.y; vec3 em=vec3(0.);
+  float us=texture2D(tTaches,q.xz*.9+q.yy*.7).a, gr=texture2D(tMur,q.xz*2.2+q.yx*1.7).r;
+  if(mo>.5&&mo<1.5){ vec2 u=vec2(vUv.x*1640./2048.,1.-(1340.+(1.-vUv.y)*681.)/2048.); vec4 k=texture2D(tMontage,u); al=mix(vec3(.004),vec3(.020),k.r); em=vec3(.92,.96,1.)*k.g*uClavier; ru=mix(.7,.42,k.r); }
+  else if(mo>1.5&&mo<2.5){ vec2 e=min(vUv,1.-vUv)*vec2(.156,.098); float b=min(e.x,e.y); al*=1.-.55*(1.-smoothstep(.0004,.0010+fwidth(b),b)); }
+  else if(mo>2.5){ vec2 g=vUv*vec2(.022,.116)/.0019, f=fract(g)-.5; float px=fwidth(g.x)+.02; al*=1.-.75*(1.-smoothstep(.26,.26+px,length(f)))*min(1.,.5/px); }
+  else if(me<.6&&nl.y>.9&&q.y>.6){ ru=clamp(ru*(.72+.56*us),.12,.9); al*=.85+.3*gr; }
+  float ao=corps(q,nl); ao*=mix(.35,1.,smoothstep(-.02,.20,q.y)); if(nl.y<-.5) ao*=.4;
+  vec3 di=salle(vP,n,q,ao)+uCS*rayB(vP)*max(dot(n,-uDB),0.)*uSoleil*.8+ecranL(q,nl)*mix(1.,ao,.6), R=reflect(-v,n), rl=locd(R); vec3 F0=mix(vec3(.040),al,me); float fr=pow(1.-clamp(dot(n,v),0.,1.),5.); vec3 F=F0+(max(vec3(1.-ru),F0)-F0)*fr;
+  vec3 s=refletE(vP,R,ru*ru*.85)*plateau(q+nl*.003,rl,.1)*capot(q+nl*.003,rl,ru*ru*.5)+ecranR(q,rl,ru*ru*1.1)+uCS*uFond*(.30+.9*max(R.y,0.))*ao; for(int i=0;i<NS;i++){ float f=dot(R,uN[i]); if(f>-.02||uC[i].x+uC[i].y+uC[i].z<.002) continue; float t=dot(uS[i]-vP,uN[i])/f; if(t<=0.) continue; vec3 h=vP+R*t-uS[i]; vec2 d=max(vec2(abs(dot(h,uU[i])),abs(h.y))-uW[i],0.); float w=.12+t*ru; s+=uC[i]*exp(-dot(d,d)/(w*w))*min(1.,6./(w*w*3.+1.)); }
+  vec3 c=al*(1.-me)*(di+lampe(vP,n)*ao)+al*me*(di*.42+lampe(vP,n)*.5)+s*F*mix(.35,1.,ao)+em; gl_FragColor=vec4(sort(air(c,vP)),HAUT); }`;
+// le tissu : sweat épais, jean, peau. Le logo est imprimé dans le dos et suit les plis
+export const tissu = (n, o) => commun(n, o) + poste + /* glsl */`
+uniform sampler2D tPeau,tLogo; uniform vec4 uLogo; uniform float uEncre;
+void main(){ vec3 g=normalize(vG+1e-6), v=cameraPosition-vP; float loin=length(v); v/=loin; if(!gl_FrontFacing) g=-g; vec4 t=texture2D(tPeau,vUv); vec3 px=dFdx(vP),py=dFdy(vP); vec2 ux=dFdx(vUv),uy=dFdy(vUv); float de=ux.x*uy.y-uy.x*ux.y; vec3 T=normalize((px*uy.y-py*ux.y)*sign(de)+1e-6), B=normalize((py*ux.x-px*uy.x)*sign(de)+1e-6); vec2 m=(t.ba-.5)*2.; vec3 nl=normalize(vNl+1e-6), n=normalize(T*m.x+B*m.y+g*sqrt(max(1.-dot(m,m),.05)));
+  float peau=vL.x, creux=vL.y; vec3 q=vQ; 
+  // la maille, visible de près seulement
+  float pr=exp(-loin*.55); vec2 mq=abs(nl.z)>.6?q.xy:abs(nl.x)>.6?q.zy:q.xz; float mai=(texture2D(tMur,mq*7.).r-.6)*pr*(1.-peau);
+  vec3 al=vec3(1.,.99,.985)*(t.r*t.r*1.5+.004)*(1.+2.8*mai); float ru=t.g; al*=mix(.50,1.,smoothstep(.07,.15,q.y)); al=mix(al,vec3(1.05,.72,.58)*t.r*t.r*1.02,peau);
+  // le logo : une encre blanche mate, un peu fendue dans les plis
+  float enc=0.; { vec2 u=(q.xy-uLogo.xy)/uLogo.zw+.5; float dos=smoothstep(.10,.45,nl.z)*step(0.,q.z+.2); if(dos>0.&&u.x>0.&&u.x<1.&&u.y>0.&&u.y<1.){ enc=texture2D(tLogo,u).r*dos*uEncre; float us=texture2D(tTaches,q.xy*2.3).a; enc*=.86+.14*smoothstep(.2,.5,us)+.5*mai; } }
+  al=mix(al,vec3(.74,.73,.71),enc); ru=mix(ru,.62,enc);
+  float ao=creux*mix(.30,1.,smoothstep(-.02,.30,q.y)); vec3 di=salle(vP,n,q,ao)+uCS*rayB(vP)*max(dot(n,-uDB),0.)*uSoleil*.8+ecranL(q,normalize(locd(n)))*mix(1.,creux,.5); 
+  // le duvet du coton prend la lumière sur les bords
+  float nv=clamp(dot(n,v),0.,1.), ra=pow(1.-nv,2.6); vec3 Ls=normalize(uEO-vP), Hs=normalize(Ls+v); vec3 st=uCS*max(dot(uEN,-Ls),0.)*.62; vec3 ll=locd(Ls); st*=plateau(q,ll,.3)*capot(q,ll,.3);
+  vec3 c=al*(di+lampe(vP,n)*ao); c+=st*ra*max(dot(n,Ls)*.7+.3,0.)*mix(.34,.22,peau)*mix(creux,1.,.35)*(1.-.5*enc)*mix(.16,1.,smoothstep(.07,.17,q.y)); float sp=pow(clamp(dot(n,Hs),0.,1.),mix(60.,9.,clamp(ru,0.,1.))); c+=st*sp*mix(.010,.05,1.-ru)*creux*mix(.35,1.,smoothstep(.07,.17,q.y)); c+=ecranR(q,reflect(-normalize(locd(v)),normalize(locd(n))),ru*1.3)*.03*creux; if(!(c.r+c.g+c.b<1e3)) c=vec3(0.);
+  gl_FragColor=vec4(sort(air(c,vP)),HAUT); }`;
+// l'écran : la table de montage, le clip dans sa fenêtre, la tête de lecture qui avance
+export const moniteur = (n, o) => commun(n, o) + poste + /* glsl */`
+uniform sampler2D tMontage,tFilm; uniform vec4 uCadre; uniform float uAllu,uTete;
+void main(){ vec2 p=vec2(vUv.x*2048.,(1.-vUv.y)*1324.); vec3 c=lin(texture2D(tMontage,vec2(p.x/2048.,1.-p.y/2048.)).rgb)*.95; vec2 f=(p-vec2(588.,58.))/vec2(1044.,682.); float w=fwidth(p.x);
+  if(f.x>0.&&f.x<1.&&f.y>0.&&f.y<1.) c=lin(texture2D(tFilm,uCadre.xy+vec2(f.x,1.-f.y)*uCadre.zw).rgb)*1.25;
+  float x=179.+uTete*1838., d=abs(p.x-x); if(p.y>784.&&p.y<1246.){ float l=1.-smoothstep(1.4,1.4+w,d); c=mix(c,vec3(.95,.22,.16),l*min(1.,3./w)); if(p.y<806.&&d<11.-max(p.y-795.,0.)) c=vec3(.95,.22,.16); }
+  vec3 v=normalize(cameraPosition-vP); float k=.55+.45*max(dot(v,normalize(vG)),0.); vec2 e=min(vUv,1.-vUv)*vec2(1.547,1.); float b=smoothstep(.0,.006,min(e.x,e.y)); c*=uAllu*k*b;
+  gl_FragColor=vec4(sort(air(c,vP)),HAUT); }`;

@@ -1,7 +1,8 @@
 // Une salle : ses murs, son sol mouillé, ses écrans, sa lumière. Tout vient du plan calculé (lieu/plan-*.json).
 import * as THREE from 'three';
 import * as G from './nuances.js';
-import { U, vers, lumieres, doigt, borne, matiere, POLICE } from './moteur.js';
+import { U, vers, lumieres, doigt, borne, POLICE } from './moteur.js';
+import { poste } from './bureau.js';
 import etoile from './star.json';
 const V3 = a => new THREE.Vector3(...a);
 const hasard = (() => { let s = 4711; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
@@ -50,7 +51,7 @@ export class Salle {
         const m = E.m = this.pose(new THREE.PlaneGeometry(s.w, s.h), this.mat(G.film(n, o), { tFilm: E.tex, tFilm2: E.tex2, uForce: E.force, uCoupe: E.coupe, uPlein: E.plein, uDim: { value: new THREE.Vector2(s.w, s.h) }, uCadre: E.cadre, uCadre2: E.cadre2 })); m.position.set(s.x + Math.sin(s.r) * (s.e / 2 + .004), s.y, s.z + Math.cos(s.r) * (s.e / 2 + .004)); m.rotation.y = s.r; m.updateMatrixWorld(); m.userData.e = E; this.touches.push(m); }
       // les sources qui partagent un canal de lumière : on prend celle qui est devant la caméra
       this.sources = p.lum.map(s => [s]); for (const a of p.alt || []) this.sources[a.lum].push(a); this.choix = p.lum.map(() => 0);
-      if (p.tubes) this.tubes(p.tubes); if (p.voiture) this.voiture(...p.voiture).catch(() => {});
+      if (p.tubes) this.tubes(p.tubes);
       if (p.rails) this.rails(p.rails); this.poussiere(); if (o.pluie) this.pluie();
       this.volume = new THREE.ShaderMaterial({ vertexShader: 'varying vec2 u; void main(){ u=uv; gl_Position=vec4(position.xy,0.,1.); }', fragmentShader: G.volume(n, o), depthTest: false, depthWrite: false, uniforms: { ...this.US, uProf: { value: null }, uInv: { value: new THREE.Matrix4() }, uOeil: { value: new THREE.Vector3() }, uPas: { value: doigt ? 20 : 40 }, uImg: { value: 0 } } }); return this;
     })();
@@ -76,12 +77,8 @@ export class Salle {
     lot(0, (boite, cyl) => { for (const t of liste) { const pas = t.r > .2 ? 4.25 : 3.4; if (t.r) { cyl(t.x, t.y, t.r, t.z0, t.z1, t.r > .2 ? 30 : 16); for (let z = t.z0 - 1.6; z > t.z1; z -= pas) { cyl(t.x, t.y, t.r * 1.05 + .008, z, z - .05, t.r > .2 ? 30 : 16); boite(t.x, (t.y + t.r + Y) / 2, z - .025, .007, (Y - t.y - t.r) / 2, .007); } } else { for (const c of [-1, 1]) boite(t.x + c * t.w / 2, t.y + t.h / 2, (t.z0 + t.z1) / 2, .003, t.h / 2, (t.z0 - t.z1) / 2); for (let z = t.z0 - 1.1; z > t.z1; z -= 2.55) { boite(t.x, t.y - .012, z, t.w / 2 + .04, .012, .02); for (const c of [-1, 1]) boite(t.x + c * (t.w / 2 + .03), (t.y + Y) / 2, z, .006, (Y - t.y) / 2, .006); } } } });
     for (const t of liste) if (t.w) lot(t.w, boite => boite(t.x, t.y, (t.z0 + t.z1) / 2, t.w / 2, .003, (t.z0 - t.z1) / 2));
   }
-  // la voiture sous sa housse
-  async voiture(x, z, r) {
-    const [b, t] = await Promise.all([fetch(vers('lieu/voiture.json')).then(q => q.json()).then(j => Uint8Array.from(atob(j.b), c => c.charCodeAt(0)).buffer), matiere('voiture', 1)]), [k, ni] = new Uint32Array(b, 0, 2), g = new THREE.BufferGeometry(); let o = 8; const P = new Int16Array(b, o, k * 3); o += k * 6; const u = new Uint16Array(b, o, k * 2); o += k * 4; const I = new Uint16Array(b, o, ni); o += ni * 2; const N = new Int8Array(b, o, k * 4), p = new Float32Array(k * 3), n = new Float32Array(k * 3), f = new Float32Array(k * 2);
-    for (let i = 0; i < k; i++) { for (let j = 0; j < 3; j++) { p[i * 3 + j] = P[i * 3 + j] / 32767 * 2.4; n[i * 3 + j] = N[i * 4 + j] / 127; } f[i * 2] = N[i * 4 + 3] / 127; } g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.BufferAttribute(n, 3)); g.setAttribute('uv', new THREE.BufferAttribute(u, 2, true)); g.setAttribute('uv2', new THREE.BufferAttribute(f, 2)); g.setIndex(new THREE.BufferAttribute(I, 1));
-    const m = this.auto = this.pose(g, this.mat(G.housse(this.n, this.o), { tHousse: { value: t } }, { side: THREE.DoubleSide })); m.position.set(x, 0, z); m.rotation.y = r;
-  }
+  // le poste de travail, chargé après le reste : on ne le voit qu'au bout de la salle
+  installe() { const q = this.plan.poste; return this.attend = this.attend || (q ? poste(this, ...q).catch(() => {}) : Promise.resolve()); }
   perce(c) {
     const e = this.plan.etoile, O = V3(e.O), X = V3(e.X), Y = V3(e.Y), co = [[0, 0], [1, 0], [1, 1], [0, 1]].map(([a, b]) => { const q = V3(c.o).addScaledVector(V3(c.u), a).addScaledVector(V3(c.v), b).sub(O); return new THREE.Vector2(q.dot(X), q.dot(Y)); });
     const s = new THREE.Shape(co), t = new THREE.Path(); etoile.forEach(([x, y], i) => i ? t.lineTo(x * e.ech, y * e.ech) : t.moveTo(x * e.ech, y * e.ech)); t.closePath(); s.holes.push(t); const g = new THREE.ShapeGeometry(s), p = g.attributes.position, P = [], N = [], L = [], q = new THREE.Vector3();
