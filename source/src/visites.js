@@ -4,7 +4,7 @@ import { Salle } from './salle.js';
 import { Troncon } from './parcours.js';
 import { film } from './films.js';
 import { entree } from './entree.js';
-import { U, vue, doigt, BASE, borne, doux, mix, F as FIN } from './moteur.js';
+import { R as GL, U, vue, doigt, BASE, borne, doux, mix, F as FIN } from './moteur.js';
 import { son } from './son.js';
 import P from './projets.json';
 import C from './campagnes.json';
@@ -38,7 +38,7 @@ export async function accueil() {
   eN.forEach((s, i) => { const c = Math.sign(s.x), t = T0 + DT * i, [p, l] = cadre(s, PLANS[i]); a.clef(t, p, l, s.id); V.arret(s.id, t, .5, .45); const sv = eN[i + 1]; a.clef(t + DT * .53, [-c * 3.25, 1.45, s.z - .2], [sv ? sv.x * .8 : 0, sv ? 2.6 : 3.1, s.z - 16]); });
   // les noms : on s'arrête devant l'étoile, la roue tourne, l'étoile prend le film et la lumière de chaque client
   const tE = T0 + DT * 5 + 1.8, tF = tE + ROUE.pas * (ROUE.n - 1), tC = tF + 1.5; a.clef(tE, [0, 1.75, Z1 + (por ? 16.8 : 15.4)], [0, por ? 3.7 : 3.72, Z1], 'clients').clef(tF, [0, 1.95, Z1 + (por ? 14.8 : 12.6)], [0, por ? 3.7 : 3.72, Z1], 'clients2'); V.arret('clients', tE, .5, ROUE.pas * (ROUE.n - 1) + .34);
-  a.clef(tC - .55, [0, 3.3, Z1 + 5.4], [0, 3.7, Z1 - 4]).clef(tC, [0, 3.7, Z1], [0, 3.68, Z1 - 14]); a.k[a.k.length - 1].libre = 1; a.t1 = tC; V.tr.push(a); V.roue = { t: tE, pas: ROUE.pas, n: ROUE.n, u: -3, v: 0, k: 0, h: 0, th: 0 };
+  a.clef(tC - .55, [0, 3.3, Z1 + 5.4], [0, 3.7, Z1 - 4]).clef(tC, [0, 3.7, Z1], [0, 3.68, Z1 - 14]); a.k[a.k.length - 1].libre = 1; a.t1 = tC; V.tr.push(a); V.roue = { t: tE, pas: ROUE.pas, n: ROUE.n, u: -3, v: 0, k: 0, h: 0, x: -tE / ROUE.pas, s: 0, th: 0 };
   // le puits : on avance toujours, on ne recule jamais, puis on monte droit dans l'étoile du plafond
   const b = new Troncon(W, tC, tC + 5.6), q = x => tC + x, O = W.plan ? W.plan.etoile.O : [0, 24, -17.5], sous = y => [0, y, O[2] + (O[1] - y) * .115];
   b.clef(q(0), [0, 3.7, 0], [0, 3.68, -14]); b.k[0].libre = 1; b.clef(q(.62), [0, 4.1, -2.0], [0, 1.9, -17.5]).clef(q(1.35), por ? [0, 4.6, -2.6] : [0, 4.9, -3.2], por ? [0, 1.2, -17.5] : [0, .35, -17.5], 'garder').clef(q(2.15), [0, 2.6, -5.0], [0, 5.6, -33]).clef(q(2.9), [0, 1.5, por ? -3.4 : -6.6], [0, por ? 7.6 : 7.9, -34], 'oeil').clef(q(3.75), [0, 2.3, -11.4], [0, 17.5, -22]).clef(q(4.55), sous(9.5), O).clef(q(5.6), sous(23.9), O); b.k[b.k.length - 1].libre = 1; V.arret('garder', q(1.35), .5, .45); V.arret('oeil', q(2.9), .55, .5); V.tr.push(b);
@@ -52,7 +52,9 @@ export async function accueil() {
     ent.F.uPx.value = vue.dpr; ent.maj(t, X.ouvre, X.cam.position.z, X.poudre, X); eN.forEach((s, i) => eclaireMot(N, i, pres(t, T0 + DT * i, .7, .5), .62));
     // l'étoile du fond : blanche et calme pour un nom, remplie par le film quand on a les images
     const R = V.roue, dans = borne((t - tE + .5) / .4) * (1 - borne((t - tF - .35) / .5)), id = V.clients && dans > .02 ? V.clients[((Math.round(R.u) % R.n) + R.n) % R.n] : null, f = id ? film(P[id].pause, P[id].boucle) : null, mf = N.fond.material.uniforms;
-    if (f) { f.image(); if (cour !== f) { if (cour) cour.pause(); cour = f; } f.vuA = performance.now(); if (!X.fixe && Math.abs(R.v) < .8) f.joue(); mf.tFilm.value = f.tex.value; mf.uCadre.value.copy(f.cadre.value); const c = f.cadre.value, ra = f.ratio || 16 / 9; if (ra < 16 / 9) { const k = c.w * ra / (16 / 9); mf.uCadre.value.set(c.x, c.y + (c.w - k) * .5, c.z, k); } } else if (cour && imF < .02) { cour.pause(); cour = null; }
+    if (f) { f.image(); if (cour !== f) { if (cour) cour.pause(); cour = f; } f.vuA = performance.now(); if (Math.abs(R.v) > .3 || R.fi !== f) { R.fi = f; R.po = X.now; } if (!X.fixe && (doigt ? X.now - Math.max(R.po, (R.vif || 0) / 1000) > .7 : Math.abs(R.v) < .8)) f.joue(); mf.tFilm.value = f.tex.value; mf.uCadre.value.copy(f.cadre.value); const c = f.cadre.value, ra = f.ratio || 16 / 9; if (ra < 16 / 9) { const k = c.w * ra / (16 / 9); mf.uCadre.value.set(c.x, c.y + (c.w - k) * .5, c.z, k); } } else if (cour && imF < .02) { cour.pause(); cour = null; }
+    // les images des clients arrivent une par une avant les noms, déjà sur la carte graphique. Sur téléphone, le film d'un nom ne démarre que quand la roue s'est posée : aucun lecteur n'est créé pendant qu'on défile
+    if (!X.fixe && V.clients && t > tE - 5.2 && t < tF && X.now - (R.pr || 0) > .25) { const q = [...V.clients.slice(-3), ...V.clients].find(q => q && !film(P[q].pause, P[q].boucle).monte); if (q) { R.pr = X.now; const g = film(P[q].pause, P[q].boucle); g.monte = true; g.image().then(() => g.ti && GL.initTexture(g.ti)); } }
     const dt = X.fixe ? 9 : .016; imF += ((f && dans > .3 ? 1 : 0) - imF) * (1 - Math.exp(-dt * 6)); mf.uImage.value = imF * dans; N.fondFilm = f; cible.copy(blanc); if (f && dans > .3) { cible.copy(f.coul).multiplyScalar(1.5); } teinte.lerp(cible, 1 - Math.exp(-dt * 5));
     const z = doux(borne((t - (tE - 2.6)) / 2)), pa = borne((X.cam.position.z - Z1 - 5) / 9), force = mix(1, 1.15, dans); N.US.uCS.value.copy(teinte).multiplyScalar(2.0 * z * force); N.uLueur.value = z * mix(1.7, .30, dans); N.uAd.value = Math.max(pa, dans); N.uTl.value = .42; const pret = W.averse ? 1 : 0; N.uVoir.value = pret * (1 - dans); V.portail = pret && t < tC && t > tF + .1 ? { S: W, dy: N.plan.etoile.O[1] - 3.7, dz: Z1 } : null;
     // le portable, au fond de la salle : le clip en cours de montage, sa lumière, la tête de lecture. Sur téléphone il est trop petit pour charger la vidéo : une image suffit
