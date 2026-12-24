@@ -82,10 +82,14 @@ const ondes = p2(`uniform float uT; vec2 alea2(vec2 p){ vec3 q=fract(vec3(p.xyx)
 export const eco = { air: 1, pluie: 1, miroir: 1, sol: 1 }; // pour mesurer ce que coûte chaque chose (Maj + Alt + M, puis 1 à 5)
 const passe = (m, c) => { quad.material = m; R.setRenderTarget(c); R.render(scene2, cam2); };
 export const vue = { L: 1, H: 1, dpr: 1, ecran: TEST && !Q.has('def') ? 1 : Math.min(devicePixelRatio || 1, doigt ? 1.75 : 2), portrait: false };
+// derrière les noms, la salle est floue et presque noire. Sur téléphone, on la calcule alors en demi-définition, dans des cibles à part, prêtes d'avance : l'image est la même, quatre fois moins de points, et rien n'est refait au passage
+export const leger = { v: false }; let brutP, miroirP, compoP, cB, cM;
 export function taille(dpr) {
   if (!brut) { brut = cible({ samples: TEST && !Q.has('aa') ? 0 : 4 }); autre = cible(); avant = cible({ depthBuffer: false }); miroir = cible({ generateMipmaps: true, minFilter: T.LinearMipmapLinearFilter, magFilter: T.LinearFilter }); ech = Array.from({ length: 6 }, () => new T.WebGLRenderTarget(8, 8, hf)); rem = Array.from({ length: 5 }, () => new T.WebGLRenderTarget(8, 8, hf)); compo = new T.WebGLRenderTarget(8, 8, { depthBuffer: false }); volP = new T.WebGLRenderTarget(8, 8, { minFilter: T.NearestFilter, magFilter: T.NearestFilter, depthTexture: new T.DepthTexture(8, 8, T.UnsignedIntType) }); volA = new T.WebGLRenderTarget(8, 8, hf); volB = new T.WebGLRenderTarget(8, 8, hf); Z.t.value = compo.texture; U.tMir.value = miroir.texture; U.tAutre.value = autre.texture; F.tV.value = avant.texture; }
   if (dpr) vue.dpr = dpr; vue.L = innerWidth; vue.H = innerHeight; vue.portrait = vue.L < vue.H; const { L, H } = vue; const ec = Math.max(vue.dpr, Math.min(vue.ecran, vue.dpr * 1.7)); R.setPixelRatio(ec); R.setSize(L, H, false); Z.ro.value.set(Math.round(L * ec), Math.round(H * ec)); const w = Math.round(L * vue.dpr), h = Math.round(H * vue.dpr);
   { const s = TEST && !Q.has('aa') ? 0 : eco.ms || (vue.dpr >= 1.5 ? 2 : 4); if (brut.samples !== s) { brut.samples = s; brut.dispose(); } } brut.setSize(w, h); autre.setSize(Math.max(2, Math.round(w * .75)), Math.max(2, Math.round(h * .75))); avant.setSize(w, h); const kr = Math.min(.5, 1 / vue.dpr), hm = Math.max(2, Math.round(h * kr)); miroir.setSize(Math.max(2, Math.round(w * kr)), hm); compo.setSize(w, h); const kv = Math.min(doigt ? .4 : .5, .54 / vue.dpr); for (const c of [volP, volA, volB]) c.setSize(Math.max(2, Math.round(w * kv)), Math.max(2, Math.round(h * kv))); U.uHm.value = hm; let a = L, b = H; ech.forEach((e, i) => { a = Math.max(2, a >> 1); b = Math.max(2, b >> 1); e.setSize(a, b); if (i < 5) rem[i].setSize(a, b); }); F.r.value.set(w, h);
+  if (doigt) { if (!brutP) { brutP = cible({ samples: 0 }); compoP = new T.WebGLRenderTarget(8, 8, { depthBuffer: false }); miroirP = cible({ generateMipmaps: true, minFilter: T.LinearMipmapLinearFilter, magFilter: T.LinearFilter }); } const m = x => Math.max(2, Math.round(x * .5)); brutP.setSize(m(w), m(h)); compoP.setSize(m(w), m(h)); miroirP.setSize(m(miroir.width), m(miroir.height)); }
+  cB = brut; cM = miroir;
 }
 /* ---------- rendre une salle dans une cible ---------- */
 const mir = new T.PerspectiveCamera(), regard = new T.Vector3(), biais = new T.Matrix4().set(.5, 0, 0, .5, 0, .5, 0, .5, 0, 0, .5, .5, 0, 0, 0, 1);
@@ -96,9 +100,9 @@ const peint = (S, cam) => { S.monde.overrideMaterial = prof; cam.layers.set(1); 
 // l'air d'une salle : la profondeur en petit, les rayons, deux lissages, puis l'ajout
 let nImg = 0; const inv = new T.Matrix4();
 function souffleAir(S, cam, c) {
-  if (c === brut) F.uV.value = 0;
+  if (c === cB) F.uV.value = 0;
   const m = S.volume; if (!m || !eco.air) return; R.setRenderTarget(volP); R.setClearColor(0, 1); R.clear(); S.monde.overrideMaterial = prof; cam.layers.set(1); R.render(S.monde, cam); S.monde.overrideMaterial = prof2; cam.layers.set(2); R.render(S.monde, cam); S.monde.overrideMaterial = null; cam.layers.set(0);
-  const q = m.uniforms; q.uProf.value = volP.depthTexture; q.uInv.value.copy(inv.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)).invert(); q.uOeil.value.copy(cam.position); q.uImg.value = nImg = (nImg + 1) % 64; passe(m, volA); liss.uniforms.t.value = volA.texture; liss.uniforms.p.value.set(1 / volA.width, 0); passe(liss, volB); liss.uniforms.t.value = volB.texture; liss.uniforms.p.value.set(0, 1 / volA.height); passe(liss, volA); if (c === brut) { F.tV.value = volA.texture; F.uV.value = 1; } else { pose_.uniforms.t.value = volA.texture; passe(pose_, c); }
+  const q = m.uniforms; q.uProf.value = volP.depthTexture; q.uInv.value.copy(inv.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)).invert(); q.uOeil.value.copy(cam.position); q.uImg.value = nImg = (nImg + 1) % 64; passe(m, volA); liss.uniforms.t.value = volA.texture; liss.uniforms.p.value.set(1 / volA.width, 0); passe(liss, volB); liss.uniforms.t.value = volB.texture; liss.uniforms.p.value.set(0, 1 / volA.height); passe(liss, volA); if (c === cB) { F.tV.value = volA.texture; F.uV.value = 1; } else { pose_.uniforms.t.value = volA.texture; passe(pose_, c); }
 }
 // prépare une salle avant d'y entrer : chaque matière est dessinée une fois, en tout petit, une par image. Aucun à-coup au passage
 let mini, mini2; export async function chauffe(S, cam, attends) {
@@ -109,14 +113,15 @@ let mini, mini2; export async function chauffe(S, cam, attends) {
 function salleVers(S, cam, c) {
   if (S.averse) { if (!cOndes) { const n = doigt ? 384 : 768; cOndes = new T.WebGLRenderTarget(n, n, { type: T.HalfFloatType, depthBuffer: false, wrapS: T.RepeatWrapping, wrapT: T.RepeatWrapping, generateMipmaps: true, minFilter: T.LinearMipmapLinearFilter, magFilter: T.LinearFilter, anisotropy: 4 }); U.tOndes.value = cOndes.texture; } passe(ondes, cOndes); S.averse.visible = !!eco.pluie; }
   cam.getWorldDirection(regard); mir.position.set(cam.position.x, -cam.position.y, cam.position.z); mir.up.set(0, -1, 0); if (Math.abs(regard.y) > .985) mir.up.set(0, 0, -1); mir.lookAt(cam.position.x + regard.x, -cam.position.y - regard.y, cam.position.z + regard.z); mir.updateMatrixWorld(); mir.near = cam.near; mir.far = cam.far; mir.projectionMatrix.copy(cam.projectionMatrix); mir.projectionMatrixInverse.copy(cam.projectionMatrixInverse);
-  U.uMir.value.copy(biais).multiply(mir.projectionMatrix).multiply(mir.matrixWorldInverse); if (eco.miroir) { S.reflet(true); U.uRes.value.set(miroir.width, miroir.height); R.setRenderTarget(miroir); R.setClearColor(0, 1); R.clear(); peint(S, mir); S.reflet(false); }
+  U.uMir.value.copy(biais).multiply(mir.projectionMatrix).multiply(mir.matrixWorldInverse); if (eco.miroir) { S.reflet(true); U.uRes.value.set(cM.width, cM.height); R.setRenderTarget(cM); R.setClearColor(0, 1); R.clear(); peint(S, mir); S.reflet(false); }
   U.uRes.value.set(c.width, c.height); R.setRenderTarget(c); R.clear(); peint(S, cam); souffleAir(S, cam, c);
 }
 export function rendre(S, cam, suite) { // suite : { S, cam } la salle qu'on aperçoit par l'étoile
-  if (suite) { const a = U.tAutre.value; U.tAutre.value = rem[4].texture; salleVers(suite.S, suite.cam, autre); U.tAutre.value = a; } salleVers(S, cam, brut);
-  let src = brut; ech.forEach((e, i) => { bas.uniforms.t.value = src.texture; bas.uniforms.p.value.set(.5 / e.width, .5 / e.height); bas.uniforms.s.value = i ? 0 : 1; passe(bas, e); src = e; });
+  const l = leger.v = doigt && F.uSo.value > .92, uH = U.uH.value, co = l ? compoP : compo; cB = l ? brutP : brut; cM = l ? miroirP : miroir; U.tMir.value = cM.texture; U.uHm.value = cM.height; F.r.value.set(cB.width, cB.height); Z.t.value = co.texture; if (l) U.uH.value = uH * .5;
+  if (suite) { const a = U.tAutre.value; U.tAutre.value = rem[4].texture; salleVers(suite.S, suite.cam, autre); U.tAutre.value = a; } salleVers(S, cam, cB); U.uH.value = uH;
+  let src = cB; ech.forEach((e, i) => { bas.uniforms.t.value = src.texture; bas.uniforms.p.value.set(.5 / e.width, .5 / e.height); bas.uniforms.s.value = i ? 0 : 1; passe(bas, e); src = e; });
   for (let i = 4; i >= 0; i--) { haut.uniforms.t.value = src.texture; haut.uniforms.b.value = ech[i].texture; haut.uniforms.p.value.set(1 / src.width, 1 / src.height); passe(haut, rem[i]); src = rem[i]; }
-  F.t.value = brut.texture; F.h.value = rem[0].texture; passe(fini, compo); passe(lisse, null);
+  F.t.value = cB.texture; F.h.value = rem[0].texture; passe(fini, co); passe(lisse, null);
 }
 /* ---------- le passage : une étoile noire à plat, tracée au pixel près ---------- */
 // la distance au contour, calculée une seule fois à partir du vrai tracé, en haute précision
